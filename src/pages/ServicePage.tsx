@@ -1,5 +1,7 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { Check, MessageCircle } from 'lucide-react'
 import Seo from '../components/Seo'
+import ServiceImage from '../components/ServiceImage'
 import EnquiryForm from '../components/EnquiryForm'
 import { waLink } from '../components/Layout'
 import NotFound from './NotFound'
@@ -9,16 +11,50 @@ export default function ServicePage() {
   const { slug } = useParams()
   const s = services.find((x) => x.slug === slug)
   if (!s) return <NotFound />
+  const others = services.filter((x) => x.slug !== s.slug)
   return (
     <article>
       <Seo title={s.title} description={s.description} path={`/${s.slug}`} />
-      <h1 className="font-display text-3xl font-bold max-w-2xl">{s.h1}</h1>
+
+      <ServiceImage src={s.image} alt={s.imageAlt} accent={s.accent} label={s.nav} eager className="aspect-[16/7] w-full rounded-2xl" />
+
+      <h1 className="mt-8 max-w-2xl font-display text-3xl font-bold md:text-4xl">{s.h1}</h1>
       <p className="mt-3 max-w-xl text-lg">{s.intro}</p>
-      <ul className="mt-6 list-disc pl-5">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>
-      <div className="mt-10 grid gap-6 sm:grid-cols-2">
-        <EnquiryForm source={s.slug} />
-        <a href={waLink()} className="self-start rounded-md bg-glow px-4 py-2 font-semibold">Or message us on WhatsApp</a>
-      </div>
+
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        {s.points.map((p) => (
+          <li key={p} className="flex items-start gap-3 rounded-xl bg-white p-4">
+            <span className="mt-0.5 rounded-full p-1 text-white" style={{ background: s.accent }}><Check size={14} /></span>
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+
+      <section className="mt-12 rounded-2xl bg-white p-6">
+        <h2 className="font-display text-xl font-bold">Book an enquiry</h2>
+        <div className="mt-4 grid gap-6 md:grid-cols-2">
+          <EnquiryForm source={s.slug} />
+          <div>
+            <p>Prefer to chat? Message us and we will reply as soon as we can.</p>
+            <a href={waLink()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-glow px-5 py-2.5 font-semibold">
+              <MessageCircle size={18} /> WhatsApp us
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-display text-xl font-bold">Other services</h2>
+        <ul className="mt-4 flex flex-wrap gap-3">
+          {others.map((o) => (
+            <li key={o.slug}>
+              <Link to={`/${o.slug}`} className="rounded-full border px-4 py-2 text-sm hover:bg-white" style={{ borderColor: o.accent }}>
+                {o.nav}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </article>
   )
 }
