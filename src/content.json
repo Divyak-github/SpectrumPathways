@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "occupational-therapy",
+    "nav": "Occupational therapy",
+    "title": "Occupational Therapy for Children | Spectrum Pathways",
+    "description": "Child occupational therapy for everyday skills, play and sensory needs. Book an assessment with Spectrum Pathways.",
+    "h1": "Occupational therapy for children",
+    "intro": "Support with everyday skills such as handwriting, dressing, play and sensory regulation, shaped around your child's goals.",
+    "points": ["Initial assessment and goal setting", "Fine-motor and self-care skill practice", "Strategies for home and school", "Regular progress reviews"]
+  },
+  {
+    "slug": "face-massage",
+    "nav": "Face massage",
+    "title": "Face Massage for Children | Spectrum Pathways",
+    "description": "Gentle, play-based facial massage sessions for children, adapted to their comfort and sensory preferences.",
+    "h1": "Gentle face massage, at your child's pace",
+    "intro": "Short, play-based facial massage sessions adapted to your child's comfort and sensory preferences.",
+    "points": ["A first conversation about your child's comfort and preferences", "Short, gentle sessions that follow your child's lead", "Simple techniques you can practise at home"]
+  },
+  {
+    "slug": "reflex-integration",
+    "nav": "Reflex integration",
+    "title": "Reflex Integration Exercises for Children | Spectrum Pathways",
+    "description": "Structured movement-based reflex integration exercises for children, practised with parent support at home.",
+    "h1": "Reflex integration exercises for children",
+    "intro": "Structured movement exercises introduced gradually, with a home routine that fits your family.",
+    "points": ["Movement-based assessment", "A small set of exercises to practise regularly", "Reviews to adjust the program as your child progresses"]
+  },
+  {
+    "slug": "sensory-gym",
+    "nav": "Sensory gym",
+    "title": "Sensory Gym for Children | Spectrum Pathways",
+    "description": "A therapist-supported sensory gym where children explore movement and sensory play. Book a session.",
+    "h1": "A sensory gym built for exploring movement",
+    "intro": "Therapist-guided sessions where children explore swinging, climbing, balance and tactile play.",
+    "points": ["Activities matched to your child's sensory preferences", "Therapist-guided sessions", "A short parent debrief after each visit"]
+  }
+]
