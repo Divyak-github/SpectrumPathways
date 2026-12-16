@@ -42,6 +42,15 @@ for (const s of services) {
   writeFileSync(`dist/${s.slug}/index.html`, html)
 }
 
+// Intake form page
+{
+  const title = `Intake Form | ${NAME}`
+  const description = `Start with ${NAME}: complete our online intake and referral form for your child.`
+  const body = `<article><h1>Intake form</h1><p>${esc(description)}</p></article>`
+  mkdirSync('dist/intake-form', { recursive: true })
+  writeFileSync('dist/intake-form/index.html', render({ path: '/intake-form', title, description, image: imageFor('/images/og-default.jpg'), body }))
+}
+
 // Home page (overwrites dist/index.html with the same app shell plus static content)
 const homeBody = `<article><h1>Support that helps your child grow at their own pace.</h1><p>${esc(DESC)}</p><ul>${services.map((s) => `<li><a href="/${s.slug}">${esc(s.nav)}</a></li>`).join('')}</ul></article>`
 writeFileSync('dist/index.html', render({
@@ -49,7 +58,7 @@ writeFileSync('dist/index.html', render({
   image: imageFor('/images/hero.jpg') ?? imageFor('/images/og-default.jpg'), body: homeBody,
 }))
 
-const urls = ['', ...services.map((s) => `/${s.slug}`)]
+const urls = ['', '/intake-form', ...services.map((s) => `/${s.slug}`)]
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${SITE_URL}/sitemap.xml\n`)
-console.log(`Prerendered ${services.length + 1} routes`)
+console.log(`Prerendered ${services.length + 2} routes`)

@@ -8,6 +8,8 @@ import ServicePage from './pages/ServicePage'
 import NotFound from './pages/NotFound'
 import AdminLogin from './admin/AdminLogin'
 import AdminHome from './admin/AdminHome'
+import AdminIntake from './admin/AdminIntake'
+import IntakeForm from './pages/IntakeForm'
 import './index.css'
 
 const queryClient = new QueryClient()
@@ -19,8 +21,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminHome />} />
+          <Route path="/admin/intake" element={<AdminIntake />} />
           <Route element={<Layout />}>
             <Route index element={<Home />} />
+            <Route path="intake-form" element={<IntakeForm />} />
             <Route path=":slug" element={<ServicePage />} />
             <Route path="*" element={<NotFound />} />
           </Route>

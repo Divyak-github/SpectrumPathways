@@ -23,6 +23,7 @@ export default function Layout() {
           </Link>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             {services.map((s) => <Link key={s.slug} to={`/${s.slug}`} className="hover:underline">{s.nav}</Link>)}
+            <Link to="/intake-form" className="rounded-full border-2 border-brand px-3 py-1 font-semibold text-brand hover:bg-brand hover:text-white">Intake form</Link>
             <a href={waLink()} className="inline-flex items-center gap-1 rounded-full bg-glow px-3 py-1.5 font-semibold">
               <MessageCircle size={16} /> WhatsApp
             </a>
