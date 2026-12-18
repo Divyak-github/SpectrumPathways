@@ -3,12 +3,13 @@ import { Check, MessageCircle } from 'lucide-react'
 import Seo from '../components/Seo'
 import ServiceImage from '../components/ServiceImage'
 import EnquiryForm from '../components/EnquiryForm'
-import { waLink } from '../components/Layout'
 import NotFound from './NotFound'
-import services from '../content.json'
+import { useContent, useWaLink } from '../lib/content'
 
 export default function ServicePage() {
   const { slug } = useParams()
+  const { services } = useContent()
+  const wa = useWaLink()
   const s = services.find((x) => x.slug === slug)
   if (!s) return <NotFound />
   const others = services.filter((x) => x.slug !== s.slug)
@@ -36,7 +37,7 @@ export default function ServicePage() {
           <EnquiryForm source={s.slug} />
           <div>
             <p>Prefer to chat? Message us and we will reply as soon as we can.</p>
-            <a href={waLink()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-glow px-5 py-2.5 font-semibold">
+            <a href={wa()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-glow px-5 py-2.5 font-semibold">
               <MessageCircle size={18} /> WhatsApp us
             </a>
           </div>

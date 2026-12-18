@@ -22,18 +22,19 @@ Deno.serve(async (req) => {
   let link = `${site}/admin`
 
   if (payload.table === 'enquiries') {
-    subject = `New enquiry from ${r.parent_name}`
+    subject = 'New website enquiry'
     heading = 'New website enquiry'
     rows = [
       ['Name', r.parent_name], ['Phone', r.phone], ['Child age', r.child_age || '–'],
       ['Page', r.source ? pretty(r.source) : '–'],
     ]
   } else if (payload.table === 'intake_forms') {
-    subject = `New intake form from ${r.guardian_name}`
+    subject = 'New intake form received'
     heading = 'New intake form submitted'
     link = `${site}/admin/intake`
+    // No child details and no contact details: those stay behind the admin login.
     rows = [
-      ['Parent or guardian', r.guardian_name], ['Phone', r.guardian_phone], ['Email', r.guardian_email],
+      ['Parent or guardian', String(r.guardian_name ?? '').split(' ')[0] || '–'],
       ['Services', (r.services ?? []).map(pretty).join(', ') || '–'], ['Funding', r.funding || '–'],
     ]
   } else {

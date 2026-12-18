@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { CheckCircle2 } from 'lucide-react'
 import Seo from '../components/Seo'
 import { supabase } from '../lib/supabase'
 import { SITE } from '../config'
-import services from '../content.json'
+import { useContent } from '../lib/content'
 
 const STATES = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA']
 const REFERRERS = ['Self / parent / guardian', 'GP', 'Paediatrician', 'School or childcare', 'Other health professional', 'Other']
@@ -47,9 +48,11 @@ function Field({ label, required, error, wide, children }: { label: string; requ
 }
 
 export default function IntakeForm() {
+  const { services } = useContent()
   const [f, setF] = useState<Form>(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [done, setDone] = useState(false)
+  const [loadedAt] = useState(() => Date.now())
   const today = new Date().toISOString().slice(0, 10)
 
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -80,7 +83,7 @@ export default function IntakeForm() {
   })
 
   function submit() {
-    if (f.website) { setDone(true); return } // bot: pretend success
+    if (f.website || Date.now() - loadedAt < 4000) { setDone(true); return } // bot: pretend success
     const e: Record<string, string> = {}
     const need = (k: keyof Form, msg = 'Required') => { if (!String(f[k]).trim()) e[k] = msg }
     need('child_first_name'); need('child_last_name'); need('child_dob')
@@ -130,25 +133,25 @@ export default function IntakeForm() {
 
       <div className="mt-8 space-y-6">
         <Section n={1} title="About the child">
-          <Field label="First name" required error={errors.child_first_name}><input className={input} value={f.child_first_name} onChange={set('child_first_name')} autoComplete="off" /></Field>
-          <Field label="Last name" required error={errors.child_last_name}><input className={input} value={f.child_last_name} onChange={set('child_last_name')} autoComplete="off" /></Field>
-          <Field label="Preferred name"><input className={input} value={f.child_preferred_name} onChange={set('child_preferred_name')} /></Field>
-          <Field label="Date of birth" required error={errors.child_dob}><input type="date" max={today} className={input} value={f.child_dob} onChange={set('child_dob')} /></Field>
+          <Field label="First name" required error={errors.child_first_name}><input maxLength={200} className={input} value={f.child_first_name} onChange={set('child_first_name')} autoComplete="off" /></Field>
+          <Field label="Last name" required error={errors.child_last_name}><input maxLength={200} className={input} value={f.child_last_name} onChange={set('child_last_name')} autoComplete="off" /></Field>
+          <Field label="Preferred name"><input maxLength={200} className={input} value={f.child_preferred_name} onChange={set('child_preferred_name')} /></Field>
+          <Field label="Date of birth" required error={errors.child_dob}><input maxLength={200} type="date" max={today} className={input} value={f.child_dob} onChange={set('child_dob')} /></Field>
           <Field label="Gender">
             <select className={input} value={f.child_gender} onChange={set('child_gender')}>
               <option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Other</option>
             </select>
           </Field>
-          <Field label="School or childcare"><input className={input} value={f.child_school} onChange={set('child_school')} /></Field>
+          <Field label="School or childcare"><input maxLength={200} className={input} value={f.child_school} onChange={set('child_school')} /></Field>
         </Section>
 
         <Section n={2} title="Parent or guardian">
-          <Field label="Full name" required error={errors.guardian_name}><input className={input} value={f.guardian_name} onChange={set('guardian_name')} autoComplete="name" /></Field>
-          <Field label="Relationship to child" required error={errors.guardian_relationship}><input className={input} placeholder="e.g. Mother" value={f.guardian_relationship} onChange={set('guardian_relationship')} /></Field>
-          <Field label="Mobile or phone" required error={errors.guardian_phone}><input type="tel" className={input} value={f.guardian_phone} onChange={set('guardian_phone')} autoComplete="tel" /></Field>
-          <Field label="Email" required error={errors.guardian_email}><input type="email" className={input} value={f.guardian_email} onChange={set('guardian_email')} autoComplete="email" /></Field>
-          <Field label="Street address" wide><input className={input} value={f.address} onChange={set('address')} autoComplete="street-address" /></Field>
-          <Field label="Suburb"><input className={input} value={f.suburb} onChange={set('suburb')} /></Field>
+          <Field label="Full name" required error={errors.guardian_name}><input maxLength={200} className={input} value={f.guardian_name} onChange={set('guardian_name')} autoComplete="name" /></Field>
+          <Field label="Relationship to child" required error={errors.guardian_relationship}><input maxLength={200} className={input} placeholder="e.g. Mother" value={f.guardian_relationship} onChange={set('guardian_relationship')} /></Field>
+          <Field label="Mobile or phone" required error={errors.guardian_phone}><input maxLength={200} type="tel" className={input} value={f.guardian_phone} onChange={set('guardian_phone')} autoComplete="tel" /></Field>
+          <Field label="Email" required error={errors.guardian_email}><input maxLength={200} type="email" className={input} value={f.guardian_email} onChange={set('guardian_email')} autoComplete="email" /></Field>
+          <Field label="Street address" wide><input maxLength={200} className={input} value={f.address} onChange={set('address')} autoComplete="street-address" /></Field>
+          <Field label="Suburb"><input maxLength={200} className={input} value={f.suburb} onChange={set('suburb')} /></Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label="State">
               <select className={input} value={f.state} onChange={set('state')}><option value="">Select</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select>
@@ -161,8 +164,8 @@ export default function IntakeForm() {
           <Field label="Who is referring?">
             <select className={input} value={f.referral_source} onChange={set('referral_source')}><option value="">Select</option>{REFERRERS.map((r) => <option key={r}>{r}</option>)}</select>
           </Field>
-          <Field label="Referrer's name"><input className={input} value={f.referrer_name} onChange={set('referrer_name')} /></Field>
-          <Field label="Referrer's phone or email" wide><input className={input} value={f.referrer_contact} onChange={set('referrer_contact')} /></Field>
+          <Field label="Referrer's name"><input maxLength={200} className={input} value={f.referrer_name} onChange={set('referrer_name')} /></Field>
+          <Field label="Referrer's phone or email" wide><input maxLength={200} className={input} value={f.referrer_contact} onChange={set('referrer_contact')} /></Field>
           <fieldset className="sm:col-span-2">
             <legend className="text-sm font-semibold">Services you are interested in <span className="text-red-600">*</span></legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -180,15 +183,15 @@ export default function IntakeForm() {
             {errors.services && <span className="mt-1 block text-xs font-semibold text-red-700">{errors.services}</span>}
           </fieldset>
           <Field label="What are your main concerns?" required wide error={errors.concerns}>
-            <textarea rows={4} className={input} value={f.concerns} onChange={set('concerns')} />
+            <textarea maxLength={2000} rows={4} className={input} value={f.concerns} onChange={set('concerns')} />
           </Field>
-          <Field label="What would you like to work towards?" wide><textarea rows={3} className={input} value={f.goals} onChange={set('goals')} /></Field>
+          <Field label="What would you like to work towards?" wide><textarea maxLength={2000} rows={3} className={input} value={f.goals} onChange={set('goals')} /></Field>
         </Section>
 
         <Section n={4} title="Health background">
-          <Field label="Diagnoses, if any" wide><textarea rows={2} className={input} value={f.diagnosis} onChange={set('diagnosis')} /></Field>
-          <Field label="Other therapists or providers involved" wide><textarea rows={2} className={input} value={f.other_providers} onChange={set('other_providers')} /></Field>
-          <Field label="Medical notes, allergies or anything we should know" wide><textarea rows={3} className={input} value={f.medical_notes} onChange={set('medical_notes')} /></Field>
+          <Field label="Diagnoses, if any" wide><textarea maxLength={2000} rows={2} className={input} value={f.diagnosis} onChange={set('diagnosis')} /></Field>
+          <Field label="Other therapists or providers involved" wide><textarea maxLength={2000} rows={2} className={input} value={f.other_providers} onChange={set('other_providers')} /></Field>
+          <Field label="Medical notes, allergies or anything we should know" wide><textarea maxLength={2000} rows={3} className={input} value={f.medical_notes} onChange={set('medical_notes')} /></Field>
         </Section>
 
         <Section n={5} title="Funding">
@@ -196,7 +199,7 @@ export default function IntakeForm() {
             <select className={input} value={f.funding} onChange={set('funding')}><option value="">Select</option>{FUNDING.map((x) => <option key={x}>{x}</option>)}</select>
           </Field>
           {f.funding.startsWith('NDIS') && (
-            <Field label="NDIS participant number"><input inputMode="numeric" className={input} value={f.ndis_number} onChange={set('ndis_number')} /></Field>
+            <Field label="NDIS participant number"><input maxLength={200} inputMode="numeric" className={input} value={f.ndis_number} onChange={set('ndis_number')} /></Field>
           )}
         </Section>
 
@@ -206,7 +209,8 @@ export default function IntakeForm() {
             <input type="checkbox" className="mt-1 h-4 w-4" checked={f.consent_collect} onChange={(e) => setF({ ...f, consent_collect: e.target.checked })} />
             <span>
               I consent to {SITE.name} collecting and storing this information, including health information about my child, to assess and provide services.
-              I am the parent or guardian, or I have their authority to submit this form. <span className="text-red-600">*</span>
+              I am the parent or guardian, or I have their authority to submit this form. See our{' '}
+              <Link to="/privacy" className="font-semibold underline">Privacy Policy</Link>. <span className="text-red-600">*</span>
             </span>
           </label>
           {errors.consent_collect && <span className="block text-xs font-semibold text-red-700">{errors.consent_collect}</span>}

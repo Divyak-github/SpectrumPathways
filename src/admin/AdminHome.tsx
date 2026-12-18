@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
   CalendarDays, Check, Clock, Copy, Download, Inbox, LogOut,
   MessageCircle, Phone, RefreshCw, Search, Sparkles,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { useIdleSignOut } from './useIdleSignOut'
 import { SITE } from '../config'
 import services from '../content.json'
 
@@ -64,6 +65,7 @@ function Stat({ icon, label, value, accent }: { icon: React.ReactNode; label: st
 export default function AdminHome() {
   const navigate = useNavigate()
   const qc = useQueryClient()
+  useIdleSignOut(30)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<string>('all')
   const [copied, setCopied] = useState<string | null>(null)
@@ -135,6 +137,8 @@ export default function AdminHome() {
           </div>
           <div className="flex items-center gap-3 text-sm">
             <span className="hidden text-ink/70 sm:inline">{session.data.user.email}</span>
+            <Link to="/admin/intake" className="font-semibold hover:underline">Intake forms</Link>
+            <Link to="/admin/content" className="font-semibold hover:underline">Site content</Link>
             <button onClick={signOut} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 font-semibold hover:bg-white">
               <LogOut size={15} /> Sign out
             </button>

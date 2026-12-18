@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate } from 'react-router-dom'
 import { ArrowLeft, Mail, Phone, RefreshCw, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { useIdleSignOut } from './useIdleSignOut'
 import { SITE } from '../config'
 import services from '../content.json'
 
@@ -28,6 +29,7 @@ function age(dob: string) {
 
 export default function AdminIntake() {
   const [search, setSearch] = useState('')
+  useIdleSignOut(30)
   useEffect(() => {
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'
     document.head.appendChild(m); document.title = `Intake forms | ${SITE.name}`
@@ -38,7 +40,7 @@ export default function AdminIntake() {
   const rows = useQuery({
     queryKey: ['intake'], enabled: !!session.data,
     queryFn: async () => {
-      const { data, error } = await supabase!.from('intake_forms').select('*').order('created_at', { ascending: false })
+      const { data, error } = await supabase!.rpc('list_intake_forms')
       if (error) throw error
       return data as Intake[]
     },
@@ -56,6 +58,7 @@ export default function AdminIntake() {
       <header className="border-b border-ink/10">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline"><ArrowLeft size={16} /> Enquiries</Link>
+          <Link to="/admin/content" className="text-sm font-semibold hover:underline">Site content</Link>
           <span className="font-display font-bold">{SITE.name} <span className="rounded-full bg-ink px-2 py-0.5 text-xs text-white">Admin</span></span>
         </div>
       </header>

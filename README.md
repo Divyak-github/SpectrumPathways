@@ -19,3 +19,22 @@ Add an entry to `src/content.json`. The route, nav link and prerendered HTML are
 ## Images
 Put photos in `public/images/` using the file names in `public/images/README.txt`.
 Missing images fall back to a coloured placeholder. If a file exists, it is also used for the share preview (og:image).
+
+## Intake form
+Public page at `/intake-form` (linked in the header). Run `supabase/intake.sql` once in the Supabase SQL Editor
+(paste the contents). Submissions appear at `/admin/intake`.
+
+## Email notifications
+Edge function in `supabase/functions/notify-submission`. Setup (CLI + secrets + two database webhooks) is described in the chat instructions:
+secrets `RESEND_API_KEY`, `NOTIFY_TO`, `NOTIFY_FROM`, `WEBHOOK_SECRET`, `SITE_URL`; deploy with `npx supabase functions deploy notify-submission --no-verify-jwt`.
+
+## Protecting intake information
+- Run `supabase/security.sql` once (after `intake.sql`). It adds input limits, an access log and an audited read function.
+- Security headers and a Content Security Policy are set in `vercel.json`.
+- Admin sessions end after 30 minutes idle and when the browser tab closes.
+- Fill in and review `src/pages/Privacy.tsx` before launch.
+
+## Editable site content
+Admins edit text and images at `/admin/content`. Run `supabase/content.sql` once (paste the contents).
+Edits are stored in `site_content` and the `site-images` storage bucket. Defaults live in `src/content.json`, `src/config.ts` and `src/lib/content.ts`.
+Use the Publish site button on that page to rebuild the site so search engines see the new wording. It calls the `publish-site` edge function, which triggers a Vercel deploy hook (secret `VERCEL_DEPLOY_HOOK_URL`). Deploy it with `npx supabase functions deploy publish-site`.

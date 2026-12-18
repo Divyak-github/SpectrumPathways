@@ -2,23 +2,22 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import Seo from '../components/Seo'
 import ServiceImage from '../components/ServiceImage'
-import { waLink } from '../components/Layout'
 import { SITE } from '../config'
-import services from '../content.json'
+import { useContent, useWaLink } from '../lib/content'
 
 export default function Home() {
+  const { site, home, services } = useContent()
+  const wa = useWaLink()
   return (
     <>
-      <Seo title={`${SITE.name} | Child therapy in ${SITE.city}`} description={SITE.description} path="/" />
+      <Seo title={`${SITE.name} | Child therapy in ${site.city}`} description={site.description} path="/" />
 
       <section className="grid items-center gap-8 md:grid-cols-2">
         <div>
-          <h1 className="font-display text-4xl font-bold leading-tight md:text-4xl text-blue-700">
-            Gentle, play-based therapy for children who learn differently.
-          </h1>
-          <p className="mt-4 max-w-md text-lg">We provide tailored therapy sessions that support your child's unique learning style and needs.</p>
+          <h1 className="font-display text-4xl font-bold leading-tight md:text-5xl">{home.headline}</h1>
+          <p className="mt-4 max-w-md text-lg text-blue-700">{home.subline}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href={waLink()} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-semibold text-white">
+            <a href={wa()} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-semibold text-white">
               <MessageCircle size={18} /> Chat on WhatsApp
             </a>
             <a href="#services" className="inline-flex items-center gap-2 rounded-full border border-ink/25 px-5 py-2.5 font-semibold">
@@ -26,14 +25,7 @@ export default function Home() {
             </a>
           </div>
         </div>
-        <ServiceImage
-          src="/images/hero.jpg"
-          alt="A child playing at Spectrum Pathways"
-          accent="#0e7490"
-          label={SITE.name}
-          eager
-          className="aspect-[4/3] w-full rounded-2xl"
-        />
+        <ServiceImage src={home.heroImage} alt={home.heroAlt} accent="#0e7490" label={SITE.name} eager className="aspect-[4/3] w-full rounded-2xl" />
       </section>
 
       <section id="services" className="mt-16 scroll-mt-24">

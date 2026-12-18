@@ -4,13 +4,40 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 
 const config = readFileSync('src/config.ts', 'utf8')
 const pick = (k) => config.match(new RegExp(`${k}:\\s*'([^']*)'`))[1]
-const SITE_URL = pick('url'), NAME = pick('name'), CITY = pick('city'), DESC = pick('description')
 
-const services = JSON.parse(readFileSync('src/content.json', 'utf8'))
+// Saved admin edits are read at build time so titles, descriptions and headings in the static HTML match the site.
+// Falls back to the built-in defaults if Supabase is unreachable.
+async function loadOverrides() {
+  const url = process.env.VITE_SUPABASE_URL, key = process.env.VITE_SUPABASE_ANON_KEY
+  if (!url || !key) return {}
+  try {
+    const res = await fetch(`${url}/rest/v1/site_content?select=key,value`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return Object.fromEntries((await res.json()).map((r) => [r.key, r.value]))
+  } catch (e) {
+    console.warn('Could not load saved site content, using defaults:', e.message)
+    return {}
+  }
+}
+const ov = await loadOverrides()
+const str = (d, v) => (typeof v === 'string' && v.trim() ? v.trim() : d)
+const arr = (d, v) => { const a = Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()) : []; return a.length ? a : d }
+const img = (d, v) => (typeof v === 'string' && (v.startsWith('/images/') || v.startsWith('https://')) ? v : d)
+
+const SITE_URL = pick('url'), NAME = pick('name')
+const CITY = str(pick('city'), ov.site?.city), DESC = str(pick('description'), ov.site?.description)
+const HOME_HEADLINE = str('Support that helps your child grow at their own pace.', ov.home?.headline)
+const HOME_IMAGE = img('/images/hero.jpg', ov.home?.heroImage)
+
+const services = JSON.parse(readFileSync('src/content.json', 'utf8')).map((b) => {
+  const x = ov.services?.[b.slug] ?? {}
+  return { ...b, nav: str(b.nav, x.nav), title: str(b.title, x.title), description: str(b.description, x.description),
+    h1: str(b.h1, x.h1), intro: str(b.intro, x.intro), points: arr(b.points, x.points), image: img(b.image, x.image) }
+})
 const template = readFileSync('dist/index.html', 'utf8')
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
-const imageFor = (rel) => (rel && existsSync(`public${rel}`) ? `${SITE_URL}${rel}` : null)
+const imageFor = (rel) => (rel && rel.startsWith('https://') ? rel : rel && existsSync(`public${rel}`) ? `${SITE_URL}${rel}` : null)
 
 function render({ path, title, description, image, body }) {
   const url = `${SITE_URL}${path}`
@@ -51,14 +78,30 @@ for (const s of services) {
   writeFileSync('dist/intake-form/index.html', render({ path: '/intake-form', title, description, image: imageFor('/images/og-default.jpg'), body }))
 }
 
+// Privacy page
+{
+  const title = `Privacy Policy | ${NAME}`
+  const description = `How ${NAME} collects, uses and protects personal and health information.`
+  mkdirSync('dist/privacy', { recursive: true })
+  writeFileSync('dist/privacy/index.html', render({ path: '/privacy', title, description, image: imageFor('/images/og-default.jpg'), body: `<article><h1>Privacy policy</h1><p>${esc(description)}</p></article>` }))
+}
+
+// Contact page
+{
+  const title = `Contact | ${NAME}`
+  const description = `Contact ${NAME} by phone, email or WhatsApp, or send us an enquiry.`
+  mkdirSync('dist/contact', { recursive: true })
+  writeFileSync('dist/contact/index.html', render({ path: '/contact', title, description, image: imageFor('/images/og-default.jpg'), body: `<article><h1>Contact us</h1><p>${esc(description)}</p></article>` }))
+}
+
 // Home page (overwrites dist/index.html with the same app shell plus static content)
-const homeBody = `<article><h1>Support that helps your child grow at their own pace.</h1><p>${esc(DESC)}</p><ul>${services.map((s) => `<li><a href="/${s.slug}">${esc(s.nav)}</a></li>`).join('')}</ul></article>`
+const homeBody = `<article><h1>${esc(HOME_HEADLINE)}</h1><p>${esc(DESC)}</p><ul>${services.map((s) => `<li><a href="/${s.slug}">${esc(s.nav)}</a></li>`).join('')}</ul></article>`
 writeFileSync('dist/index.html', render({
   path: '/', title: `${NAME} | Child therapy in ${CITY}`, description: DESC,
-  image: imageFor('/images/hero.jpg') ?? imageFor('/images/og-default.jpg'), body: homeBody,
+  image: imageFor(HOME_IMAGE) ?? imageFor('/images/og-default.jpg'), body: homeBody,
 }))
 
-const urls = ['', '/intake-form', ...services.map((s) => `/${s.slug}`)]
+const urls = ['', '/intake-form', '/privacy', '/contact', ...services.map((s) => `/${s.slug}`)]
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${SITE_URL}/sitemap.xml\n`)
-console.log(`Prerendered ${services.length + 2} routes`)
+console.log(`Prerendered ${services.length + 4} routes`)

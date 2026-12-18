@@ -1,0 +1,39 @@
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import Seo from '../components/Seo'
+import EnquiryForm from '../components/EnquiryForm'
+import { SITE } from '../config'
+import { useContent, useWaLink } from '../lib/content'
+
+export default function Contact() {
+  const { site } = useContent()
+  const wa = useWaLink()
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`
+  const row = 'flex items-start gap-3'
+  return (
+    <div>
+      <Seo title={`Contact | ${SITE.name}`} description={`Contact ${SITE.name} by phone, email or WhatsApp, or send us an enquiry.`} path="/contact" />
+      <h1 className="font-display text-3xl font-bold md:text-4xl">Contact us</h1>
+      <p className="mt-2 max-w-xl text-lg">We would love to hear from you. Choose whichever way suits you best.</p>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <section className="rounded-2xl bg-white p-6 shadow-sm">
+          <h2 className="font-display text-xl font-bold">Find us</h2>
+          <ul className="mt-4 space-y-4">
+            <li className={row}><MapPin className="mt-0.5 shrink-0 text-brand" size={18} />
+              <span>{site.address}<br /><a href={directions} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">Get directions</a></span>
+            </li>
+            <li className={row}><Phone className="mt-0.5 shrink-0 text-brand" size={18} /><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></li>
+            <li className={row}><Mail className="mt-0.5 shrink-0 text-brand" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li className={row}><Clock className="mt-0.5 shrink-0 text-brand" size={18} /><span>{site.hours.map((h) => <span key={h} className="block">{h}</span>)}</span></li>
+          </ul>
+          <a href={wa()} className="mt-6 inline-flex items-center gap-2 rounded-full bg-glow px-5 py-2.5 font-semibold"><MessageCircle size={18} /> Message us on WhatsApp</a>
+        </section>
+
+        <section className="rounded-2xl bg-white p-6 shadow-sm">
+          <h2 className="font-display text-xl font-bold">Send an enquiry</h2>
+          <div className="mt-4"><EnquiryForm source="contact" /></div>
+        </section>
+      </div>
+    </div>
+  )
+}
