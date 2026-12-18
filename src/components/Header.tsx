@@ -83,7 +83,7 @@ export default function Header() {
           <nav aria-label="Mobile" className="border-t border-ink/10 lg:hidden">
             <div className="mx-auto max-w-5xl space-y-1 px-4 py-4 font-semibold">
               <Link to="/" className="block py-2">Home</Link>
-              <p className="pt-2 text-xs uppercase tracking-wide text-ink/60">Services</p>
+              <p className="pt-2 text-xs uppercase tracking-wide text-brand/60">Services</p>
               {services.map((s) => (
                 <Link key={s.slug} to={`/${s.slug}`} className="flex items-center gap-3 py-2 pl-2">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.accent }} />{s.nav}

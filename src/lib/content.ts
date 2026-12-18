@@ -9,7 +9,7 @@ export type Service = (typeof base)[number]
 
 export const HOME_DEFAULTS = {
   headline: 'Support that helps your child grow at their own pace.',
-  subline: 'Replace this with a sentence about your approach and who you work with.',
+  subline: "We provide tailored therapy sessions that support your child's unique learning style and needs.",
   heroImage: '/images/hero.jpg',
   heroAlt: 'A child playing at Spectrum Pathways',
 }

@@ -45,7 +45,7 @@ function Field({ label, value, onChange, textarea, rows = 3, max = 200, hint }: 
           ? <textarea rows={rows} maxLength={max} className={input} value={value} onChange={(e) => onChange(e.target.value)} />
           : <input maxLength={max} className={input} value={value} onChange={(e) => onChange(e.target.value)} />}
       </div>
-      {hint && <span className="mt-1 block text-xs font-normal text-ink/60">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs font-normal text-brand/60">{hint}</span>}
     </label>
   )
 }
@@ -78,7 +78,7 @@ function ImageField({ label, value, fallback, folder, onChange }: {
           <button type="button" onClick={() => onChange(fallback)} className="block text-xs underline">Use the default image</button>
         </div>
       </div>
-      <p className="mt-1 text-xs text-ink/60">JPG, PNG or WebP. Resized automatically, and photo location data is removed. Click Save to publish.</p>
+      <p className="mt-1 text-xs text-brand/60">JPG, PNG or WebP. Resized automatically, and photo location data is removed. Click Save to publish.</p>
       {err && <p className="mt-1 text-xs font-semibold text-red-700">{err}</p>}
     </div>
   )
@@ -178,7 +178,7 @@ export default function AdminContent() {
   )
 
   return (
-    <div className="min-h-screen bg-mist font-body text-ink">
+    <div className="min-h-screen bg-mist font-body text-brand">
       <header className="border-b border-ink/10">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline"><ArrowLeft size={16} /> Enquiries</Link>
@@ -188,19 +188,19 @@ export default function AdminContent() {
 
       <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-display text-3xl font-bold">Site content</h1>
-        <p className="mt-1 text-ink/70">Edit the text and images shown on the public website.</p>
+        <p className="mt-1 text-brand/70">Edit the text and images shown on the public website.</p>
         {isError && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Saved content could not be loaded. Check that content.sql has been run in Supabase. Defaults are shown.</p>}
 
         <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Rocket size={18} /> Publish to search engines</h2>
-              <p className="mt-1 max-w-lg text-sm text-ink/70">
+              <p className="mt-1 max-w-lg text-sm text-brand/70">
                 Visitors see your edits straight away. Publishing rebuilds the site so Google and link previews pick up the new wording too.
               </p>
               <p className="mt-2 text-xs font-semibold">
                 {dirty ? <span className="text-amber-700">Changes not published yet</span> : <span className="text-green-700">Up to date</span>}
-                {meta.data?.publishedAt && <span className="font-normal text-ink/60"> · Last published {new Date(meta.data.publishedAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</span>}
+                {meta.data?.publishedAt && <span className="font-normal text-brand/60"> · Last published {new Date(meta.data.publishedAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</span>}
               </p>
             </div>
             <button onClick={publish} disabled={pubBusy} className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 font-semibold text-white disabled:opacity-50">
@@ -268,7 +268,7 @@ export default function AdminContent() {
           </>)}
         </section>
 
-        <p className="mt-6 text-xs text-ink/60">Changes appear on the live site straight away. Use Publish site above to refresh what search engines and link previews see.</p>
+        <p className="mt-6 text-xs text-brand/60">Changes appear on the live site straight away. Use Publish site above to refresh what search engines and link previews see.</p>
       </main>
     </div>
   )

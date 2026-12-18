@@ -14,8 +14,8 @@ export default function Home() {
 
       <section className="grid items-center gap-8 md:grid-cols-2">
         <div>
-          <h1 className="font-display text-4xl font-bold leading-tight md:text-5xl">{home.headline}</h1>
-          <p className="mt-4 max-w-md text-lg text-blue-700">{home.subline}</p>
+          <h1 className="font-display text-xl font-bold leading-tight text-brand md:text-2xl">{home.headline}</h1>
+          <p className="mt-4 max-w-md text-lg text-glow">{home.subline}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={wa()} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-semibold text-white">
               <MessageCircle size={18} /> Chat on WhatsApp
@@ -42,7 +42,7 @@ export default function Home() {
                 <div className="p-5">
                   <h3 className="font-display text-xl font-semibold">{s.nav}</h3>
                   <p className="mt-1 text-sm">{s.intro}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold" style={{ color: s.accent }}>
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-glow">
                     Learn more <ArrowRight size={16} className="transition group-hover:translate-x-1" />
                   </span>
                 </div>
