@@ -26,7 +26,7 @@ export const FOOTER_DEFAULTS = {
 }
 
 type Raw = Record<string, any>
-export type Overrides = { site?: Raw; home?: Raw; footer?: Raw; layout?: Raw; services?: unknown }
+export type Overrides = { site?: Raw; home?: Raw; footer?: Raw; layout?: Raw; brand?: Raw; services?: unknown }
 
 // Accept only well-formed values, otherwise fall back to the built-in default
 const str = (d: string, v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : d)
@@ -114,6 +114,8 @@ function mergeLayout(l: Raw = {}) {
   }
 }
 
+export const BRAND_DEFAULTS = { logo: '', logoLight: '', logoSize: 'medium' as 'small' | 'medium' | 'large', showName: true }
+
 export function mergeContent(o: Overrides = {}) {
   const s = o.site ?? {}
   const site = {
@@ -144,9 +146,16 @@ export function mergeContent(o: Overrides = {}) {
     ctaHeadline: str(FOOTER_DEFAULTS.ctaHeadline, f.ctaHeadline),
     ctaText: str(FOOTER_DEFAULTS.ctaText, f.ctaText),
   }
+  const b = o.brand ?? {}
+  const brand = {
+    logo: safeImg('', b.logo),
+    logoLight: safeImg('', b.logoLight),
+    logoSize: oneOf<'small' | 'medium' | 'large'>('medium', ['small', 'medium', 'large'], b.logoSize),
+    showName: bool(true, b.showName),
+  }
   const allServices = mergeServices(o.services)
   const layout = mergeLayout(o.layout)
-  return { site, home, footer, layout, services: allServices.filter((x) => x.visible), allServices }
+  return { site, home, footer, layout, brand, services: allServices.filter((x) => x.visible), allServices }
 }
 export type SiteContent = ReturnType<typeof mergeContent>
 
@@ -207,6 +216,24 @@ export async function publishSite(): Promise<void> {
     throw new Error(msg)
   }
   if (data?.error) throw new Error(data.error)
+}
+
+// Logos keep their transparent background: resized to max 800px wide and saved as PNG (photos use JPEG above)
+export async function uploadLogo(file: File, folder: string): Promise<string> {
+  if (!supabase) throw new Error('Supabase is not configured')
+  if (!['image/png', 'image/webp', 'image/jpeg'].includes(file.type)) throw new Error('Please use a PNG, WebP or JPG logo')
+  if (file.size > 15 * 1024 * 1024) throw new Error('That image is too large (15 MB maximum)')
+  const bmp = await createImageBitmap(file)
+  const scale = Math.min(1, 800 / bmp.width)
+  const c = document.createElement('canvas')
+  c.width = Math.round(bmp.width * scale)
+  c.height = Math.round(bmp.height * scale)
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+  const blob: Blob = await new Promise((res, rej) => c.toBlob((x) => (x ? res(x) : rej(new Error('Could not process the image'))), 'image/png'))
+  const path = `${folder}-${Date.now()}.png`
+  const { error } = await supabase.storage.from('site-images').upload(path, blob, { contentType: 'image/png', cacheControl: '31536000' })
+  if (error) throw error
+  return supabase.storage.from('site-images').getPublicUrl(path).data.publicUrl
 }
 
 // Resize to max 1600px wide and re-encode as JPEG: keeps pages fast and strips photo metadata such as GPS location

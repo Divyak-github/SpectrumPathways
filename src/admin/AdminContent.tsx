@@ -7,7 +7,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { SITE } from '../config'
 import {
-  HOME_DEFAULTS, RESERVED_SLUGS, mergeContent, publishSite, resetSection, saveSection, slugOk, slugify, uploadImage,
+  BRAND_DEFAULTS, HOME_DEFAULTS, RESERVED_SLUGS, mergeContent, publishSite, resetSection, saveSection, slugOk, slugify, uploadImage, uploadLogo,
   useContentQuery, type SiteContent,
 } from '../lib/content'
 import { useIdleSignOut } from './useIdleSignOut'
@@ -26,6 +26,7 @@ type Drafts = {
   site: { phone: string; whatsapp: string; email: string; address: string; hours: string; facebook: string; instagram: string; abn: string; city: string; description: string }
   home: SiteContent['home']
   footer: SiteContent['footer']
+  brand: SiteContent['brand']
   layout: Layout
   services: SvcDraft[]
 }
@@ -41,6 +42,7 @@ function toDrafts(c: SiteContent): Drafts {
     },
     home: { ...c.home },
     footer: { ...c.footer },
+    brand: { ...c.brand },
     layout: clone(c.layout),
     services: c.allServices.map((s) => ({
       key: s.slug, slug: s.slug, saved: true, nav: s.nav, title: s.title, description: s.description, h1: s.h1, intro: s.intro,
@@ -111,8 +113,9 @@ function SectionList({ order, hidden, labels, locked = [], onChange }: {
   )
 }
 
-function ImageField({ label, value, fallback, fallbackLabel = 'Use the default image', folder, onChange }: {
+function ImageField({ label, value, fallback, fallbackLabel = 'Use the default image', folder, onChange, uploader = uploadImage, previewClass = 'bg-ink/10 object-cover', accept = 'image/jpeg,image/png,image/webp', note = 'JPG, PNG or WebP. Resized automatically, and photo location data is removed. Click Save to publish.' }: {
   label: string; value: string; fallback: string; fallbackLabel?: string; folder: string; onChange: (url: string) => void
+  uploader?: (file: File, folder: string) => Promise<string>; previewClass?: string; accept?: string; note?: string
 }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -121,7 +124,7 @@ function ImageField({ label, value, fallback, fallbackLabel = 'Use the default i
     e.target.value = ''
     if (!file) return
     setBusy(true); setErr('')
-    try { onChange(await uploadImage(file, folder)) }
+    try { onChange(await uploader(file, folder)) }
     catch (x: any) { setErr(x?.message ?? 'Upload failed') }
     finally { setBusy(false) }
   }
@@ -130,18 +133,18 @@ function ImageField({ label, value, fallback, fallbackLabel = 'Use the default i
       <p className="text-sm font-semibold">{label}</p>
       <div className="mt-2 flex flex-wrap items-center gap-4">
         {value
-          ? <img src={value} alt="" onError={(e) => { e.currentTarget.style.opacity = '0.2' }} onLoad={(e) => { e.currentTarget.style.opacity = '1' }} className="h-24 w-36 rounded-lg bg-ink/10 object-cover" />
+          ? <img src={value} alt="" onError={(e) => { e.currentTarget.style.opacity = '0.2' }} onLoad={(e) => { e.currentTarget.style.opacity = '1' }} className={`h-24 w-36 rounded-lg ${previewClass}`} />
           : <div className="flex h-24 w-36 items-center justify-center rounded-lg bg-ink/10 text-xs text-ink/50">No image</div>}
         <div className="space-y-2">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">
             {busy ? <Loader2 size={16} className="animate-spin" /> : <ImageUp size={16} />}
             {busy ? 'Uploading…' : 'Upload image'}
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pick} disabled={busy} />
+            <input type="file" accept={accept} className="hidden" onChange={pick} disabled={busy} />
           </label>
           <button type="button" onClick={() => onChange(fallback)} className="block text-xs underline">{fallbackLabel}</button>
         </div>
       </div>
-      <p className="mt-1 text-xs text-ink/60">JPG, PNG or WebP. Resized automatically, and photo location data is removed. Click Save to publish.</p>
+      <p className="mt-1 text-xs text-ink/60">{note}</p>
       {err && <p className="mt-1 text-xs font-semibold text-red-700">{err}</p>}
     </div>
   )
@@ -153,7 +156,7 @@ export default function AdminContent() {
   const { content, isFetched, isError } = useContentQuery()
   const session = useQuery({ queryKey: ['session'], queryFn: async () => (await supabase?.auth.getSession())?.data.session ?? null })
   const [d, setD] = useState<Drafts | null>(null)
-  const [tab, setTab] = useState<'home' | 'services' | 'layout' | 'contact'>('home')
+  const [tab, setTab] = useState<'home' | 'services' | 'layout' | 'logo' | 'contact'>('home')
   const [sel, setSel] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null)
@@ -187,7 +190,7 @@ export default function AdminContent() {
   const uid = session.data.user.id
   const defaults = toDrafts(mergeContent({}))
   const cur = d.services.find((s) => s.key === sel) ?? d.services[0]
-  const tabs = [['home', 'Home page'], ['services', 'Services'], ['layout', 'Page layout'], ['contact', 'Contact and footer']] as const
+  const tabs = [['home', 'Home page'], ['services', 'Services'], ['layout', 'Page layout'], ['logo', 'Logo'], ['contact', 'Contact and footer']] as const
 
   async function run(fn: () => Promise<void>, done = 'Saved. Your changes are live.') {
     setBusy(true); setStatus(null)
@@ -261,6 +264,7 @@ export default function AdminContent() {
   const setLayout = (fn: (l: Layout) => void) => { const l = clone(d.layout); fn(l); setD({ ...d, layout: l }) }
   const saveHome = () => run(() => saveSection('home', d.home, uid))
   const saveLayout = () => run(() => saveSection('layout', d.layout, uid))
+  const saveBrand = () => run(() => saveSection('brand', d.brand, uid))
   function saveContact() {
     const s = d!.site
     const ok = (v: string) => !v || v.startsWith('https://')
@@ -415,6 +419,23 @@ export default function AdminContent() {
             <Toggle label="Show the Intake form button in the menu" checked={d.layout.header.intakeButton} onChange={(v) => setLayout((l) => { l.header.intakeButton = v })} />
             <Toggle label="Show the call-to-action band in the footer" checked={d.layout.footer.ctaBand} onChange={(v) => setLayout((l) => { l.footer.ctaBand = v })} />
             <SaveBar onSave={saveLayout} onReset={() => reset(['layout'], () => setD({ ...d, layout: defaults.layout }), 'the page layout')} />
+          </>)}
+
+          {tab === 'logo' && (<>
+            <p className="text-sm text-ink/70">Shown in the site header and footer. If no logo is uploaded, the colour-bar mark and the business name are used.</p>
+            <ImageField label="Logo" folder="logo" fallback="" fallbackLabel="Remove logo" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg"
+              previewClass="border border-ink/10 bg-white object-contain p-2"
+              note="PNG with a transparent background works best (also WebP or JPG). Resized to 800px wide. SVG is not supported. Click Save to publish."
+              value={d.brand.logo} onChange={(v) => setD({ ...d, brand: { ...d.brand, logo: v } })} />
+            <ImageField label="Light version for the dark footer (optional)" folder="logo-light" fallback="" fallbackLabel="Remove light version" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg"
+              previewClass="bg-night object-contain p-2"
+              note="A white or light-coloured version of your logo. If you skip this, your main logo is shown on a small white badge in the footer."
+              value={d.brand.logoLight} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoLight: v } })} />
+            <Select label="Logo size" value={d.brand.logoSize} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoSize: v as SiteContent['brand']['logoSize'] } })}
+              options={[['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]} />
+            <Toggle label="Show the business name next to the logo" checked={d.brand.showName} onChange={(v) => setD({ ...d, brand: { ...d.brand, showName: v } })} />
+            <p className="text-xs text-ink/60">Untick the name if your logo image already includes it.</p>
+            <SaveBar onSave={saveBrand} onReset={() => reset(['brand'], () => setD({ ...d, brand: { ...BRAND_DEFAULTS } }), 'the logo settings')} />
           </>)}
 
           {tab === 'contact' && (<>
