@@ -29,11 +29,30 @@ const CITY = str(pick('city'), ov.site?.city), DESC = str(pick('description'), o
 const HOME_HEADLINE = str('Support that helps your child grow at their own pace.', ov.home?.headline)
 const HOME_IMAGE = img('/images/hero.jpg', ov.home?.heroImage)
 
-const services = JSON.parse(readFileSync('src/content.json', 'utf8')).map((b) => {
-  const x = ov.services?.[b.slug] ?? {}
-  return { ...b, nav: str(b.nav, x.nav), title: str(b.title, x.title), description: str(b.description, x.description),
-    h1: str(b.h1, x.h1), intro: str(b.intro, x.intro), points: arr(b.points, x.points), image: img(b.image, x.image) }
-})
+const RESERVED = ['admin', 'intake-form', 'privacy', 'contact', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+const slugOk = (v) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 60 && !RESERVED.includes(v)
+const hex = (d, v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
+function buildServices(raw) {
+  const baseList = JSON.parse(readFileSync('src/content.json', 'utf8'))
+  if (Array.isArray(raw)) {
+    const seen = new Set(), out = []
+    for (const x of raw) {
+      const slug = typeof x?.slug === 'string' ? x.slug : '', nav = str('', x?.nav)
+      if (!slugOk(slug) || seen.has(slug) || !nav) continue
+      seen.add(slug)
+      out.push({ slug, nav, title: str(`${nav} | ${NAME}`, x.title), description: str('', x.description), h1: str(nav, x.h1),
+        intro: str('', x.intro), points: arr([], x.points), image: img('', x.image), accent: hex('#0e7490', x.accent), visible: x.visible !== false })
+    }
+    if (out.length) return out
+  }
+  const map = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+  return baseList.map((b) => {
+    const x = map[b.slug] ?? {}
+    return { ...b, nav: str(b.nav, x.nav), title: str(b.title, x.title), description: str(b.description, x.description),
+      h1: str(b.h1, x.h1), intro: str(b.intro, x.intro), points: arr(b.points, x.points), image: img(b.image, x.image), visible: true }
+  })
+}
+const services = buildServices(ov.services).filter((x) => x.visible)
 const template = readFileSync('dist/index.html', 'utf8')
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 

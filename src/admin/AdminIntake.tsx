@@ -5,7 +5,7 @@ import { ArrowLeft, Mail, Phone, RefreshCw, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useIdleSignOut } from './useIdleSignOut'
 import { SITE } from '../config'
-import services from '../content.json'
+import { useContent } from '../lib/content'
 
 type Intake = {
   id: string; created_at: string; child_first_name: string; child_last_name: string; child_dob: string
@@ -30,6 +30,7 @@ function age(dob: string) {
 export default function AdminIntake() {
   const [search, setSearch] = useState('')
   useIdleSignOut(30)
+  const { allServices } = useContent()
   useEffect(() => {
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'
     document.head.appendChild(m); document.title = `Intake forms | ${SITE.name}`
@@ -54,7 +55,7 @@ export default function AdminIntake() {
   if (!session.data) return <Navigate to="/admin/login" replace />
 
   return (
-    <div className="min-h-screen bg-mist font-body text-brand">
+    <div className="min-h-screen bg-mist font-body text-ink">
       <header className="border-b border-ink/10">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline"><ArrowLeft size={16} /> Enquiries</Link>
@@ -64,33 +65,33 @@ export default function AdminIntake() {
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h1 className="font-display text-3xl font-bold">Intake forms</h1><p className="text-brand/70">{rows.data?.length ?? 0} submitted</p></div>
+          <div><h1 className="font-display text-3xl font-bold">Intake forms</h1><p className="text-ink/70">{rows.data?.length ?? 0} submitted</p></div>
           <button onClick={() => rows.refetch()} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 text-sm font-semibold hover:bg-white">
             <RefreshCw size={15} className={rows.isFetching ? 'animate-spin' : ''} /> Refresh
           </button>
         </div>
         <div className="relative mt-6">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand/50" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/50" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search child, parent, phone or email"
             className="w-full rounded-full border border-ink/20 bg-white py-2 pl-9 pr-4 focus:outline-none focus:ring-2 focus:ring-brand" />
         </div>
 
         {rows.isError && <p className="mt-6 rounded-xl bg-red-50 p-4 text-red-800">No access. Check you are listed in the admins table and that intake.sql has been run.</p>}
-        {rows.isSuccess && !shown.length && <p className="mt-10 text-center text-brand/70">No intake forms yet.</p>}
+        {rows.isSuccess && !shown.length && <p className="mt-10 text-center text-ink/70">No intake forms yet.</p>}
 
         <ul className="mt-6 space-y-3">
           {shown.map((r) => (
             <li key={r.id} className="rounded-2xl bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-xl font-semibold">{r.child_first_name} {r.child_last_name} <span className="text-base font-normal text-brand/60">· {age(r.child_dob)}</span></p>
-                  <p className="text-sm text-brand/70">{r.guardian_name} · {r.guardian_phone} · {r.guardian_email}</p>
+                  <p className="font-display text-xl font-semibold">{r.child_first_name} {r.child_last_name} <span className="text-base font-normal text-ink/60">· {age(r.child_dob)}</span></p>
+                  <p className="text-sm text-ink/70">{r.guardian_name} · {r.guardian_phone} · {r.guardian_email}</p>
                 </div>
-                <p className="text-sm text-brand/60">{new Date(r.created_at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                <p className="text-sm text-ink/60">{new Date(r.created_at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</p>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
                 {r.services.map((slug) => {
-                  const s = services.find((x) => x.slug === slug)
+                  const s = allServices.find((x) => x.slug === slug)
                   return <span key={slug} className="rounded-full px-2.5 py-1 text-white" style={{ background: s?.accent ?? '#14262b' }}>{s?.nav ?? slug}</span>
                 })}
                 {r.funding && <span className="rounded-full border border-ink/25 px-2.5 py-1">{r.funding}</span>}

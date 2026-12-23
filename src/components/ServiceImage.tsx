@@ -3,7 +3,8 @@ import { useState } from 'react'
 type Props = { src: string; alt: string; accent: string; label: string; className?: string; eager?: boolean }
 
 export default function ServiceImage({ src, alt, accent, label, className = '', eager = false }: Props) {
-  const [failed, setFailed] = useState(false)
+  const [broken, setBroken] = useState(false)
+  const failed = broken || !src
   if (failed) {
     return (
       <div
@@ -22,7 +23,7 @@ export default function ServiceImage({ src, alt, accent, label, className = '', 
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => setBroken(true)}
       className={`object-cover ${className}`}
     />
   )

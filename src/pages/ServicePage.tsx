@@ -8,21 +8,16 @@ import { useContent, useWaLink } from '../lib/content'
 
 export default function ServicePage() {
   const { slug } = useParams()
-  const { services } = useContent()
+  const { services, layout } = useContent()
   const wa = useWaLink()
   const s = services.find((x) => x.slug === slug)
   if (!s) return <NotFound />
+  const L = layout.servicePage
   const others = services.filter((x) => x.slug !== s.slug)
-  return (
-    <article>
-      <Seo title={s.title} description={s.description} path={`/${s.slug}`} />
 
-      <ServiceImage src={s.image} alt={s.imageAlt} accent={s.accent} label={s.nav} eager className="aspect-[16/7] w-full rounded-2xl" />
-
-      <h1 className="mt-8 max-w-2xl font-display text-3xl font-bold md:text-4xl">{s.h1}</h1>
-      <p className="mt-3 max-w-xl text-lg">{s.intro}</p>
-
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+  const sections: Record<string, JSX.Element | null> = {
+    points: s.points.length ? (
+      <ul key="points" className={`grid gap-3 ${L.pointColumns === 2 ? 'sm:grid-cols-2' : ''}`}>
         {s.points.map((p) => (
           <li key={p} className="flex items-start gap-3 rounded-xl bg-white p-4">
             <span className="mt-0.5 rounded-full p-1 text-white" style={{ background: s.accent }}><Check size={14} /></span>
@@ -30,8 +25,9 @@ export default function ServicePage() {
           </li>
         ))}
       </ul>
-
-      <section className="mt-12 rounded-2xl bg-white p-6">
+    ) : null,
+    enquiry: (
+      <section key="enquiry" className="rounded-2xl bg-white p-6">
         <h2 className="font-display text-xl font-bold">Book an enquiry</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <EnquiryForm source={s.slug} />
@@ -43,8 +39,9 @@ export default function ServicePage() {
           </div>
         </div>
       </section>
-
-      <section className="mt-12">
+    ),
+    others: others.length ? (
+      <section key="others">
         <h2 className="font-display text-xl font-bold">Other services</h2>
         <ul className="mt-4 flex flex-wrap gap-3">
           {others.map((o) => (
@@ -56,6 +53,18 @@ export default function ServicePage() {
           ))}
         </ul>
       </section>
+    ) : null,
+  }
+
+  return (
+    <article>
+      <Seo title={s.title} description={s.description} path={`/${s.slug}`} />
+      {L.banner && <ServiceImage src={s.image} alt={s.imageAlt} accent={s.accent} label={s.nav} eager className="aspect-[16/7] w-full rounded-2xl" />}
+      <h1 className={`${L.banner ? 'mt-8' : ''} max-w-2xl font-display text-3xl font-bold md:text-4xl`}>{s.h1}</h1>
+      {s.intro && <p className="mt-3 max-w-xl text-lg">{s.intro}</p>}
+      <div className="mt-8 space-y-12">
+        {L.order.filter((id) => !L.hidden.includes(id)).map((id) => sections[id])}
+      </div>
     </article>
   )
 }

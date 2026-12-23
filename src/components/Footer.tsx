@@ -8,7 +8,7 @@ const heading = 'text-xs font-semibold uppercase tracking-[0.15em] text-white'
 const item = 'transition hover:text-glow'
 
 export default function Footer() {
-  const { site, services, footer } = useContent()
+  const { site, services, footer, layout } = useContent()
   const wa = useWaLink()
   const tel = `tel:${site.phone.replace(/[^\d+]/g, '')}`
   const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`
@@ -19,7 +19,7 @@ export default function Footer() {
       <div className="flex h-1">{SPECTRUM.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</div>
 
       {/* Headline + calls to action */}
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-4 py-12">
+      <div className={`mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-4 py-12 ${layout.footer.ctaBand ? '' : 'hidden'}`}>
         <div>
           <h2 className="text-2xl font-bold text-white md:text-3xl">{footer.ctaHeadline}</h2>
           <p className="mt-2 max-w-md">{footer.ctaText}</p>

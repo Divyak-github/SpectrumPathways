@@ -6,14 +6,14 @@ import { SITE } from '../config'
 import { useContent, useWaLink } from '../lib/content'
 
 export default function Home() {
-  const { site, home, services } = useContent()
+  const { site, home, services, layout } = useContent()
   const wa = useWaLink()
-  return (
-    <>
-      <Seo title={`${SITE.name} | Child therapy in ${site.city}`} description={site.description} path="/" />
+  const L = layout.home
 
-      <section className="grid items-center gap-8 md:grid-cols-2">
-        <div>
+  const sections: Record<string, JSX.Element> = {
+    hero: (
+      <section key="hero" className={`grid items-center gap-8 ${L.heroImage === 'none' ? '' : 'md:grid-cols-2'}`}>
+        <div className={L.heroImage === 'left' ? 'md:order-2' : ''}>
           <h1 className="font-display text-xl font-bold leading-tight text-brand md:text-2xl">{home.headline}</h1>
           <p className="mt-4 max-w-md text-lg text-glow">{home.subline}</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -25,17 +25,38 @@ export default function Home() {
             </a>
           </div>
         </div>
-        <ServiceImage src={home.heroImage} alt={home.heroAlt} accent="#0e7490" label={SITE.name} eager className="aspect-[4/3] w-full rounded-2xl" />
+        {L.heroImage !== 'none' && (
+          <ServiceImage
+            src={home.heroImage}
+            alt={home.heroAlt}
+            accent="#0e7490"
+            label={SITE.name}
+            eager
+            className={`aspect-[4/3] w-full rounded-2xl ${L.heroImage === 'left' ? 'md:order-1' : ''}`}
+          />
+        )}
       </section>
-
-      <section id="services" className="mt-16 scroll-mt-24">
+    ),
+    about: (
+      <section key="about" className={`grid items-center gap-8 ${home.aboutImage ? 'md:grid-cols-2' : ''}`}>
+        <div>
+          <h2 className="font-display text-2xl font-bold">{home.aboutHeading}</h2>
+          {home.aboutBody.split(/\n\s*\n/).map((p, i) => <p key={i} className="mt-3 max-w-xl text-lg">{p}</p>)}
+        </div>
+        {home.aboutImage && (
+          <ServiceImage src={home.aboutImage} alt={home.aboutAlt} accent="#0e7490" label={home.aboutHeading} className="aspect-[4/3] w-full rounded-2xl" />
+        )}
+      </section>
+    ),
+    services: (
+      <section key="services" id="services" className="scroll-mt-24">
         <h2 className="font-display text-2xl font-bold">Services</h2>
-        <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+        <ul className={`mt-6 grid gap-6 ${L.serviceColumns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {services.map((s) => (
             <li key={s.slug}>
               <Link
                 to={`/${s.slug}`}
-                className="group block overflow-hidden rounded-2xl border border-ink/10 bg-white transition hover:shadow-lg"
+                className="group block h-full overflow-hidden rounded-2xl border border-ink/10 bg-white transition hover:shadow-lg"
                 style={{ borderTop: `4px solid ${s.accent}` }}
               >
                 <ServiceImage src={s.image} alt={s.imageAlt} accent={s.accent} label={s.nav} className="aspect-[4/3] w-full" />
@@ -51,6 +72,15 @@ export default function Home() {
           ))}
         </ul>
       </section>
+    ),
+  }
+
+  return (
+    <>
+      <Seo title={`${SITE.name} | Child therapy in ${site.city}`} description={site.description} path="/" />
+      <div className="space-y-16">
+        {L.order.filter((id) => !L.hidden.includes(id)).map((id) => sections[id])}
+      </div>
     </>
   )
 }

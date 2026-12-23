@@ -8,7 +8,7 @@ import Logo from './Logo'
 const link = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-brand' : 'hover:text-brand')
 
 export default function Header() {
-  const { site, services } = useContent()
+  const { site, services, layout } = useContent()
   const wa = useWaLink()
   const tel = `tel:${site.phone.replace(/[^\d+]/g, '')}`
   const [mobile, setMobile] = useState(false)
@@ -28,7 +28,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30">
       {/* Top contact bar */}
-      <div className="bg-ink text-xs text-white">
+      <div className={`bg-ink text-xs text-white ${layout.header.topBar ? '' : 'hidden'}`}>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-1.5">
           <span className="hidden items-center gap-1 sm:inline-flex"><Clock size={13} /> {site.hours[0]}</span>
           <div className="ml-auto flex items-center gap-4">
@@ -65,7 +65,7 @@ export default function Header() {
           </nav>
 
           <div className="hidden items-center gap-3 text-sm lg:flex">
-            <Link to="/intake-form" className="rounded-full border-2 border-brand px-4 py-1.5 font-semibold text-brand hover:bg-brand hover:text-white">Intake form</Link>
+            <Link to="/intake-form" className={`rounded-full border-2 border-brand px-4 py-1.5 font-semibold text-brand hover:bg-brand hover:text-white ${layout.header.intakeButton ? '' : 'hidden'}`}>Intake form</Link>
             <a href={wa()} className="inline-flex items-center gap-1 rounded-full bg-glow px-4 py-2 font-semibold"><MessageCircle size={16} /> WhatsApp</a>
           </div>
 
@@ -83,7 +83,7 @@ export default function Header() {
           <nav aria-label="Mobile" className="border-t border-ink/10 lg:hidden">
             <div className="mx-auto max-w-5xl space-y-1 px-4 py-4 font-semibold">
               <Link to="/" className="block py-2">Home</Link>
-              <p className="pt-2 text-xs uppercase tracking-wide text-brand/60">Services</p>
+              <p className="pt-2 text-xs uppercase tracking-wide text-ink/60">Services</p>
               {services.map((s) => (
                 <Link key={s.slug} to={`/${s.slug}`} className="flex items-center gap-3 py-2 pl-2">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.accent }} />{s.nav}
@@ -91,7 +91,7 @@ export default function Header() {
               ))}
               <Link to="/contact" className="block py-2">Contact</Link>
               <div className="flex flex-col gap-2 pt-3">
-                <Link to="/intake-form" className="rounded-full border-2 border-brand px-4 py-2 text-center text-brand">Intake form</Link>
+                <Link to="/intake-form" className={`rounded-full border-2 border-brand px-4 py-2 text-center text-brand ${layout.header.intakeButton ? '' : 'hidden'}`}>Intake form</Link>
                 <a href={wa()} className="inline-flex items-center justify-center gap-1 rounded-full bg-glow px-4 py-2.5"><MessageCircle size={16} /> WhatsApp us</a>
               </div>
             </div>

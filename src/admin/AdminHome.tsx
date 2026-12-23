@@ -8,7 +8,8 @@ import {
 import { supabase } from '../lib/supabase'
 import { useIdleSignOut } from './useIdleSignOut'
 import { SITE } from '../config'
-import services from '../content.json'
+import staticServices from '../content.json'
+import { useContent } from '../lib/content'
 
 type Enquiry = {
   id: string; created_at: string; parent_name: string; phone: string
@@ -16,7 +17,8 @@ type Enquiry = {
 }
 
 const SPECTRUM = ['#0e7490', '#0d9488', '#65a30d', '#f59e0b', '#e11d48']
-const svc = (slug: string | null) => services.find((s) => s.slug === slug)
+let svcList: { slug: string; nav: string; accent: string }[] = staticServices
+const svc = (slug: string | null) => svcList.find((s) => s.slug === slug)
 
 function ago(iso: string) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000
@@ -56,7 +58,7 @@ function exportCsv(rows: Enquiry[]) {
 function Stat({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: React.ReactNode; accent: string }) {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm" style={{ borderTop: `4px solid ${accent}` }}>
-      <div className="flex items-center gap-2 text-sm text-brand/70"><span style={{ color: accent }}>{icon}</span>{label}</div>
+      <div className="flex items-center gap-2 text-sm text-ink/70"><span style={{ color: accent }}>{icon}</span>{label}</div>
       <div className="mt-2 font-display text-3xl font-bold">{value}</div>
     </div>
   )
@@ -66,6 +68,8 @@ export default function AdminHome() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   useIdleSignOut(30)
+  const { allServices } = useContent()
+  svcList = allServices // keeps service names and colours in step with the editor
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<string>('all')
   const [copied, setCopied] = useState<string | null>(null)
@@ -126,7 +130,7 @@ export default function AdminHome() {
   }
 
   return (
-    <div className="min-h-screen bg-mist font-body text-brand">
+    <div className="min-h-screen bg-mist font-body text-ink">
       <header className="sticky top-0 z-10 border-b border-ink/10 bg-mist/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2 font-display text-lg font-bold">
@@ -136,7 +140,7 @@ export default function AdminHome() {
             {SITE.name} <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white">Admin</span>
           </div>
           <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-brand/70 sm:inline">{session.data.user.email}</span>
+            <span className="hidden text-ink/70 sm:inline">{session.data.user.email}</span>
             <Link to="/admin/intake" className="font-semibold hover:underline">Intake forms</Link>
             <Link to="/admin/content" className="font-semibold hover:underline">Site content</Link>
             <button onClick={signOut} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 font-semibold hover:bg-white">
@@ -150,7 +154,7 @@ export default function AdminHome() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-display text-3xl font-bold">Enquiries</h1>
-            <p className="text-brand/70">Everything families have sent through the website.</p>
+            <p className="text-ink/70">Everything families have sent through the website.</p>
           </div>
           <div className="flex gap-2">
             <button onClick={() => rows.refetch()} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 text-sm font-semibold hover:bg-white">
@@ -175,14 +179,14 @@ export default function AdminHome() {
 
         <section className="mt-8 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand/50" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/50" />
             <input
               value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone or concern"
               className="w-full rounded-full border border-ink/20 bg-white py-2 pl-9 pr-4 focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            {[{ slug: 'all', nav: 'All', accent: '#14262b' }, ...services].map((s) => {
+            {[{ slug: 'all', nav: 'All', accent: '#14262b' }, ...allServices].map((s) => {
               const active = filter === s.slug
               const n = s.slug === 'all' ? stats.total : stats.counts[s.slug] ?? 0
               return (
@@ -224,12 +228,12 @@ export default function AdminHome() {
                     </span>
                     <div>
                       <p className="font-display text-lg font-semibold leading-tight">{r.parent_name}</p>
-                      <p className="text-sm text-brand/70">{r.phone}{r.child_age ? ` · child ${r.child_age}` : ''}</p>
+                      <p className="text-sm text-ink/70">{r.phone}{r.child_age ? ` · child ${r.child_age}` : ''}</p>
                     </div>
                   </div>
                   <div className="text-right text-sm">
                     {s && <span className="rounded-full px-2.5 py-1 text-xs font-semibold text-white" style={{ background: accent }}>{s.nav}</span>}
-                    <p className="mt-1 text-brand/60" title={new Date(r.created_at).toLocaleString('en-AU')}>{ago(r.created_at)}</p>
+                    <p className="mt-1 text-ink/60" title={new Date(r.created_at).toLocaleString('en-AU')}>{ago(r.created_at)}</p>
                   </div>
                 </div>
                 {r.concern && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-mist p-3 text-sm">{r.concern}</p>}
