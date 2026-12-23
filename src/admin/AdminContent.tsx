@@ -190,7 +190,7 @@ export default function AdminContent() {
   const uid = session.data.user.id
   const defaults = toDrafts(mergeContent({}))
   const cur = d.services.find((s) => s.key === sel) ?? d.services[0]
-  const tabs = [['home', 'Home page'], ['services', 'Services'], ['layout', 'Page layout'], ['logo', 'Logo'], ['contact', 'Contact and footer']] as const
+  const tabs = [['home', 'Home page'], ['services', 'Services'], ['layout', 'Page layout'], ['logo', 'Logo and tagline'], ['contact', 'Contact and footer']] as const
 
   async function run(fn: () => Promise<void>, done = 'Saved. Your changes are live.') {
     setBusy(true); setStatus(null)
@@ -422,7 +422,7 @@ export default function AdminContent() {
           </>)}
 
           {tab === 'logo' && (<>
-            <p className="text-sm text-ink/70">Shown in the site header and footer. If no logo is uploaded, the colour-bar mark and the business name are used.</p>
+            <p className="text-sm text-ink/70">Shown in the site header and footer, with an optional tagline under the name. If no logo is uploaded, the colour-bar mark and the business name are used.</p>
             <ImageField label="Logo" folder="logo" fallback="" fallbackLabel="Remove logo" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg"
               previewClass="border border-ink/10 bg-white object-contain p-2"
               note="PNG with a transparent background works best (also WebP or JPG). Resized to 800px wide. SVG is not supported. Click Save to publish."
@@ -431,11 +431,13 @@ export default function AdminContent() {
               previewClass="bg-night object-contain p-2"
               note="A white or light-coloured version of your logo. If you skip this, your main logo is shown on a small white badge in the footer."
               value={d.brand.logoLight} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoLight: v } })} />
+            <Field label="Tagline" max={80} hint="Shown in small text under the business name in the header and footer. Leave blank to hide it."
+              value={d.brand.tagline} onChange={(v) => setD({ ...d, brand: { ...d.brand, tagline: v } })} />
             <Select label="Logo size" value={d.brand.logoSize} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoSize: v as SiteContent['brand']['logoSize'] } })}
               options={[['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]} />
             <Toggle label="Show the business name next to the logo" checked={d.brand.showName} onChange={(v) => setD({ ...d, brand: { ...d.brand, showName: v } })} />
             <p className="text-xs text-ink/60">Untick the name if your logo image already includes it.</p>
-            <SaveBar onSave={saveBrand} onReset={() => reset(['brand'], () => setD({ ...d, brand: { ...BRAND_DEFAULTS } }), 'the logo settings')} />
+            <SaveBar onSave={saveBrand} onReset={() => reset(['brand'], () => setD({ ...d, brand: { ...BRAND_DEFAULTS } }), 'the logo and tagline settings')} />
           </>)}
 
           {tab === 'contact' && (<>

@@ -114,7 +114,7 @@ function mergeLayout(l: Raw = {}) {
   }
 }
 
-export const BRAND_DEFAULTS = { logo: '', logoLight: '', logoSize: 'medium' as 'small' | 'medium' | 'large', showName: true }
+export const BRAND_DEFAULTS = { logo: '', logoLight: '', logoSize: 'medium' as 'small' | 'medium' | 'large', showName: true, tagline: "Every Child's Journey Matters"  }
 
 export function mergeContent(o: Overrides = {}) {
   const s = o.site ?? {}
@@ -152,6 +152,8 @@ export function mergeContent(o: Overrides = {}) {
     logoLight: safeImg('', b.logoLight),
     logoSize: oneOf<'small' | 'medium' | 'large'>('medium', ['small', 'medium', 'large'], b.logoSize),
     showName: bool(true, b.showName),
+    // an empty string is allowed here: it hides the tagline
+    tagline: typeof b.tagline === 'string' ? b.tagline.trim().slice(0, 80) : BRAND_DEFAULTS.tagline,
   }
   const allServices = mergeServices(o.services)
   const layout = mergeLayout(o.layout)
