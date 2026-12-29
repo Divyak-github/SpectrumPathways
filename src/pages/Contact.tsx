@@ -16,21 +16,21 @@ export default function Contact() {
       <p className="mt-2 max-w-xl text-lg">We would love to hear from you. Choose whichever way suits you best.</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-sage bg-cream p-6 shadow-sm">
           <h2 className="font-display text-xl font-bold">Find us</h2>
           <ul className="mt-4 space-y-4">
-            <li className={row}><MapPin className="mt-0.5 shrink-0 text-brand" size={18} />
+            <li className={row}><MapPin className="mt-0.5 shrink-0 text-teal" size={18} />
               <span>{site.address}<br /><a href={directions} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">Get directions</a></span>
             </li>
-            <li className={row}><Phone className="mt-0.5 shrink-0 text-brand" size={18} /><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></li>
-            <li className={row}><Mail className="mt-0.5 shrink-0 text-brand" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
-            <li className={row}><Clock className="mt-0.5 shrink-0 text-brand" size={18} /><span>{site.hours.map((h) => <span key={h} className="block">{h}</span>)}</span></li>
+            <li className={row}><Phone className="mt-0.5 shrink-0 text-teal" size={18} /><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></li>
+            <li className={row}><Mail className="mt-0.5 shrink-0 text-teal" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li className={row}><Clock className="mt-0.5 shrink-0 text-teal" size={18} /><span>{site.hours.map((h) => <span key={h} className="block">{h}</span>)}</span></li>
           </ul>
-          <a href={wa()} className="mt-6 inline-flex items-center gap-2 rounded-full bg-glow px-5 py-2.5 font-semibold"><MessageCircle size={18} /> Message us on WhatsApp</a>
+          <a href={wa()} className="mt-6 inline-flex items-center gap-2 rounded-full bg-green px-5 py-2.5 font-semibold text-cream"><MessageCircle size={18} className="text-orange" /> Message us on WhatsApp</a>
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="font-display text-xl font-bold">Send an enquiry</h2>
+        <section className="rounded-2xl border border-sage bg-cream p-6 shadow-sm">
+          <h2 className="font-display text-xl font-bold">Tell us how we can help</h2>
           <div className="mt-4"><EnquiryForm source="contact" /></div>
         </section>
       </div>

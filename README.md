@@ -13,6 +13,9 @@
 ## Add a service page
 Add an entry to `src/content.json`. The route, nav link and prerendered HTML are generated from it.
 
+## About page
+Public page at `/about`, linked in the main menu and footer.
+
 ## Deploy
 `npm run build` outputs `dist/`. Host on Vercel, Netlify or Cloudflare Pages with an SPA fallback to `/index.html`.
 
@@ -23,6 +26,11 @@ Missing images fall back to a coloured placeholder. If a file exists, it is also
 ## Intake form
 Public page at `/intake-form` (linked in the header). Run `supabase/intake.sql` once in the Supabase SQL Editor
 (paste the contents). Submissions appear at `/admin/intake`.
+
+Existing projects should also run `supabase/add-enquiry-email.sql` once in the Supabase SQL Editor to add the optional email field to website enquiries.
+
+## Callback request form
+Public page at `/callback`. Submissions use the existing `enquiries` table and appear in the enquiries dashboard at `/admin`. Admins can edit its question text, contact field labels and answer choices in the Callback form tab at `/admin/content`.
 
 ## Email notifications
 Edge function in `supabase/functions/notify-submission`. Setup (CLI + secrets + two database webhooks) is described in the chat instructions:
@@ -35,6 +43,6 @@ secrets `RESEND_API_KEY`, `NOTIFY_TO`, `NOTIFY_FROM`, `WEBHOOK_SECRET`, `SITE_UR
 - Fill in and review `src/pages/Privacy.tsx` before launch.
 
 ## Editable site content
-Admins edit text and images at `/admin/content`. Run `supabase/content.sql` once (paste the contents).
+Admins edit text and images at `/admin/content`. The Page layout tab can reorder menu options, show or hide the Intake form link, and control visibility of individual footer sections. Run `supabase/content.sql` once (paste the contents).
 Edits are stored in `site_content` and the `site-images` storage bucket. Defaults live in `src/content.json`, `src/config.ts` and `src/lib/content.ts`.
 Use the Publish site button on that page to rebuild the site so search engines see the new wording. It calls the `publish-site` edge function, which triggers a Vercel deploy hook (secret `VERCEL_DEPLOY_HOOK_URL`). Deploy it with `npx supabase functions deploy publish-site`.

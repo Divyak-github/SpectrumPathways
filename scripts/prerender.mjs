@@ -29,9 +29,14 @@ const CITY = str(pick('city'), ov.site?.city), DESC = str(pick('description'), o
 const HOME_HEADLINE = str('Support that helps your child grow at their own pace.', ov.home?.headline)
 const HOME_IMAGE = img('/images/hero.jpg', ov.home?.heroImage)
 
-const RESERVED = ['admin', 'intake-form', 'privacy', 'contact', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+const RESERVED = ['admin', 'about', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
 const slugOk = (v) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 60 && !RESERVED.includes(v)
 const hex = (d, v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
+const SERVICE_ACCENTS = ['#006553', '#00937E', '#7BBC86', '#F49401']
+const accent = (d, v) => {
+  const color = hex(d, v).toUpperCase()
+  return SERVICE_ACCENTS.includes(color) ? color : '#00937E'
+}
 function buildServices(raw) {
   const baseList = JSON.parse(readFileSync('src/content.json', 'utf8'))
   if (Array.isArray(raw)) {
@@ -41,7 +46,7 @@ function buildServices(raw) {
       if (!slugOk(slug) || seen.has(slug) || !nav) continue
       seen.add(slug)
       out.push({ slug, nav, title: str(`${nav} | ${NAME}`, x.title), description: str('', x.description), h1: str(nav, x.h1),
-        intro: str('', x.intro), points: arr([], x.points), image: img('', x.image), accent: hex('#0e7490', x.accent), visible: x.visible !== false })
+        intro: str('', x.intro), points: arr([], x.points), image: img('', x.image), accent: accent('#00937E', x.accent), visible: x.visible !== false })
     }
     if (out.length) return out
   }
@@ -49,7 +54,7 @@ function buildServices(raw) {
   return baseList.map((b) => {
     const x = map[b.slug] ?? {}
     return { ...b, nav: str(b.nav, x.nav), title: str(b.title, x.title), description: str(b.description, x.description),
-      h1: str(b.h1, x.h1), intro: str(b.intro, x.intro), points: arr(b.points, x.points), image: img(b.image, x.image), visible: true }
+      h1: str(b.h1, x.h1), intro: str(b.intro, x.intro), points: arr(b.points, x.points), image: img(b.image, x.image), accent: accent(b.accent, x.accent), visible: true }
   })
 }
 const services = buildServices(ov.services).filter((x) => x.visible)
@@ -97,6 +102,15 @@ for (const s of services) {
   writeFileSync('dist/intake-form/index.html', render({ path: '/intake-form', title, description, image: imageFor('/images/og-default.jpg'), body }))
 }
 
+// About page
+{
+  const title = `About | ${NAME}`
+  const description = `Learn how ${NAME} began and the values that guide our support for families.`
+  const body = `<article><h1>Started by a parent who needed it too</h1><p>Learn how ${esc(NAME)} began and the values that guide our support for families.</p></article>`
+  mkdirSync('dist/about', { recursive: true })
+  writeFileSync('dist/about/index.html', render({ path: '/about', title, description, image: imageFor('/images/og-default.jpg'), body }))
+}
+
 // Privacy page
 {
   const title = `Privacy Policy | ${NAME}`
@@ -113,6 +127,15 @@ for (const s of services) {
   writeFileSync('dist/contact/index.html', render({ path: '/contact', title, description, image: imageFor('/images/og-default.jpg'), body: `<article><h1>Contact us</h1><p>${esc(description)}</p></article>` }))
 }
 
+// Callback request page
+{
+  const title = `Request a call back | ${NAME}`
+  const description = `Tell ${NAME} a little about your child and request a call back.`
+  const body = `<article><h1>Request a call back</h1><p>${esc(description)}</p></article>`
+  mkdirSync('dist/callback', { recursive: true })
+  writeFileSync('dist/callback/index.html', render({ path: '/callback', title, description, image: imageFor('/images/og-default.jpg'), body }))
+}
+
 // Home page (overwrites dist/index.html with the same app shell plus static content)
 const homeBody = `<article><h1>${esc(HOME_HEADLINE)}</h1><p>${esc(DESC)}</p><ul>${services.map((s) => `<li><a href="/${s.slug}">${esc(s.nav)}</a></li>`).join('')}</ul></article>`
 writeFileSync('dist/index.html', render({
@@ -120,7 +143,7 @@ writeFileSync('dist/index.html', render({
   image: imageFor(HOME_IMAGE) ?? imageFor('/images/og-default.jpg'), body: homeBody,
 }))
 
-const urls = ['', '/intake-form', '/privacy', '/contact', ...services.map((s) => `/${s.slug}`)]
+const urls = ['', '/about', '/intake-form', '/privacy', '/contact', '/callback', ...services.map((s) => `/${s.slug}`)]
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${SITE_URL}/sitemap.xml\n`)
-console.log(`Prerendered ${services.length + 4} routes`)
+console.log(`Prerendered ${services.length + 5} routes`)

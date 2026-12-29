@@ -8,26 +8,36 @@ import { supabase } from '../lib/supabase'
 import { SITE } from '../config'
 import {
   BRAND_DEFAULTS, HOME_DEFAULTS, RESERVED_SLUGS, mergeContent, publishSite, resetSection, saveSection, slugOk, slugify, uploadImage, uploadLogo,
-  useContentQuery, type SiteContent,
+  useContentQuery, type CallbackContent, type SiteContent,
 } from '../lib/content'
 import { useIdleSignOut } from './useIdleSignOut'
+import Seo from '../components/Seo'
 
-const input = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
-const PALETTE = ['#0e7490', '#0d9488', '#65a30d', '#f59e0b', '#e11d48']
+const input = 'w-full rounded-lg border border-ink/20 bg-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
+const PALETTE = ['#006553', '#00937E', '#7BBC86', '#F49401']
 const HOME_LABELS: Record<string, string> = { hero: 'Hero banner (always shown)', about: 'About block', services: 'Service cards' }
 const SERVICE_LABELS: Record<string, string> = { points: 'Key points checklist', enquiry: 'Enquiry form', others: 'Links to other services' }
+const HEADER_LABELS: Record<string, string> = { home: 'Home', about: 'About', services: 'Services', contact: 'Contact', intake: 'Intake form' }
 
 type SvcDraft = {
   key: string; slug: string; saved: boolean; nav: string; title: string; description: string; h1: string; intro: string
   points: string; image: string; imageAlt: string; accent: string; visible: boolean
 }
 type Layout = SiteContent['layout']
+type CallbackDraft = Omit<CallbackContent, 'ndisOptions' | 'fundingOptions' | 'serviceOptions' | 'ageOptions' | 'callTimeOptions'> & {
+  ndisOptions: string
+  fundingOptions: string
+  serviceOptions: string
+  ageOptions: string
+  callTimeOptions: string
+}
 type Drafts = {
   site: { phone: string; whatsapp: string; email: string; address: string; hours: string; facebook: string; instagram: string; abn: string; city: string; description: string }
   home: SiteContent['home']
   footer: SiteContent['footer']
   brand: SiteContent['brand']
   layout: Layout
+  callback: CallbackDraft
   services: SvcDraft[]
 }
 
@@ -44,6 +54,14 @@ function toDrafts(c: SiteContent): Drafts {
     footer: { ...c.footer },
     brand: { ...c.brand },
     layout: clone(c.layout),
+    callback: {
+      ndisQuestion: c.callback.ndisQuestion, ndisOptions: c.callback.ndisOptions.join('\n'),
+      fundingQuestion: c.callback.fundingQuestion, fundingOptions: c.callback.fundingOptions.join('\n'),
+      serviceQuestion: c.callback.serviceQuestion, serviceOptions: c.callback.serviceOptions.join('\n'),
+      ageQuestion: c.callback.ageQuestion, ageOptions: c.callback.ageOptions.join('\n'),
+      nameLabel: c.callback.nameLabel, phoneLabel: c.callback.phoneLabel, emailLabel: c.callback.emailLabel, suburbLabel: c.callback.suburbLabel,
+      callTimeQuestion: c.callback.callTimeQuestion, callTimeOptions: c.callback.callTimeOptions.join('\n'),
+    },
     services: c.allServices.map((s) => ({
       key: s.slug, slug: s.slug, saved: true, nav: s.nav, title: s.title, description: s.description, h1: s.h1, intro: s.intro,
       points: s.points.join('\n'), image: s.image, imageAlt: s.imageAlt, accent: s.accent, visible: s.visible,
@@ -60,9 +78,9 @@ function Field({ label, value, onChange, textarea, rows = 3, max = 200, hint, di
       <div className="mt-1 font-normal">
         {textarea
           ? <textarea rows={rows} maxLength={max} className={input} value={value} onChange={(e) => onChange(e.target.value)} />
-          : <input maxLength={max} disabled={disabled} className={`${input} disabled:bg-ink/5`} value={value} onChange={(e) => onChange(e.target.value)} />}
+          : <input maxLength={max} disabled={disabled} className={`${input} disabled:bg-cream`} value={value} onChange={(e) => onChange(e.target.value)} />}
       </div>
-      {hint && <span className="mt-1 block text-xs font-normal text-ink/60">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs font-normal text-green">{hint}</span>}
     </label>
   )
 }
@@ -86,8 +104,8 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   )
 }
 
-function SectionList({ order, hidden, labels, locked = [], onChange }: {
-  order: string[]; hidden: string[]; labels: Record<string, string>; locked?: string[]; onChange: (order: string[], hidden: string[]) => void
+function SectionList({ order, hidden, labels, locked = [], showVisibility = true, onChange }: {
+  order: string[]; hidden: string[]; labels: Record<string, string>; locked?: string[]; showVisibility?: boolean; onChange: (order: string[], hidden: string[]) => void
 }) {
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir
@@ -98,22 +116,24 @@ function SectionList({ order, hidden, labels, locked = [], onChange }: {
   const toggle = (id: string) => onChange(order, hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id])
   const btn = 'rounded-full p-1.5 hover:bg-mist disabled:opacity-30'
   return (
-    <ul className="divide-y divide-ink/10 rounded-xl border border-ink/10">
+    <ul className="divide-y divide-sage rounded-xl border border-sage">
       {order.map((id, i) => (
         <li key={id} className="flex items-center gap-1 px-3 py-2">
-          <span className={`flex-1 text-sm font-semibold ${hidden.includes(id) ? 'text-ink/40 line-through' : ''}`}>{labels[id] ?? id}</span>
+          <span className={`flex-1 text-sm font-semibold ${showVisibility && hidden.includes(id) ? 'line-through' : ''}`}>{labels[id] ?? id}</span>
           <button type="button" className={btn} disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><ArrowUp size={16} /></button>
           <button type="button" className={btn} disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label="Move down"><ArrowDown size={16} /></button>
-          <button type="button" className={btn} disabled={locked.includes(id)} onClick={() => toggle(id)} aria-label={hidden.includes(id) ? 'Show' : 'Hide'}>
-            {hidden.includes(id) ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
+          {showVisibility && (
+            <button type="button" className={btn} disabled={locked.includes(id)} onClick={() => toggle(id)} aria-label={hidden.includes(id) ? 'Show' : 'Hide'}>
+              {hidden.includes(id) ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          )}
         </li>
       ))}
     </ul>
   )
 }
 
-function ImageField({ label, value, fallback, fallbackLabel = 'Use the default image', folder, onChange, uploader = uploadImage, previewClass = 'bg-ink/10 object-cover', accept = 'image/jpeg,image/png,image/webp', note = 'JPG, PNG or WebP. Resized automatically, and photo location data is removed. Click Save to publish.' }: {
+function ImageField({ label, value, fallback, fallbackLabel = 'Use the default image', folder, onChange, uploader = uploadImage, previewClass = 'bg-cream object-cover', accept = 'image/jpeg,image/png,image/webp', note = 'JPG, PNG or WebP. Resized automatically, and photo location data is removed. Click Save to publish.' }: {
   label: string; value: string; fallback: string; fallbackLabel?: string; folder: string; onChange: (url: string) => void
   uploader?: (file: File, folder: string) => Promise<string>; previewClass?: string; accept?: string; note?: string
 }) {
@@ -134,9 +154,9 @@ function ImageField({ label, value, fallback, fallbackLabel = 'Use the default i
       <div className="mt-2 flex flex-wrap items-center gap-4">
         {value
           ? <img src={value} alt="" onError={(e) => { e.currentTarget.style.opacity = '0.2' }} onLoad={(e) => { e.currentTarget.style.opacity = '1' }} className={`h-24 w-36 rounded-lg ${previewClass}`} />
-          : <div className="flex h-24 w-36 items-center justify-center rounded-lg bg-ink/10 text-xs text-ink/50">No image</div>}
+          : <div className="flex h-24 w-36 items-center justify-center rounded-lg bg-cream text-xs text-green">No image</div>}
         <div className="space-y-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-cream">
             {busy ? <Loader2 size={16} className="animate-spin" /> : <ImageUp size={16} />}
             {busy ? 'Uploading…' : 'Upload image'}
             <input type="file" accept={accept} className="hidden" onChange={pick} disabled={busy} />
@@ -144,8 +164,8 @@ function ImageField({ label, value, fallback, fallbackLabel = 'Use the default i
           <button type="button" onClick={() => onChange(fallback)} className="block text-xs underline">{fallbackLabel}</button>
         </div>
       </div>
-      <p className="mt-1 text-xs text-ink/60">{note}</p>
-      {err && <p className="mt-1 text-xs font-semibold text-red-700">{err}</p>}
+      <p className="mt-1 text-xs text-green">{note}</p>
+      {err && <p className="mt-1 border-l-2 border-orange pl-2 text-xs font-semibold text-green">{err}</p>}
     </div>
   )
 }
@@ -156,7 +176,7 @@ export default function AdminContent() {
   const { content, isFetched, isError } = useContentQuery()
   const session = useQuery({ queryKey: ['session'], queryFn: async () => (await supabase?.auth.getSession())?.data.session ?? null })
   const [d, setD] = useState<Drafts | null>(null)
-  const [tab, setTab] = useState<'home' | 'services' | 'layout' | 'logo' | 'contact'>('home')
+  const [tab, setTab] = useState<'home' | 'services' | 'callback' | 'layout' | 'logo' | 'contact'>('home')
   const [sel, setSel] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null)
@@ -178,7 +198,7 @@ export default function AdminContent() {
 
   useEffect(() => {
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'
-    document.head.appendChild(m); document.title = `Site content | ${SITE.name}`
+    document.head.appendChild(m)
     return () => { m.remove() }
   }, [])
   useEffect(() => { if (isFetched && !d) setD(toDrafts(content)) }, [isFetched, content, d])
@@ -190,7 +210,7 @@ export default function AdminContent() {
   const uid = session.data.user.id
   const defaults = toDrafts(mergeContent({}))
   const cur = d.services.find((s) => s.key === sel) ?? d.services[0]
-  const tabs = [['home', 'Home page'], ['services', 'Services'], ['layout', 'Page layout'], ['logo', 'Logo and tagline'], ['contact', 'Contact and footer']] as const
+  const tabs = [['home', 'Home page'], ['services', 'Services'], ['callback', 'Callback form'], ['layout', 'Page layout'], ['logo', 'Logo and tagline'], ['contact', 'Contact and footer']] as const
 
   async function run(fn: () => Promise<void>, done = 'Saved. Your changes are live.') {
     setBusy(true); setStatus(null)
@@ -265,6 +285,24 @@ export default function AdminContent() {
   const saveHome = () => run(() => saveSection('home', d.home, uid))
   const saveLayout = () => run(() => saveSection('layout', d.layout, uid))
   const saveBrand = () => run(() => saveSection('brand', d.brand, uid))
+  function saveCallback() {
+    const c = d!.callback
+    const optionFields = ['ndisOptions', 'fundingOptions', 'serviceOptions', 'ageOptions', 'callTimeOptions'] as const
+    const options = Object.fromEntries(optionFields.map((key) => [
+      key,
+      c[key].split('\n').map((line) => line.trim()).filter(Boolean),
+    ])) as Pick<CallbackContent, typeof optionFields[number]>
+    if (Object.values(options).some((list) => !list.length)) return fail('Each callback question needs at least one answer choice.')
+    if (Object.values(options).some((list) => new Set(list.map((x) => x.toLowerCase())).size !== list.length)) {
+      return fail('Answer choices must be unique within each question.')
+    }
+    const labels = [
+      c.ndisQuestion, c.fundingQuestion, c.serviceQuestion, c.ageQuestion, c.nameLabel,
+      c.phoneLabel, c.emailLabel, c.suburbLabel, c.callTimeQuestion,
+    ]
+    if (labels.some((label) => !label.trim())) return fail('Every callback question and contact field needs a label.')
+    return run(() => saveSection('callback', { ...c, ...options }, uid))
+  }
   function saveContact() {
     const s = d!.site
     const ok = (v: string) => !v || v.startsWith('https://')
@@ -287,59 +325,60 @@ export default function AdminContent() {
 
   const SaveBar = ({ onSave, onReset }: { onSave: () => void; onReset: () => void }) => (
     <div className="mt-6 flex flex-wrap items-center gap-3">
-      <button onClick={onSave} disabled={busy} className="rounded-full bg-brand px-6 py-2.5 font-semibold text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save and publish'}</button>
-      <button onClick={onReset} disabled={busy} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-4 py-2 text-sm font-semibold hover:bg-white"><RotateCcw size={14} /> Reset to defaults</button>
-      {status && <span className={`text-sm font-semibold ${status.ok ? 'text-green-700' : 'text-red-700'}`}>{status.msg}</span>}
+      <button onClick={onSave} disabled={busy} className="rounded-full bg-brand px-6 py-2.5 font-semibold text-cream disabled:opacity-50">{busy ? 'Saving…' : 'Save and publish'}</button>
+      <button onClick={onReset} disabled={busy} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-4 py-2 text-sm font-semibold hover:bg-cream"><RotateCcw size={14} /> Reset to defaults</button>
+      {status && <span className={`border-b-2 border-orange text-sm font-semibold text-green`}>{status.msg}</span>}
     </div>
   )
 
   return (
     <div className="min-h-screen bg-mist font-body text-ink">
-      <header className="border-b border-ink/10">
+      <header className="border-b border-sage">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline"><ArrowLeft size={16} /> Enquiries</Link>
           <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">View site <ExternalLink size={14} /></a>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <Seo title={`Site content | ${SITE.name}`} description={`Private site content editor for ${SITE.name}.`} path="/admin/content" />
+      <main id="main" className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-display text-3xl font-bold">Site content</h1>
-        <p className="mt-1 text-ink/70">Edit the text, images, services and layout of the public website.</p>
-        {isError && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Saved content could not be loaded. Check that content.sql has been run in Supabase. Defaults are shown.</p>}
+        <p className="mt-1 text-green">Edit the text, images, services and layout of the public website.</p>
+        {isError && <p className="mt-4 rounded-xl border border-sage bg-cream p-3 text-sm text-green">Saved content could not be loaded. Check that content.sql has been run in Supabase. Defaults are shown.</p>}
 
-        <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm">
+        <section className="mt-6 rounded-2xl border border-sage bg-cream p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Rocket size={18} /> Publish to search engines</h2>
-              <p className="mt-1 max-w-lg text-sm text-ink/70">Visitors see your edits straight away. Publishing rebuilds the site so Google and link previews pick up the new wording too.</p>
+              <p className="mt-1 max-w-lg text-sm text-green">Visitors see your edits straight away. Publishing rebuilds the site so Google and link previews pick up the new wording too.</p>
               <p className="mt-2 text-xs font-semibold">
-                {dirty ? <span className="text-amber-700">Changes not published yet</span> : <span className="text-green-700">Up to date</span>}
-                {meta.data?.publishedAt && <span className="font-normal text-ink/60"> · Last published {new Date(meta.data.publishedAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</span>}
+                {dirty ? <span className="text-green">Changes not published yet</span> : <span className="text-green">Up to date</span>}
+                {meta.data?.publishedAt && <span className="font-normal text-green"> · Last published {new Date(meta.data.publishedAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</span>}
               </p>
             </div>
-            <button onClick={publish} disabled={pubBusy} className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 font-semibold text-white disabled:opacity-50">
+            <button onClick={publish} disabled={pubBusy} className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 font-semibold text-cream disabled:opacity-50">
               {pubBusy ? <Loader2 size={16} className="animate-spin" /> : <Rocket size={16} />} {pubBusy ? 'Starting…' : 'Publish site'}
             </button>
           </div>
-          {pubMsg && <p className={`mt-3 text-sm font-semibold ${pubMsg.ok ? 'text-green-700' : 'text-red-700'}`}>{pubMsg.msg}</p>}
+          {pubMsg && <p className="mt-3 border-l-2 border-orange pl-2 text-sm font-semibold text-green">{pubMsg.msg}</p>}
         </section>
 
         <div className="mt-6 flex flex-wrap gap-2">
           {tabs.map(([k, label]) => (
             <button key={k} onClick={() => { setTab(k); setStatus(null) }}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold ${tab === k ? 'border-brand bg-brand text-white' : 'border-ink/25 hover:bg-white'}`}>{label}</button>
+              className={`rounded-full border px-4 py-2 text-sm font-semibold ${tab === k ? 'border-brand bg-brand text-cream' : 'border-ink/25 hover:bg-cream'}`}>{label}</button>
           ))}
         </div>
 
-        <section className="mt-6 space-y-5 rounded-2xl bg-white p-6 shadow-sm">
+        <section className="mt-6 space-y-5 rounded-2xl border border-sage bg-cream p-6 shadow-sm">
           {tab === 'home' && (<>
             <Field label="Headline" max={120} value={d.home.headline} onChange={(v) => setD({ ...d, home: { ...d.home, headline: v } })} />
             <Field label="Supporting line" textarea rows={3} max={300} value={d.home.subline} onChange={(v) => setD({ ...d, home: { ...d.home, subline: v } })} />
             <ImageField label="Hero image" folder="hero" fallback={HOME_DEFAULTS.heroImage} value={d.home.heroImage} onChange={(v) => setD({ ...d, home: { ...d.home, heroImage: v } })} />
             <Field label="Hero image description" hint="Read aloud by screen readers." value={d.home.heroAlt} onChange={(v) => setD({ ...d, home: { ...d.home, heroAlt: v } })} />
-            <hr className="border-ink/10" />
+            <hr className="border-sage" />
             <h2 className="font-display text-lg font-bold">About block</h2>
-            <p className="-mt-3 text-xs text-ink/60">Switch this block on in the Page layout tab.</p>
+            <p className="-mt-3 text-xs text-green">Switch this block on in the Page layout tab.</p>
             <Field label="Heading" max={80} value={d.home.aboutHeading} onChange={(v) => setD({ ...d, home: { ...d.home, aboutHeading: v } })} />
             <Field label="Text" textarea rows={5} max={1500} hint="Leave a blank line between paragraphs." value={d.home.aboutBody} onChange={(v) => setD({ ...d, home: { ...d.home, aboutBody: v } })} />
             <ImageField label="Image (optional)" folder="about" fallback="" fallbackLabel="Remove image" value={d.home.aboutImage} onChange={(v) => setD({ ...d, home: { ...d.home, aboutImage: v } })} />
@@ -348,38 +387,36 @@ export default function AdminContent() {
           </>)}
 
           {tab === 'services' && (<>
-            <p className="text-sm text-ink/70">The order here is the order in the menu, footer and cards. Hidden services keep their settings but disappear from the site.</p>
-            <ul className="divide-y divide-ink/10 rounded-xl border border-ink/10">
+            <p className="text-sm text-green">The order here is the order in the menu, footer and cards. Hidden services keep their settings but disappear from the site.</p>
+            <ul className="divide-y divide-sage rounded-xl border border-sage">
               {d.services.map((s, i) => (
                 <li key={s.key} className={`flex items-center gap-1 px-3 py-2 ${s.key === cur.key ? 'bg-mist' : ''}`}>
                   <button type="button" onClick={() => { setSel(s.key); setStatus(null) }} className="flex flex-1 items-center gap-3 text-left text-sm font-semibold">
                     <span className="h-3 w-3 rounded-full" style={{ background: s.accent }} />
-                    <span className={s.visible ? '' : 'text-ink/40 line-through'}>{s.nav}</span>
-                    {!s.saved && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">new</span>}
+                    <span className={s.visible ? '' : 'line-through'}>{s.nav}</span>
+                    {!s.saved && <span className="rounded-full border border-orange bg-cream px-2 py-0.5 text-xs text-green">new</span>}
                   </button>
-                  <button type="button" className="rounded-full p-1.5 hover:bg-white disabled:opacity-30" disabled={i === 0} onClick={() => moveSvc(i, -1)} aria-label="Move up"><ArrowUp size={16} /></button>
-                  <button type="button" className="rounded-full p-1.5 hover:bg-white disabled:opacity-30" disabled={i === d.services.length - 1} onClick={() => moveSvc(i, 1)} aria-label="Move down"><ArrowDown size={16} /></button>
-                  <button type="button" className="rounded-full p-1.5 hover:bg-white" onClick={() => setD({ ...d, services: d.services.map((x) => (x.key === s.key ? { ...x, visible: !x.visible } : x)) })} aria-label={s.visible ? 'Hide' : 'Show'}>
+                  <button type="button" className="rounded-full p-1.5 hover:bg-cream disabled:opacity-30" disabled={i === 0} onClick={() => moveSvc(i, -1)} aria-label="Move up"><ArrowUp size={16} /></button>
+                  <button type="button" className="rounded-full p-1.5 hover:bg-cream disabled:opacity-30" disabled={i === d.services.length - 1} onClick={() => moveSvc(i, 1)} aria-label="Move down"><ArrowDown size={16} /></button>
+                  <button type="button" className="rounded-full p-1.5 hover:bg-cream" onClick={() => setD({ ...d, services: d.services.map((x) => (x.key === s.key ? { ...x, visible: !x.visible } : x)) })} aria-label={s.visible ? 'Hide' : 'Show'}>
                     {s.visible ? <Eye size={16} /> : <EyeOff size={16} />}
                   </button>
                 </li>
               ))}
             </ul>
-            <button type="button" onClick={addService} className="inline-flex items-center gap-2 rounded-full border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-brand hover:text-white"><Plus size={16} /> Add a service</button>
+            <button type="button" onClick={addService} className="inline-flex items-center gap-2 rounded-full border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-brand hover:text-cream"><Plus size={16} /> Add a service</button>
 
-            <hr className="border-ink/10" />
+            <hr className="border-sage" />
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-lg font-bold">Edit: {cur.nav}</h2>
-              <button type="button" onClick={removeService} className="inline-flex items-center gap-1 rounded-full border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"><Trash2 size={14} /> Remove</button>
+              <button type="button" onClick={removeService} className="inline-flex items-center gap-1 rounded-full border border-sage px-3 py-1.5 text-xs font-semibold text-green hover:bg-cream"><Trash2 size={14} /> Remove</button>
             </div>
             <Field label="Name (menu and cards)" max={60} value={cur.nav} onChange={onNavChange} />
             <Field label="Web address" max={60} disabled={cur.saved} value={cur.slug} onChange={(v) => updCur({ slug: v.toLowerCase() })}
               hint={cur.saved ? `Fixed once saved: /${cur.slug}. Changing it would break existing links.` : `Lowercase letters, numbers and hyphens. The page will be at /${cur.slug}`} />
             <label className="block text-sm font-semibold">Accent colour
-              <div className="mt-1 flex items-center gap-3 font-normal">
-                <input type="color" value={cur.accent} onChange={(e) => updCur({ accent: e.target.value })} className="h-10 w-14 cursor-pointer rounded border border-ink/20" />
-                <input className={`${input} max-w-[9rem]`} maxLength={7} value={cur.accent} onChange={(e) => updCur({ accent: e.target.value })} />
-                <span className="flex gap-1">{PALETTE.map((c) => <button key={c} type="button" aria-label={c} onClick={() => updCur({ accent: c })} className="h-6 w-6 rounded-full border border-white shadow" style={{ background: c }} />)}</span>
+              <div className="mt-1 flex items-center gap-2">
+                {PALETTE.map((c) => <button key={c} type="button" aria-label={c} aria-pressed={cur.accent === c} onClick={() => updCur({ accent: c })} className={`h-8 w-8 rounded-full border-2 shadow ${cur.accent === c ? 'border-green ring-2 ring-sage' : 'border-cream'}`} style={{ background: c }} />)}
               </div>
             </label>
             <Field label="Page heading" max={120} value={cur.h1} onChange={(v) => updCur({ h1: v })} />
@@ -393,9 +430,43 @@ export default function AdminContent() {
             <SaveBar onSave={saveServices} onReset={() => reset(['services'], () => { setD({ ...d, services: defaults.services }); setSel('') }, 'all services (added services are removed)')} />
           </>)}
 
+          {tab === 'callback' && (<>
+            <p className="text-sm text-green">Edit the callback form's questions, contact field labels and answer choices. Put each answer choice on its own line.</p>
+            <h2 className="font-display text-lg font-bold">Question 1: NDIS participant</h2>
+            <Field label="Question" max={160} value={d.callback.ndisQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, ndisQuestion: v } })} />
+            <Field label="Answer choices" textarea rows={3} max={600} hint="One choice per line." value={d.callback.ndisOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, ndisOptions: v } })} />
+
+            <hr className="border-sage" />
+            <h2 className="font-display text-lg font-bold">Question 2: Funding</h2>
+            <Field label="Question" max={160} value={d.callback.fundingQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, fundingQuestion: v } })} />
+            <Field label="Answer choices" textarea rows={3} max={600} hint="One choice per line." value={d.callback.fundingOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, fundingOptions: v } })} />
+
+            <hr className="border-sage" />
+            <h2 className="font-display text-lg font-bold">Question 3: Service interest</h2>
+            <Field label="Question" max={160} value={d.callback.serviceQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, serviceQuestion: v } })} />
+            <Field label="Answer choices" textarea rows={5} max={1000} hint="One choice per line." value={d.callback.serviceOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, serviceOptions: v } })} />
+
+            <hr className="border-sage" />
+            <h2 className="font-display text-lg font-bold">Question 4: Child's age group</h2>
+            <Field label="Question" max={160} value={d.callback.ageQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, ageQuestion: v } })} />
+            <Field label="Answer choices" textarea rows={4} max={800} hint="One choice per line." value={d.callback.ageOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, ageOptions: v } })} />
+
+            <hr className="border-sage" />
+            <h2 className="font-display text-lg font-bold">Question 5: Contact details</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Name field label" max={80} value={d.callback.nameLabel} onChange={(v) => setD({ ...d, callback: { ...d.callback, nameLabel: v } })} />
+              <Field label="Phone field label" max={80} value={d.callback.phoneLabel} onChange={(v) => setD({ ...d, callback: { ...d.callback, phoneLabel: v } })} />
+              <Field label="Email field label" max={80} value={d.callback.emailLabel} onChange={(v) => setD({ ...d, callback: { ...d.callback, emailLabel: v } })} />
+              <Field label="Suburb field label" max={80} value={d.callback.suburbLabel} onChange={(v) => setD({ ...d, callback: { ...d.callback, suburbLabel: v } })} />
+            </div>
+            <Field label="Call-time question" max={160} value={d.callback.callTimeQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, callTimeQuestion: v } })} />
+            <Field label="Call-time answer choices" textarea rows={3} max={600} hint="One choice per line." value={d.callback.callTimeOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, callTimeOptions: v } })} />
+            <SaveBar onSave={saveCallback} onReset={() => reset(['callback'], () => setD({ ...d, callback: defaults.callback }), 'the callback form questions and choices')} />
+          </>)}
+
           {tab === 'layout' && (<>
             <h2 className="font-display text-lg font-bold">Home page</h2>
-            <p className="-mt-3 text-xs text-ink/60">Use the arrows to reorder sections and the eye to show or hide them.</p>
+            <p className="-mt-3 text-xs text-green">Use the arrows to reorder sections and the eye to show or hide them.</p>
             <SectionList order={d.layout.home.order} hidden={d.layout.home.hidden} labels={HOME_LABELS} locked={['hero']}
               onChange={(order, hidden) => setLayout((l) => { l.home.order = order; l.home.hidden = hidden })} />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -405,7 +476,7 @@ export default function AdminContent() {
                 options={[['2', '2 columns'], ['3', '3 columns']]} />
             </div>
 
-            <hr className="border-ink/10" />
+            <hr className="border-sage" />
             <h2 className="font-display text-lg font-bold">Service pages</h2>
             <Toggle label="Show the banner image at the top" checked={d.layout.servicePage.banner} onChange={(v) => setLayout((l) => { l.servicePage.banner = v })} />
             <SectionList order={d.layout.servicePage.order} hidden={d.layout.servicePage.hidden} labels={SERVICE_LABELS}
@@ -413,18 +484,33 @@ export default function AdminContent() {
             <Select label="Key points layout" value={String(d.layout.servicePage.pointColumns)} onChange={(v) => setLayout((l) => { l.servicePage.pointColumns = Number(v) as 1 | 2 })}
               options={[['2', 'Two columns'], ['1', 'One column']]} />
 
-            <hr className="border-ink/10" />
+            <hr className="border-sage" />
             <h2 className="font-display text-lg font-bold">Header and footer</h2>
             <Toggle label="Show the top contact bar" checked={d.layout.header.topBar} onChange={(v) => setLayout((l) => { l.header.topBar = v })} />
-            <Toggle label="Show the Intake form button in the menu" checked={d.layout.header.intakeButton} onChange={(v) => setLayout((l) => { l.header.intakeButton = v })} />
+            <h3 className="font-semibold">Main menu order</h3>
+            <p className="-mt-3 text-xs text-green">Use the arrows to move menu options left or right. This order is also used in the mobile menu.</p>
+            <SectionList
+              order={d.layout.header.navOrder}
+              hidden={[]}
+              labels={HEADER_LABELS}
+              showVisibility={false}
+              onChange={(order) => setLayout((l) => { l.header.navOrder = order })}
+            />
+            <Toggle label="Show the Intake form in the menu" checked={d.layout.header.intakeButton} onChange={(v) => setLayout((l) => { l.header.intakeButton = v })} />
+            <Toggle label="Show the colour strip above the footer" checked={d.layout.footer.spectrumBar} onChange={(v) => setLayout((l) => { l.footer.spectrumBar = v })} />
             <Toggle label="Show the call-to-action band in the footer" checked={d.layout.footer.ctaBand} onChange={(v) => setLayout((l) => { l.footer.ctaBand = v })} />
+            <Toggle label="Show the Services links section" checked={d.layout.footer.services} onChange={(v) => setLayout((l) => { l.footer.services = v })} />
+            <Toggle label="Show the About links section" checked={d.layout.footer.about} onChange={(v) => setLayout((l) => { l.footer.about = v })} />
+            <Toggle label="Show the Contact details section" checked={d.layout.footer.contact} onChange={(v) => setLayout((l) => { l.footer.contact = v })} />
+            <Toggle label="Show the social links section" checked={d.layout.footer.social} onChange={(v) => setLayout((l) => { l.footer.social = v })} />
+            <Toggle label="Show the bottom logo, business details and privacy link bar" checked={d.layout.footer.bottomBar} onChange={(v) => setLayout((l) => { l.footer.bottomBar = v })} />
             <SaveBar onSave={saveLayout} onReset={() => reset(['layout'], () => setD({ ...d, layout: defaults.layout }), 'the page layout')} />
           </>)}
 
           {tab === 'logo' && (<>
-            <p className="text-sm text-ink/70">Shown in the site header and footer, with an optional tagline under the name. If no logo is uploaded, the colour-bar mark and the business name are used.</p>
+            <p className="text-sm text-green">Shown in the site header and footer, with an optional tagline under the name. If no logo is uploaded, the colour-bar mark and the business name are used.</p>
             <ImageField label="Logo" folder="logo" fallback="" fallbackLabel="Remove logo" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg"
-              previewClass="border border-ink/10 bg-white object-contain p-2"
+              previewClass="border border-sage bg-cream object-contain p-2"
               note="PNG with a transparent background works best (also WebP or JPG). Resized to 800px wide. SVG is not supported. Click Save to publish."
               value={d.brand.logo} onChange={(v) => setD({ ...d, brand: { ...d.brand, logo: v } })} />
             <ImageField label="Light version for the dark footer (optional)" folder="logo-light" fallback="" fallbackLabel="Remove light version" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg"
@@ -436,7 +522,7 @@ export default function AdminContent() {
             <Select label="Logo size" value={d.brand.logoSize} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoSize: v as SiteContent['brand']['logoSize'] } })}
               options={[['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]} />
             <Toggle label="Show the business name next to the logo" checked={d.brand.showName} onChange={(v) => setD({ ...d, brand: { ...d.brand, showName: v } })} />
-            <p className="text-xs text-ink/60">Untick the name if your logo image already includes it.</p>
+            <p className="text-xs text-green">Untick the name if your logo image already includes it.</p>
             <SaveBar onSave={saveBrand} onReset={() => reset(['brand'], () => setD({ ...d, brand: { ...BRAND_DEFAULTS } }), 'the logo and tagline settings')} />
           </>)}
 
@@ -453,7 +539,7 @@ export default function AdminContent() {
             <Field label="Address" max={200} value={d.site.address} onChange={(v) => setD({ ...d, site: { ...d.site, address: v } })} />
             <Field label="Opening hours" textarea rows={4} max={300} hint="One line per row. The first line also appears in the top bar." value={d.site.hours} onChange={(v) => setD({ ...d, site: { ...d.site, hours: v } })} />
             <Field label="Short description of the centre" textarea rows={2} max={200} value={d.site.description} onChange={(v) => setD({ ...d, site: { ...d.site, description: v } })} />
-            <hr className="border-ink/10" />
+            <hr className="border-sage" />
             <h2 className="font-display text-lg font-bold">Footer call to action</h2>
             <Field label="Headline" max={100} value={d.footer.ctaHeadline} onChange={(v) => setD({ ...d, footer: { ...d.footer, ctaHeadline: v } })} />
             <Field label="Text" textarea rows={2} max={200} value={d.footer.ctaText} onChange={(v) => setD({ ...d, footer: { ...d.footer, ctaText: v } })} />
@@ -461,7 +547,7 @@ export default function AdminContent() {
           </>)}
         </section>
 
-        <p className="mt-6 text-xs text-ink/60">Changes appear on the live site straight away. Use Publish site above to refresh what search engines and link previews see.</p>
+        <p className="mt-6 text-xs text-green">Changes appear on the live site straight away. Use Publish site above to refresh what search engines and link previews see.</p>
       </main>
     </div>
   )

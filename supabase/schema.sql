@@ -2,6 +2,7 @@ create table public.enquiries (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   parent_name text not null,
+  email text,
   phone text not null,
   child_age text,
   concern text,

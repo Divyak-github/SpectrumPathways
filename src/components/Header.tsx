@@ -5,7 +5,7 @@ import { SITE } from '../config'
 import { useContent, useWaLink } from '../lib/content'
 import Logo from './Logo'
 
-const link = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-brand' : 'hover:text-brand')
+const link = ({ isActive }: { isActive: boolean }) => (isActive ? 'border-b-[3px] border-orange text-brand' : 'border-b-[3px] border-transparent hover:text-brand')
 
 export default function Header() {
   const { site, services, layout } = useContent()
@@ -25,10 +25,64 @@ export default function Header() {
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
   }, [])
 
+  function desktopMenuItem(item: string) {
+    if (item === 'home') return <NavLink key={item} to="/" end className={link}>Home</NavLink>
+    if (item === 'about') return <NavLink key={item} to="/about" className={link}>About</NavLink>
+    if (item === 'contact') return <NavLink key={item} to="/contact" className={link}>Contact</NavLink>
+    if (item === 'intake') {
+      return layout.header.intakeButton ? <NavLink key={item} to="/intake-form" className={link}>Intake form</NavLink> : null
+    }
+    if (item === 'services') {
+      return (
+        <div key={item} ref={box} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+          <button aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 hover:text-brand">
+            Services <ChevronDown size={16} className={`transition ${open ? 'rotate-180' : ''}`} />
+          </button>
+          {open && (
+            <ul className="absolute left-0 top-full w-64 rounded-xl border border-sage bg-cream p-2 shadow-lg">
+              {services.map((s) => (
+                <li key={s.slug}>
+                  <Link to={`/${s.slug}`} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-mist">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.accent }} />{s.nav}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )
+    }
+    return null
+  }
+
+  function mobileMenuItem(item: string) {
+    if (item === 'home') return <NavLink key={item} to="/" end className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Home</NavLink>
+    if (item === 'about') return <NavLink key={item} to="/about" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>About</NavLink>
+    if (item === 'contact') return <NavLink key={item} to="/contact" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Contact</NavLink>
+    if (item === 'intake') {
+      return layout.header.intakeButton
+        ? <NavLink key={item} to="/intake-form" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Intake form</NavLink>
+        : null
+    }
+    if (item === 'services') {
+      return (
+        <div key={item}>
+          <p className="pt-2 text-xs uppercase tracking-wide text-green">Services</p>
+          {services.map((s) => (
+            <Link key={s.slug} to={`/${s.slug}`} className="flex items-center gap-3 py-2 pl-2">
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.accent }} />{s.nav}
+            </Link>
+          ))}
+        </div>
+      )
+    }
+    return null
+  }
+
   return (
     <header className="sticky top-0 z-30">
       {/* Top contact bar */}
-      <div className={`bg-ink text-xs text-white ${layout.header.topBar ? '' : 'hidden'}`}>
+      <div className={`bg-ink text-xs text-cream ${layout.header.topBar ? '' : 'hidden'}`}>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-1.5">
           <span className="hidden items-center gap-1 sm:inline-flex"><Clock size={13} /> {site.hours[0]}</span>
           <div className="ml-auto flex items-center gap-4">
@@ -39,38 +93,20 @@ export default function Header() {
       </div>
 
       {/* Main menu */}
-      <div className="border-b border-ink/10 bg-mist/95 backdrop-blur">
+      <div className="border-b border-sage bg-mist/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/" aria-label={`${SITE.name} home`}><Logo /></Link>
 
           <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-semibold lg:flex">
-            <NavLink to="/" end className={link}>Home</NavLink>
-            <div ref={box} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-              <button aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 hover:text-brand">
-                Services <ChevronDown size={16} className={`transition ${open ? 'rotate-180' : ''}`} />
-              </button>
-              {open && (
-                <ul className="absolute left-0 top-full w-64 rounded-xl border border-ink/10 bg-white p-2 shadow-lg">
-                  {services.map((s) => (
-                    <li key={s.slug}>
-                      <Link to={`/${s.slug}`} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-mist">
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.accent }} />{s.nav}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <NavLink to="/contact" className={link}>Contact</NavLink>
+            {layout.header.navOrder.map(desktopMenuItem)}
           </nav>
 
           <div className="hidden items-center gap-3 text-sm lg:flex">
-            <Link to="/intake-form" className={`rounded-full border-2 border-brand px-4 py-1.5 font-semibold text-brand hover:bg-brand hover:text-white ${layout.header.intakeButton ? '' : 'hidden'}`}>Intake form</Link>
-            <a href={wa()} className="inline-flex items-center gap-1 rounded-full bg-glow px-4 py-2 font-semibold"><MessageCircle size={16} /> WhatsApp</a>
+            <a href={wa()} className="inline-flex items-center gap-1 rounded-full bg-green px-4 py-2 font-semibold text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp</a>
           </div>
 
           <button
-            className="rounded-lg p-2 hover:bg-white lg:hidden"
+            className="rounded-lg p-2 hover:bg-cream lg:hidden"
             aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
@@ -80,19 +116,11 @@ export default function Header() {
 
         {/* Mobile menu */}
         {mobile && (
-          <nav aria-label="Mobile" className="border-t border-ink/10 lg:hidden">
+          <nav aria-label="Mobile" className="border-t border-sage lg:hidden">
             <div className="mx-auto max-w-5xl space-y-1 px-4 py-4 font-semibold">
-              <Link to="/" className="block py-2">Home</Link>
-              <p className="pt-2 text-xs uppercase tracking-wide text-ink/60">Services</p>
-              {services.map((s) => (
-                <Link key={s.slug} to={`/${s.slug}`} className="flex items-center gap-3 py-2 pl-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.accent }} />{s.nav}
-                </Link>
-              ))}
-              <Link to="/contact" className="block py-2">Contact</Link>
+              {layout.header.navOrder.map(mobileMenuItem)}
               <div className="flex flex-col gap-2 pt-3">
-                <Link to="/intake-form" className={`rounded-full border-2 border-brand px-4 py-2 text-center text-brand ${layout.header.intakeButton ? '' : 'hidden'}`}>Intake form</Link>
-                <a href={wa()} className="inline-flex items-center justify-center gap-1 rounded-full bg-glow px-4 py-2.5"><MessageCircle size={16} /> WhatsApp us</a>
+                <a href={wa()} className="inline-flex items-center justify-center gap-1 rounded-full bg-green px-4 py-2.5 text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp us</a>
               </div>
             </div>
           </nav>

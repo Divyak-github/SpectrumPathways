@@ -9,7 +9,7 @@ export default function Privacy() {
       <Seo title={`Privacy Policy | ${SITE.name}`} description={`How ${SITE.name} collects, uses and protects personal and health information.`} path="/privacy" />
 
       {/* DELETE THIS NOTICE once the [bracketed] items are filled in and a professional has reviewed the page */}
-      <p className="mb-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+      <p className="mb-6 rounded-lg border border-sage bg-cream p-4 text-sm text-green">
         Template only. Fill in the [bracketed] items and have this reviewed before publishing, then delete this box.
       </p>
 
@@ -17,13 +17,13 @@ export default function Privacy() {
       <p className="mt-3">Last updated: [date]. This policy explains how [legal business name] ({SITE.name}, [ABN]) handles personal and health information.</p>
 
       <H>What we collect</H>
-      <p className="mt-2">Through our enquiry and intake forms we collect your child's name, date of birth and school or childcare; your name, contact details and address; referral details; health information such as diagnoses, concerns, other providers and medical notes; and funding details such as an NDIS number.</p>
+      <p className="mt-2">Through our enquiry, callback and intake forms we collect your child's name, age group for callback requests, date of birth and school or childcare; your name, contact details and address; referral details; health information such as diagnoses, concerns, other providers and medical notes; and funding details such as NDIS participation and plan type or an NDIS number. A callback request also includes the service you are interested in, your suburb and preferred call time.</p>
 
       <H>Why we collect it</H>
       <p className="mt-2">To respond to your enquiry, assess whether our services suit your child, plan and deliver services, manage funding and invoicing, and meet our legal and professional obligations.</p>
 
       <H>Who can see it</H>
-      <p className="mt-2">Only authorised staff who sign in to our private admin area. We do not sell your information or use it for advertising. We use these providers to run our website and systems: Supabase (database), Vercel (website hosting) and Resend (staff notification emails, which contain only a first name, service interest and funding type, or a name, phone number and service for general enquiries). If you contact us on WhatsApp, that conversation is also handled by WhatsApp. [Add any other providers, for example your practice management system.]</p>
+      <p className="mt-2">Only authorised staff who sign in to our private admin area. We do not sell your information or use it for advertising. We use these providers to run our website and systems: Supabase (database), Vercel (website hosting) and Resend (staff notification emails, which contain a first name, service interest and funding type for intake submissions, or a name, email, phone number, child age group and page for general enquiries and callback requests). If you contact us on WhatsApp, that conversation is also handled by WhatsApp. [Add any other providers, for example your practice management system.]</p>
 
       <H>How we protect it</H>
       <p className="mt-2">Connections to this website are encrypted. Intake records can only be read by signed-in, authorised staff, access to the intake list is logged, and staff sessions end automatically after a period of inactivity. [Add any further measures that apply to your practice.]</p>

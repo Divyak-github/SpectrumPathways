@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   const payload = await req.json()
   if (payload.type !== 'INSERT') return new Response('Ignored')
   const r = payload.record ?? {}
-  const site = env('SITE_URL') ?? 'https://www.spectrumpathways.com'
+  const site = env('SITE_URL') ?? 'https://www.spectrumpathways.com.au'
 
   let subject = ''
   let heading = ''
@@ -22,11 +22,12 @@ Deno.serve(async (req) => {
   let link = `${site}/admin`
 
   if (payload.table === 'enquiries') {
-    subject = 'New website enquiry'
-    heading = 'New website enquiry'
+    const isCallback = r.source === 'callback'
+    subject = isCallback ? 'New callback request' : 'New website enquiry'
+    heading = isCallback ? 'New callback request' : 'New website enquiry'
     rows = [
-      ['Name', r.parent_name], ['Phone', r.phone], ['Child age', r.child_age || '–'],
-      ['Page', r.source ? pretty(r.source) : '–'],
+      ['Name', r.parent_name], ['Email', r.email || '–'], ['Phone', r.phone], ['Child age', r.child_age || '–'],
+      ['Page', isCallback ? 'Callback request' : r.source ? pretty(r.source) : '–'],
     ]
   } else if (payload.table === 'intake_forms') {
     subject = 'New intake form received'
@@ -42,12 +43,12 @@ Deno.serve(async (req) => {
   }
 
   const html = `
-  <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#14262b">
+  <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#006553">
     <h2 style="margin:0 0 16px">${esc(heading)}</h2>
     <table style="width:100%;border-collapse:collapse">
       ${rows.map(([k, v]) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;width:40%">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid #e5e7eb"><strong>${esc(v)}</strong></td></tr>`).join('')}
     </table>
-    <p style="margin:24px 0"><a href="${esc(link)}" style="background:#0e7490;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in admin</a></p>
+    <p style="margin:24px 0"><a href="${esc(link)}" style="background:#006553;color:#FAF8F2;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in admin</a></p>
     <p style="font-size:12px;color:#6b7280">Full details, including any health information, are only shown after you sign in.</p>
   </div>`
 

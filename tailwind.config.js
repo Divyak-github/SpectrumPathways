@@ -3,11 +3,23 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors: { ink: '#14262b', mist: '#f2f6f7', brand: '#0e7490', glow: '#f59e0b', night: '#0a1424' },
+      colors: {
+        cream: '#FAF8F2',
+        green: '#006553',
+        teal: '#00937E',
+        sage: '#7BBC86',
+        orange: '#F49401',
+        ink: '#006553',
+        mist: '#FAF8F2',
+        brand: '#006553',
+        glow: '#F49401',
+        night: '#006553',
+        white: '#FAF8F2',
+      },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
-        body: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
-        footer: ['Montserrat', 'system-ui', 'sans-serif'],
+        display: ['Poppins', 'Arial', 'sans-serif'],
+        body: ['"Open Sans"', 'Arial', 'sans-serif'],
+        footer: ['"Open Sans"', 'Arial', 'sans-serif'],
       },
     },
   },

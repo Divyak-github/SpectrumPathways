@@ -14,7 +14,7 @@
     ],
     "image": "/images/occupational-therapy.jpg",
     "imageAlt": "A child practising a fine-motor activity with an occupational therapist",
-    "accent": "#0e7490"
+    "accent": "#00937E"
   },
   {
     "slug": "face-massage",
@@ -30,7 +30,7 @@
     ],
     "image": "/images/face-massage.jpg",
     "imageAlt": "A therapist giving a child a gentle face massage",
-    "accent": "#f59e0b"
+    "accent": "#7BBC86"
   },
   {
     "slug": "reflex-integration",
@@ -46,7 +46,7 @@
     ],
     "image": "/images/reflex-integration.jpg",
     "imageAlt": "A child doing a movement exercise on a mat",
-    "accent": "#65a30d"
+    "accent": "#006553"
   },
   {
     "slug": "sensory-gym",
@@ -62,6 +62,6 @@
     ],
     "image": "/images/sensory-gym.jpg",
     "imageAlt": "A child playing on a swing in a sensory gym",
-    "accent": "#e11d48"
+    "accent": "#F49401"
   }
 ]

@@ -23,13 +23,13 @@ const initial = {
 }
 type Form = typeof initial
 
-const input = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
+const input = 'w-full rounded-lg border border-ink/20 bg-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-sm md:p-6">
+    <section className="rounded-2xl border border-sage bg-cream p-5 shadow-sm md:p-6">
       <h2 className="flex items-center gap-3 font-display text-xl font-bold">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm text-white">{n}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm text-cream">{n}</span>
         {title}
       </h2>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">{children}</div>
@@ -40,9 +40,9 @@ function Section({ n, title, children }: { n: number; title: string; children: R
 function Field({ label, required, error, wide, children }: { label: string; required?: boolean; error?: string; wide?: boolean; children: React.ReactNode }) {
   return (
     <label className={`block text-sm font-semibold ${wide ? 'sm:col-span-2' : ''}`}>
-      {label}{required && <span className="text-red-600"> *</span>}
+      {label}{required && <span className="text-green"> *</span>}
       <div className="mt-1 font-normal">{children}</div>
-      {error && <span className="mt-1 block text-xs font-semibold text-red-700">{error}</span>}
+      {error && <span className="mt-1 block border-l-2 border-orange pl-2 text-xs font-semibold text-green">{error}</span>}
     </label>
   )
 }
@@ -104,9 +104,9 @@ export default function IntakeForm() {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto max-w-xl rounded-2xl border border-sage bg-cream p-8 text-center shadow-sm">
         <Seo title={`Intake form | ${SITE.name}`} description="Submit an intake form." path="/intake-form" />
-        <CheckCircle2 className="mx-auto text-brand" size={48} />
+        <CheckCircle2 className="mx-auto text-teal" size={48} />
         <h1 className="mt-4 font-display text-2xl font-bold">Thank you, we have your form.</h1>
         <p className="mt-2">We will review it and contact you on the phone number or email you gave us.</p>
       </div>
@@ -126,7 +126,7 @@ export default function IntakeForm() {
       </p>
 
       {Object.keys(errors).length > 0 && (
-        <p id="form-errors" role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-800">
+        <p id="form-errors" role="alert" className="mt-6 rounded-xl border border-sage bg-cream p-4 text-sm font-semibold text-green">
           Please check the highlighted fields below.
         </p>
       )}
@@ -167,7 +167,7 @@ export default function IntakeForm() {
           <Field label="Referrer's name"><input maxLength={200} className={input} value={f.referrer_name} onChange={set('referrer_name')} /></Field>
           <Field label="Referrer's phone or email" wide><input maxLength={200} className={input} value={f.referrer_contact} onChange={set('referrer_contact')} /></Field>
           <fieldset className="sm:col-span-2">
-            <legend className="text-sm font-semibold">Services you are interested in <span className="text-red-600">*</span></legend>
+            <legend className="text-sm font-semibold">Services you are interested in <span className="text-green">*</span></legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {services.map((s) => {
                 const on = f.services.includes(s.slug)
@@ -175,12 +175,12 @@ export default function IntakeForm() {
                   <button
                     type="button" key={s.slug} onClick={() => toggleService(s.slug)} aria-pressed={on}
                     className="rounded-full border px-4 py-2 text-sm font-semibold transition"
-                    style={{ borderColor: s.accent, background: on ? s.accent : 'transparent', color: on ? '#fff' : undefined }}
+                    style={{ borderColor: s.accent, background: on ? '#006553' : 'transparent', color: on ? '#FAF8F2' : undefined }}
                   >{s.nav}</button>
                 )
               })}
             </div>
-            {errors.services && <span className="mt-1 block text-xs font-semibold text-red-700">{errors.services}</span>}
+            {errors.services && <span className="mt-1 block border-l-2 border-orange pl-2 text-xs font-semibold text-green">{errors.services}</span>}
           </fieldset>
           <Field label="What are your main concerns?" required wide error={errors.concerns}>
             <textarea maxLength={2000} rows={4} className={input} value={f.concerns} onChange={set('concerns')} />
@@ -203,17 +203,17 @@ export default function IntakeForm() {
           )}
         </Section>
 
-        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm md:p-6">
+        <section className="space-y-3 rounded-2xl border border-sage bg-cream p-5 shadow-sm md:p-6">
           <h2 className="font-display text-xl font-bold">Consent</h2>
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 h-4 w-4" checked={f.consent_collect} onChange={(e) => setF({ ...f, consent_collect: e.target.checked })} />
             <span>
               I consent to {SITE.name} collecting and storing this information, including health information about my child, to assess and provide services.
               I am the parent or guardian, or I have their authority to submit this form. See our{' '}
-              <Link to="/privacy" className="font-semibold underline">Privacy Policy</Link>. <span className="text-red-600">*</span>
+              <Link to="/privacy" className="font-semibold underline">Privacy Policy</Link>. <span className="text-green">*</span>
             </span>
           </label>
-          {errors.consent_collect && <span className="block text-xs font-semibold text-red-700">{errors.consent_collect}</span>}
+          {errors.consent_collect && <span className="block border-l-2 border-orange pl-2 text-xs font-semibold text-green">{errors.consent_collect}</span>}
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 h-4 w-4" checked={f.consent_contact} onChange={(e) => setF({ ...f, consent_contact: e.target.checked })} />
             <span>It is okay to contact the referrer or other providers named above about my child.</span>
@@ -228,9 +228,9 @@ export default function IntakeForm() {
         <div>
           <button
             onClick={submit} disabled={save.isPending}
-            className="rounded-full bg-brand px-8 py-3 font-semibold text-white disabled:opacity-50"
+            className="rounded-full bg-brand px-8 py-3 font-semibold text-cream disabled:opacity-50"
           >{save.isPending ? 'Sending…' : 'Submit intake form'}</button>
-          {save.isError && <p className="mt-3 text-sm font-semibold text-red-700">We could not send your form. Please try again, or contact us on WhatsApp.</p>}
+          {save.isError && <p className="mt-3 border-l-2 border-orange pl-2 text-sm font-semibold text-green">We could not send your form. Please try again, or contact us on WhatsApp.</p>}
         </div>
       </div>
     </div>

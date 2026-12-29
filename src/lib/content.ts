@@ -25,8 +25,33 @@ export const FOOTER_DEFAULTS = {
   ctaText: 'Message us, or complete the intake form and we will be in touch.',
 }
 
+export type CallbackContent = {
+  ndisQuestion: string; ndisOptions: string[]
+  fundingQuestion: string; fundingOptions: string[]
+  serviceQuestion: string; serviceOptions: string[]
+  ageQuestion: string; ageOptions: string[]
+  nameLabel: string; phoneLabel: string; emailLabel: string; suburbLabel: string
+  callTimeQuestion: string; callTimeOptions: string[]
+}
+export const CALLBACK_DEFAULTS: CallbackContent = {
+  ndisQuestion: 'Is your child an NDIS participant?',
+  ndisOptions: ['Yes', 'Application in progress', 'Not yet'],
+  fundingQuestion: 'How is the therapy funded?',
+  fundingOptions: ['Plan-managed NDIS', 'Self-managed NDIS', 'Private, or not sure'],
+  serviceQuestion: 'What are you looking for?',
+  serviceOptions: ['Speech Pathology', 'Occupational Therapy', 'Behaviour Therapy', 'Early Intervention', 'More than one', 'Not sure yet'],
+  ageQuestion: "What is your child's age group?",
+  ageOptions: ['Under 3', '3-5', '6-8', '9-12', '13 or over'],
+  nameLabel: 'Your name',
+  phoneLabel: 'Mobile number',
+  emailLabel: 'Email',
+  suburbLabel: 'Suburb',
+  callTimeQuestion: 'Best time to call?',
+  callTimeOptions: ['Anytime', 'Morning', 'Afternoon'],
+}
+
 type Raw = Record<string, any>
-export type Overrides = { site?: Raw; home?: Raw; footer?: Raw; layout?: Raw; brand?: Raw; services?: unknown }
+export type Overrides = { site?: Raw; home?: Raw; footer?: Raw; layout?: Raw; brand?: Raw; callback?: Raw; services?: unknown }
 
 // Accept only well-formed values, otherwise fall back to the built-in default
 const str = (d: string, v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : d)
@@ -43,10 +68,15 @@ const digits = (d: string, v: unknown) => {
 }
 
 // ---- services: an ordered list the admin can add to, reorder, hide and remove ----
-export const RESERVED_SLUGS = ['admin', 'intake-form', 'privacy', 'contact', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+export const RESERVED_SLUGS = ['admin', 'about', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
 export const slugOk = (s: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 60 && !RESERVED_SLUGS.includes(s)
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 const hex = (d: string, v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
+const SERVICE_ACCENTS = ['#006553', '#00937E', '#7BBC86', '#F49401']
+const accent = (d: string, v: unknown) => {
+  const color = hex(d, v).toUpperCase()
+  return SERVICE_ACCENTS.includes(color) ? color : '#00937E'
+}
 
 function fromBase(map: Record<string, Raw>): Service[] {
   return base.map((b) => {
@@ -55,7 +85,7 @@ function fromBase(map: Record<string, Raw>): Service[] {
       ...b,
       nav: str(b.nav, x.nav), title: str(b.title, x.title), description: str(b.description, x.description),
       h1: str(b.h1, x.h1), intro: str(b.intro, x.intro), points: lines(b.points, x.points),
-      image: safeImg(b.image, x.image), imageAlt: str(b.imageAlt, x.imageAlt), accent: hex(b.accent, x.accent), visible: true,
+      image: safeImg(b.image, x.image), imageAlt: str(b.imageAlt, x.imageAlt), accent: accent(b.accent, x.accent), visible: true,
     }
   })
 }
@@ -74,7 +104,7 @@ function mergeServices(raw: unknown): Service[] {
         title: str(`${nav} | ${SITE.name}`, x.title), description: str('', x.description),
         h1: str(nav, x.h1), intro: str('', x.intro), points: lines([], x.points),
         image: safeImg('', x.image), imageAlt: str('', x.imageAlt),
-        accent: hex('#0e7490', x.accent), visible: x.visible !== false,
+        accent: accent('#00937E', x.accent), visible: x.visible !== false,
       })
     }
     return out.length ? out : fromBase({})
@@ -85,6 +115,7 @@ function mergeServices(raw: unknown): Service[] {
 // ---- page layout: section order, visibility and a few display options ----
 const HOME_SECTIONS: readonly string[] = ['hero', 'about', 'services']
 const SERVICE_SECTIONS: readonly string[] = ['points', 'enquiry', 'others']
+const HEADER_ITEMS: readonly string[] = ['home', 'about', 'services', 'contact', 'intake']
 const mergeOrder = (def: readonly string[], v: unknown) => {
   const given = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && def.includes(x)) : []
   const uniq = [...new Set(given)]
@@ -109,8 +140,20 @@ function mergeLayout(l: Raw = {}) {
       pointColumns: oneOf<1 | 2>(2, [1, 2], l.servicePage?.pointColumns),
       banner: bool(true, l.servicePage?.banner),
     },
-    header: { topBar: bool(true, l.header?.topBar), intakeButton: bool(true, l.header?.intakeButton) },
-    footer: { ctaBand: bool(true, l.footer?.ctaBand) },
+    header: {
+      topBar: bool(true, l.header?.topBar),
+      intakeButton: bool(true, l.header?.intakeButton),
+      navOrder: mergeOrder(HEADER_ITEMS, l.header?.navOrder),
+    },
+    footer: {
+      spectrumBar: bool(true, l.footer?.spectrumBar),
+      ctaBand: bool(true, l.footer?.ctaBand),
+      services: bool(true, l.footer?.services),
+      about: bool(true, l.footer?.about),
+      contact: bool(true, l.footer?.contact),
+      social: bool(true, l.footer?.social),
+      bottomBar: bool(true, l.footer?.bottomBar),
+    },
   }
 }
 
@@ -146,6 +189,23 @@ export function mergeContent(o: Overrides = {}) {
     ctaHeadline: str(FOOTER_DEFAULTS.ctaHeadline, f.ctaHeadline),
     ctaText: str(FOOTER_DEFAULTS.ctaText, f.ctaText),
   }
+  const cb = o.callback ?? {}
+  const callback: CallbackContent = {
+    ndisQuestion: str(CALLBACK_DEFAULTS.ndisQuestion, cb.ndisQuestion),
+    ndisOptions: lines(CALLBACK_DEFAULTS.ndisOptions, cb.ndisOptions),
+    fundingQuestion: str(CALLBACK_DEFAULTS.fundingQuestion, cb.fundingQuestion),
+    fundingOptions: lines(CALLBACK_DEFAULTS.fundingOptions, cb.fundingOptions),
+    serviceQuestion: str(CALLBACK_DEFAULTS.serviceQuestion, cb.serviceQuestion),
+    serviceOptions: lines(CALLBACK_DEFAULTS.serviceOptions, cb.serviceOptions),
+    ageQuestion: str(CALLBACK_DEFAULTS.ageQuestion, cb.ageQuestion),
+    ageOptions: lines(CALLBACK_DEFAULTS.ageOptions, cb.ageOptions),
+    nameLabel: str(CALLBACK_DEFAULTS.nameLabel, cb.nameLabel),
+    phoneLabel: str(CALLBACK_DEFAULTS.phoneLabel, cb.phoneLabel),
+    emailLabel: str(CALLBACK_DEFAULTS.emailLabel, cb.emailLabel),
+    suburbLabel: str(CALLBACK_DEFAULTS.suburbLabel, cb.suburbLabel),
+    callTimeQuestion: str(CALLBACK_DEFAULTS.callTimeQuestion, cb.callTimeQuestion),
+    callTimeOptions: lines(CALLBACK_DEFAULTS.callTimeOptions, cb.callTimeOptions),
+  }
   const b = o.brand ?? {}
   const brand = {
     logo: safeImg('', b.logo),
@@ -157,7 +217,7 @@ export function mergeContent(o: Overrides = {}) {
   }
   const allServices = mergeServices(o.services)
   const layout = mergeLayout(o.layout)
-  return { site, home, footer, layout, brand, services: allServices.filter((x) => x.visible), allServices }
+  return { site, home, footer, callback, layout, brand, services: allServices.filter((x) => x.visible), allServices }
 }
 export type SiteContent = ReturnType<typeof mergeContent>
 
@@ -246,7 +306,7 @@ async function shrink(file: File, maxW = 1600): Promise<Blob> {
   c.width = Math.round(bmp.width * scale)
   c.height = Math.round(bmp.height * scale)
   const ctx = c.getContext('2d')!
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = '#FAF8F2'
   ctx.fillRect(0, 0, c.width, c.height)
   ctx.drawImage(bmp, 0, 0, c.width, c.height)
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not process the image'))), 'image/jpeg', 0.82))

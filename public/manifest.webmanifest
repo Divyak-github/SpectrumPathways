@@ -1,3 +1,6 @@
 { "name": "Spectrum Pathways", "short_name": "Spectrum", "start_url": "/", "display": "standalone",
-  "background_color": "#f2f6f7", "theme_color": "#0e7490",
-  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }] }
+  "background_color": "#FAF8F2", "theme_color": "#006553",
+  "icons": [
+    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ] }
