@@ -40,11 +40,11 @@ function ChoiceGroup({
           <label
             key={option}
             className={`flex cursor-pointer items-center rounded-xl border px-3 py-2 text-sm font-semibold transition focus-within:ring-2 focus-within:ring-brand ${
-              value === option ? 'border-green bg-cream' : 'border-sage bg-cream hover:bg-cream'
+              value === option ? 'border-green bg-white' : 'border-sage bg-white hover:bg-white'
             }`}
           >
             <input
-              className="mr-2 accent-orange"
+              className="radio-white-indicator mr-2"
               type="radio"
               name={name}
               value={option}

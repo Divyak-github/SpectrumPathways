@@ -11,13 +11,13 @@ import { SITE } from '../config'
 import staticServices from '../content.json'
 import { useContent } from '../lib/content'
 import Seo from '../components/Seo'
+import Logo from '../components/Logo'
 
 type Enquiry = {
   id: string; created_at: string; parent_name: string; email: string | null; phone: string
   child_age: string | null; concern: string | null; source: string | null
 }
 
-const SPECTRUM = ['#006553', '#00937E', '#7BBC86', '#F49401']
 let svcList: { slug: string; nav: string; accent: string }[] = staticServices
 const svc = (slug: string | null) => svcList.find((s) => s.slug === slug)
 const sourceName = (slug: string | null) => slug === 'callback' ? 'Callback request' : svc(slug)?.nav ?? slug ?? ''
@@ -135,11 +135,9 @@ export default function AdminHome() {
       <Seo title={`Enquiries | ${SITE.name}`} description={`Private staff enquiries dashboard for ${SITE.name}.`} path="/admin" />
       <header className="sticky top-0 z-10 border-b border-sage bg-mist/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2 font-display text-lg font-bold">
-            <span aria-hidden className="flex h-5 items-end gap-0.5">
-              {SPECTRUM.map((c, i) => <span key={c} style={{ background: c, height: `${40 + i * 15}%` }} className="w-1 rounded-sm" />)}
-            </span>
-            {SITE.name} <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-cream">Admin</span>
+          <div className="flex items-center gap-2">
+            <Logo />
+            <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-cream">Admin</span>
           </div>
           <div className="flex items-center gap-3 text-sm">
             <span className="hidden text-green sm:inline">{session.data.user.email}</span>

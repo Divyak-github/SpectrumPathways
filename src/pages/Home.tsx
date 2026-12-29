@@ -11,7 +11,7 @@ export default function Home() {
 
   const sections: Record<string, JSX.Element> = {
     hero: (
-      <section key="hero" className={`grid items-center gap-8 ${L.heroImage === 'none' ? '' : 'md:grid-cols-2'}`}>
+      <section key="hero" className={`grid items-center gap-8 rounded-2xl bg-[#E6F1E7] p-6 md:p-8 ${L.heroImage === 'none' ? '' : 'md:grid-cols-2'}`}>
         <div className={L.heroImage === 'left' ? 'md:order-2' : ''}>
           <h1 className="font-display text-xl font-bold leading-tight text-brand md:text-2xl">{home.headline}</h1>
           <p className="mt-4 max-w-md text-lg text-green">{home.subline}</p>

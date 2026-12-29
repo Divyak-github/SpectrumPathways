@@ -28,6 +28,7 @@ export default function Header() {
   function desktopMenuItem(item: string) {
     if (item === 'home') return <NavLink key={item} to="/" end className={link}>Home</NavLink>
     if (item === 'about') return <NavLink key={item} to="/about" className={link}>About</NavLink>
+    if (item === 'family-guidance') return <NavLink key={item} to="/family-guidance" className={link}>Family guidance</NavLink>
     if (item === 'contact') return <NavLink key={item} to="/contact" className={link}>Contact</NavLink>
     if (item === 'intake') {
       return layout.header.intakeButton ? <NavLink key={item} to="/intake-form" className={link}>Intake form</NavLink> : null
@@ -58,6 +59,7 @@ export default function Header() {
   function mobileMenuItem(item: string) {
     if (item === 'home') return <NavLink key={item} to="/" end className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Home</NavLink>
     if (item === 'about') return <NavLink key={item} to="/about" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>About</NavLink>
+    if (item === 'family-guidance') return <NavLink key={item} to="/family-guidance" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Family guidance</NavLink>
     if (item === 'contact') return <NavLink key={item} to="/contact" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Contact</NavLink>
     if (item === 'intake') {
       return layout.header.intakeButton

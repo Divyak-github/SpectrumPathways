@@ -5,9 +5,21 @@ import base from '../content.json'
 import { supabase } from './supabase'
 import { waLinkFor } from './whatsapp'
 
+export type ServiceTextCard = { title: string; text: string }
+export type ServicePictureCard = ServiceTextCard & { image: string }
+export type ServiceFaq = { question: string; answer: string }
+export const SERVICE_PLACES_TITLE = 'Where those skills are used'
+export const SERVICE_PLACES: ServicePictureCard[] = [
+  { image: '/images/home.svg', title: 'At home', text: 'Mornings, meals, bath time and bedtime.' },
+  { image: '/images/school.svg', title: 'At school', text: 'Classroom tasks, the playground and moving between activities.' },
+  { image: '/images/plan.svg', title: 'In your plan', text: 'Goals that are clear, useful and reviewed with you.' },
+]
 export type Service = {
   slug: string; nav: string; title: string; description: string; h1: string; intro: string
   points: string[]; image: string; imageAlt: string; accent: string; visible: boolean
+  reassurance: string; trust: string[]; helpTitle: string; helpIntro: string; help: string[]
+  placesTitle: string; places: ServicePictureCard[]; benefitsTitle: string; benefits: ServiceTextCard[]
+  stepsTitle: string; steps: ServiceTextCard[]; faqsTitle: string; faqs: ServiceFaq[]
 }
 
 export const HOME_DEFAULTS = {
@@ -23,6 +35,21 @@ export const HOME_DEFAULTS = {
 export const FOOTER_DEFAULTS = {
   ctaHeadline: "Your child's journey starts here",
   ctaText: 'Message us, or complete the intake form and we will be in touch.',
+}
+
+export type PrivacyContent = {
+  effectiveDate: string
+  overseasCountries: string
+  email: string
+  phone: string
+  postalAddress: string
+}
+export const PRIVACY_DEFAULTS: PrivacyContent = {
+  effectiveDate: '',
+  overseasCountries: '',
+  email: '',
+  phone: '',
+  postalAddress: '',
 }
 
 export type CallbackContent = {
@@ -51,7 +78,7 @@ export const CALLBACK_DEFAULTS: CallbackContent = {
 }
 
 type Raw = Record<string, any>
-export type Overrides = { site?: Raw; home?: Raw; footer?: Raw; layout?: Raw; brand?: Raw; callback?: Raw; services?: unknown }
+export type Overrides = { site?: Raw; home?: Raw; footer?: Raw; layout?: Raw; brand?: Raw; callback?: Raw; privacy?: Raw; services?: unknown }
 
 // Accept only well-formed values, otherwise fall back to the built-in default
 const str = (d: string, v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : d)
@@ -59,6 +86,20 @@ const lines = (d: string[], v: unknown) => {
   const a = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()) : []
   return a.length ? a : d
 }
+const optionalText = (d: string, v: unknown) => (typeof v === 'string' ? v.trim() : d)
+const optionalLines = (d: string[], v: unknown) =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()) : d
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const textCards = (d: ServiceTextCard[], v: unknown): ServiceTextCard[] =>
+  Array.isArray(v) ? v.filter(isRecord).map((x) => ({
+    title: optionalText('', x.title),
+    text: optionalText('', x.text),
+  })) : d
+const serviceFaqs = (d: ServiceFaq[], v: unknown): ServiceFaq[] =>
+  Array.isArray(v) ? v.filter(isRecord).map((x) => ({
+    question: optionalText('', x.question),
+    answer: optionalText('', x.answer),
+  })) : d
 const safeImg = (d: string, v: unknown) =>
   typeof v === 'string' && (v.startsWith('/images/') || v.startsWith('https://')) ? v : d
 const safeUrl = (v: unknown) => (typeof v === 'string' && v.startsWith('https://') ? v : '')
@@ -68,7 +109,7 @@ const digits = (d: string, v: unknown) => {
 }
 
 // ---- services: an ordered list the admin can add to, reorder, hide and remove ----
-export const RESERVED_SLUGS = ['admin', 'about', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+export const RESERVED_SLUGS = ['admin', 'about', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
 export const slugOk = (s: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 60 && !RESERVED_SLUGS.includes(s)
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 const hex = (d: string, v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
@@ -81,11 +122,25 @@ const accent = (d: string, v: unknown) => {
 function fromBase(map: Record<string, Raw>): Service[] {
   return base.map((b) => {
     const x = map[b.slug] ?? {}
+    const defaults = b as Raw
     return {
       ...b,
       nav: str(b.nav, x.nav), title: str(b.title, x.title), description: str(b.description, x.description),
       h1: str(b.h1, x.h1), intro: str(b.intro, x.intro), points: lines(b.points, x.points),
       image: safeImg(b.image, x.image), imageAlt: str(b.imageAlt, x.imageAlt), accent: accent(b.accent, x.accent), visible: true,
+      reassurance: optionalText(optionalText('', defaults.reassurance), x.reassurance),
+      trust: optionalLines(optionalLines([], defaults.trust), x.trust),
+      helpTitle: optionalText(optionalText('', defaults.helpTitle), x.helpTitle),
+      helpIntro: optionalText(optionalText('', defaults.helpIntro), x.helpIntro),
+      help: optionalLines(optionalLines([], defaults.help), x.help),
+      placesTitle: SERVICE_PLACES_TITLE,
+      places: SERVICE_PLACES,
+      benefitsTitle: optionalText(optionalText('', defaults.benefitsTitle), x.benefitsTitle),
+      benefits: textCards(textCards([], defaults.benefits), x.benefits),
+      stepsTitle: optionalText(optionalText('', defaults.stepsTitle), x.stepsTitle),
+      steps: textCards(textCards([], defaults.steps), x.steps),
+      faqsTitle: optionalText(optionalText('', defaults.faqsTitle), x.faqsTitle),
+      faqs: serviceFaqs(serviceFaqs([], defaults.faqs), x.faqs),
     }
   })
 }
@@ -105,6 +160,12 @@ function mergeServices(raw: unknown): Service[] {
         h1: str(nav, x.h1), intro: str('', x.intro), points: lines([], x.points),
         image: safeImg('', x.image), imageAlt: str('', x.imageAlt),
         accent: accent('#00937E', x.accent), visible: x.visible !== false,
+        reassurance: optionalText('', x.reassurance), trust: optionalLines([], x.trust),
+        helpTitle: optionalText('', x.helpTitle), helpIntro: optionalText('', x.helpIntro), help: optionalLines([], x.help),
+        placesTitle: SERVICE_PLACES_TITLE, places: SERVICE_PLACES,
+        benefitsTitle: optionalText('', x.benefitsTitle), benefits: textCards([], x.benefits),
+        stepsTitle: optionalText('', x.stepsTitle), steps: textCards([], x.steps),
+        faqsTitle: optionalText('', x.faqsTitle), faqs: serviceFaqs([], x.faqs),
       })
     }
     return out.length ? out : fromBase({})
@@ -115,7 +176,7 @@ function mergeServices(raw: unknown): Service[] {
 // ---- page layout: section order, visibility and a few display options ----
 const HOME_SECTIONS: readonly string[] = ['hero', 'about', 'services']
 const SERVICE_SECTIONS: readonly string[] = ['points', 'enquiry', 'others']
-const HEADER_ITEMS: readonly string[] = ['home', 'about', 'services', 'contact', 'intake']
+const HEADER_ITEMS: readonly string[] = ['home', 'about', 'family-guidance', 'services', 'contact', 'intake']
 const mergeOrder = (def: readonly string[], v: unknown) => {
   const given = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && def.includes(x)) : []
   const uniq = [...new Set(given)]
@@ -137,7 +198,6 @@ function mergeLayout(l: Raw = {}) {
     servicePage: {
       order: mergeOrder(SERVICE_SECTIONS, l.servicePage?.order),
       hidden: mergeHidden([], SERVICE_SECTIONS, l.servicePage?.hidden),
-      pointColumns: oneOf<1 | 2>(2, [1, 2], l.servicePage?.pointColumns),
       banner: bool(true, l.servicePage?.banner),
     },
     header: {
@@ -206,6 +266,14 @@ export function mergeContent(o: Overrides = {}) {
     callTimeQuestion: str(CALLBACK_DEFAULTS.callTimeQuestion, cb.callTimeQuestion),
     callTimeOptions: lines(CALLBACK_DEFAULTS.callTimeOptions, cb.callTimeOptions),
   }
+  const p = o.privacy ?? {}
+  const privacy: PrivacyContent = {
+    effectiveDate: str(PRIVACY_DEFAULTS.effectiveDate, p.effectiveDate),
+    overseasCountries: str(PRIVACY_DEFAULTS.overseasCountries, p.overseasCountries),
+    email: str(PRIVACY_DEFAULTS.email, p.email),
+    phone: str(PRIVACY_DEFAULTS.phone, p.phone),
+    postalAddress: str(PRIVACY_DEFAULTS.postalAddress, p.postalAddress),
+  }
   const b = o.brand ?? {}
   const brand = {
     logo: safeImg('', b.logo),
@@ -217,7 +285,7 @@ export function mergeContent(o: Overrides = {}) {
   }
   const allServices = mergeServices(o.services)
   const layout = mergeLayout(o.layout)
-  return { site, home, footer, callback, layout, brand, services: allServices.filter((x) => x.visible), allServices }
+  return { site, home, footer, callback, privacy, layout, brand, services: allServices.filter((x) => x.visible), allServices }
 }
 export type SiteContent = ReturnType<typeof mergeContent>
 
@@ -283,14 +351,21 @@ export async function publishSite(): Promise<void> {
 // Logos keep their transparent background: resized to max 800px wide and saved as PNG (photos use JPEG above)
 export async function uploadLogo(file: File, folder: string): Promise<string> {
   if (!supabase) throw new Error('Supabase is not configured')
-  if (!['image/png', 'image/webp', 'image/jpeg'].includes(file.type)) throw new Error('Please use a PNG, WebP or JPG logo')
+  const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
+  if (!isSvg && !['image/png', 'image/webp', 'image/jpeg'].includes(file.type)) throw new Error('Please use a PNG, WebP, JPG or SVG logo')
   if (file.size > 15 * 1024 * 1024) throw new Error('That image is too large (15 MB maximum)')
   const bmp = await createImageBitmap(file)
   const scale = Math.min(1, 800 / bmp.width)
   const c = document.createElement('canvas')
   c.width = Math.round(bmp.width * scale)
   c.height = Math.round(bmp.height * scale)
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+  try {
+    const ctx = c.getContext('2d')
+    if (!ctx) throw new Error('Could not process the image')
+    ctx.drawImage(bmp, 0, 0, c.width, c.height)
+  } finally {
+    bmp.close()
+  }
   const blob: Blob = await new Promise((res, rej) => c.toBlob((x) => (x ? res(x) : rej(new Error('Could not process the image'))), 'image/png'))
   const path = `${folder}-${Date.now()}.png`
   const { error } = await supabase.storage.from('site-images').upload(path, blob, { contentType: 'image/png', cacheControl: '31536000' })
@@ -312,13 +387,34 @@ async function shrink(file: File, maxW = 1600): Promise<Blob> {
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not process the image'))), 'image/jpeg', 0.82))
 }
 
+async function rasterizeSvg(file: File, maxSize = 1600): Promise<Blob> {
+  const bmp = await createImageBitmap(file)
+  const scale = Math.min(1, maxSize / Math.max(bmp.width, bmp.height))
+  const c = document.createElement('canvas')
+  c.width = Math.max(1, Math.round(bmp.width * scale))
+  c.height = Math.max(1, Math.round(bmp.height * scale))
+  try {
+    const ctx = c.getContext('2d')
+    if (!ctx) throw new Error('Could not process the SVG image')
+    ctx.drawImage(bmp, 0, 0, c.width, c.height)
+  } finally {
+    bmp.close()
+  }
+  return new Promise((resolve, reject) => {
+    c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not process the SVG image'))), 'image/png')
+  })
+}
+
 export async function uploadImage(file: File, folder: string): Promise<string> {
   if (!supabase) throw new Error('Supabase is not configured')
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Please use a JPG, PNG or WebP image')
+  const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
+  if (!isSvg && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Please use a JPG, PNG, WebP or SVG image')
   if (file.size > 15 * 1024 * 1024) throw new Error('That image is too large (15 MB maximum)')
-  const blob = await shrink(file)
-  const path = `${folder}-${Date.now()}.jpg`
-  const { error } = await supabase.storage.from('site-images').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
+  const blob = isSvg ? await rasterizeSvg(file) : await shrink(file)
+  const extension = isSvg ? 'png' : 'jpg'
+  const contentType = isSvg ? 'image/png' : 'image/jpeg'
+  const path = `${folder}-${Date.now()}.${extension}`
+  const { error } = await supabase.storage.from('site-images').upload(path, blob, { contentType, cacheControl: '31536000' })
   if (error) throw error
   return supabase.storage.from('site-images').getPublicUrl(path).data.publicUrl
 }

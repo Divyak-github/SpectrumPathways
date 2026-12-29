@@ -15,6 +15,7 @@ import Privacy from './pages/Privacy'
 import Contact from './pages/Contact'
 import Callback from './pages/Callback'
 import About from './pages/About'
+import FamilyGuidance from './pages/FamilyGuidance'
 import './index.css'
 
 const queryClient = new QueryClient()
@@ -34,6 +35,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
+            <Route path="family-guidance" element={<FamilyGuidance />} />
             <Route path="intake-form" element={<IntakeForm />} />
             <Route path="privacy" element={<Privacy />} />
             <Route path="contact" element={<Contact />} />

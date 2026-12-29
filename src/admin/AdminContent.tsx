@@ -7,8 +7,8 @@ import {
 import { supabase } from '../lib/supabase'
 import { SITE } from '../config'
 import {
-  BRAND_DEFAULTS, HOME_DEFAULTS, RESERVED_SLUGS, mergeContent, publishSite, resetSection, saveSection, slugOk, slugify, uploadImage, uploadLogo,
-  useContentQuery, type CallbackContent, type SiteContent,
+  BRAND_DEFAULTS, HOME_DEFAULTS, PRIVACY_DEFAULTS, RESERVED_SLUGS, mergeContent, publishSite, resetSection, saveSection, slugOk, slugify, uploadImage, uploadLogo,
+  useContentQuery, type CallbackContent, type PrivacyContent, type ServiceTextCard, type SiteContent,
 } from '../lib/content'
 import { useIdleSignOut } from './useIdleSignOut'
 import Seo from '../components/Seo'
@@ -17,11 +17,14 @@ const input = 'w-full rounded-lg border border-ink/20 bg-cream px-3 py-2 focus:o
 const PALETTE = ['#006553', '#00937E', '#7BBC86', '#F49401']
 const HOME_LABELS: Record<string, string> = { hero: 'Hero banner (always shown)', about: 'About block', services: 'Service cards' }
 const SERVICE_LABELS: Record<string, string> = { points: 'Key points checklist', enquiry: 'Enquiry form', others: 'Links to other services' }
-const HEADER_LABELS: Record<string, string> = { home: 'Home', about: 'About', services: 'Services', contact: 'Contact', intake: 'Intake form' }
+const HEADER_LABELS: Record<string, string> = { home: 'Home', about: 'About', 'family-guidance': 'Family guidance', services: 'Services', contact: 'Contact', intake: 'Intake form' }
 
 type SvcDraft = {
   key: string; slug: string; saved: boolean; nav: string; title: string; description: string; h1: string; intro: string
   points: string; image: string; imageAlt: string; accent: string; visible: boolean
+  reassurance: string; trust: string; helpTitle: string; helpIntro: string; help: string
+  benefitsTitle: string; benefits: ServiceTextCard[]
+  stepsTitle: string; steps: ServiceTextCard[]; faqsTitle: string; faqs: ServiceTextCard[]
 }
 type Layout = SiteContent['layout']
 type CallbackDraft = Omit<CallbackContent, 'ndisOptions' | 'fundingOptions' | 'serviceOptions' | 'ageOptions' | 'callTimeOptions'> & {
@@ -36,6 +39,7 @@ type Drafts = {
   home: SiteContent['home']
   footer: SiteContent['footer']
   brand: SiteContent['brand']
+  privacy: PrivacyContent
   layout: Layout
   callback: CallbackDraft
   services: SvcDraft[]
@@ -53,6 +57,7 @@ function toDrafts(c: SiteContent): Drafts {
     home: { ...c.home },
     footer: { ...c.footer },
     brand: { ...c.brand },
+    privacy: { ...c.privacy },
     layout: clone(c.layout),
     callback: {
       ndisQuestion: c.callback.ndisQuestion, ndisOptions: c.callback.ndisOptions.join('\n'),
@@ -65,6 +70,10 @@ function toDrafts(c: SiteContent): Drafts {
     services: c.allServices.map((s) => ({
       key: s.slug, slug: s.slug, saved: true, nav: s.nav, title: s.title, description: s.description, h1: s.h1, intro: s.intro,
       points: s.points.join('\n'), image: s.image, imageAlt: s.imageAlt, accent: s.accent, visible: s.visible,
+      reassurance: s.reassurance, trust: s.trust.join('\n'), helpTitle: s.helpTitle, helpIntro: s.helpIntro, help: s.help.join('\n'),
+      benefitsTitle: s.benefitsTitle, benefits: s.benefits.map((card) => ({ ...card })),
+      stepsTitle: s.stepsTitle, steps: s.steps.map((card) => ({ ...card })),
+      faqsTitle: s.faqsTitle, faqs: s.faqs.map((faq) => ({ title: faq.question, text: faq.answer })),
     })),
   }
 }
@@ -133,7 +142,7 @@ function SectionList({ order, hidden, labels, locked = [], showVisibility = true
   )
 }
 
-function ImageField({ label, value, fallback, fallbackLabel = 'Use the default image', folder, onChange, uploader = uploadImage, previewClass = 'bg-cream object-cover', accept = 'image/jpeg,image/png,image/webp', note = 'JPG, PNG or WebP. Resized automatically, and photo location data is removed. Click Save to publish.' }: {
+function ImageField({ label, value, fallback, fallbackLabel = 'Use the default image', folder, onChange, uploader = uploadImage, previewClass = 'bg-cream object-cover', accept = 'image/jpeg,image/png,image/webp,image/svg+xml,.svg', note = 'JPG, PNG and WebP images are resized and photo metadata is removed. SVG images are converted to PNG. Click Save to publish.' }: {
   label: string; value: string; fallback: string; fallbackLabel?: string; folder: string; onChange: (url: string) => void
   uploader?: (file: File, folder: string) => Promise<string>; previewClass?: string; accept?: string; note?: string
 }) {
@@ -170,14 +179,40 @@ function ImageField({ label, value, fallback, fallbackLabel = 'Use the default i
   )
 }
 
+function CardsEditor({ label, cards, onChange, titleLabel = 'Title', textLabel = 'Description' }: {
+  label: string; cards: ServiceTextCard[]; onChange: (cards: ServiceTextCard[]) => void; titleLabel?: string; textLabel?: string
+}) {
+  return (
+    <fieldset className="space-y-3 rounded-xl border border-sage p-4">
+      <legend className="px-1 text-sm font-semibold">{label}</legend>
+      {cards.map((card, index) => (
+        <div key={index} className="space-y-3 rounded-lg bg-mist p-3">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold">{label} {index + 1}</p>
+            <button type="button" onClick={() => onChange(cards.filter((_, i) => i !== index))} className="inline-flex items-center gap-1 text-xs underline">
+              <Trash2 size={13} /> Remove
+            </button>
+          </div>
+          <Field label={titleLabel} max={120} value={card.title} onChange={(v) => onChange(cards.map((x, i) => i === index ? { ...x, title: v } : x))} />
+          <Field label={textLabel} textarea rows={3} max={600} value={card.text} onChange={(v) => onChange(cards.map((x, i) => i === index ? { ...x, text: v } : x))} />
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...cards, { title: '', text: '' }])} className="inline-flex items-center gap-1 rounded-full border border-brand px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand hover:text-cream">
+        <Plus size={14} /> Add {label.toLowerCase()}
+      </button>
+    </fieldset>
+  )
+}
+
 export default function AdminContent() {
   useIdleSignOut(30)
   const qc = useQueryClient()
   const { content, isFetched, isError } = useContentQuery()
   const session = useQuery({ queryKey: ['session'], queryFn: async () => (await supabase?.auth.getSession())?.data.session ?? null })
   const [d, setD] = useState<Drafts | null>(null)
-  const [tab, setTab] = useState<'home' | 'services' | 'callback' | 'layout' | 'logo' | 'contact'>('home')
+  const [tab, setTab] = useState<'home' | 'services' | 'callback' | 'privacy' | 'layout' | 'logo' | 'contact'>('home')
   const [sel, setSel] = useState('')
+  const [servicePageTab, setServicePageTab] = useState<'page1' | 'page2'>('page1')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null)
   const [pubBusy, setPubBusy] = useState(false)
@@ -210,7 +245,7 @@ export default function AdminContent() {
   const uid = session.data.user.id
   const defaults = toDrafts(mergeContent({}))
   const cur = d.services.find((s) => s.key === sel) ?? d.services[0]
-  const tabs = [['home', 'Home page'], ['services', 'Services'], ['callback', 'Callback form'], ['layout', 'Page layout'], ['logo', 'Logo and tagline'], ['contact', 'Contact and footer']] as const
+  const tabs = [['home', 'Home page'], ['services', 'Services'], ['callback', 'Callback form'], ['privacy', 'Privacy policy'], ['layout', 'Page layout'], ['logo', 'Logo and tagline'], ['contact', 'Contact and footer']] as const
 
   async function run(fn: () => Promise<void>, done = 'Saved. Your changes are live.') {
     setBusy(true); setStatus(null)
@@ -250,8 +285,10 @@ export default function AdminContent() {
     const draft: SvcDraft = {
       key, slug: uniqueSlug('new-service'), saved: false, nav: 'New service', title: `New service | ${SITE.name}`, description: '',
       h1: 'New service', intro: '', points: '', image: '', imageAlt: '', accent: PALETTE[d!.services.length % PALETTE.length], visible: true,
+      reassurance: '', trust: '', helpTitle: '', helpIntro: '', help: '',
+      benefitsTitle: '', benefits: [], stepsTitle: '', steps: [], faqsTitle: '', faqs: [],
     }
-    setD({ ...d!, services: [...d!.services, draft] }); setSel(key); setStatus(null)
+    setD({ ...d!, services: [...d!.services, draft] }); setSel(key); setServicePageTab('page1'); setStatus(null)
   }
   function removeService() {
     if (d!.services.length <= 1) return fail('Keep at least one service.')
@@ -271,10 +308,19 @@ export default function AdminContent() {
     }
     if (new Set(list.map((s) => s.slug)).size !== list.length) return fail('Two services share the same web address.')
     if (!list.some((s) => s.visible)) return fail('At least one service must be visible.')
+    const hasIncompleteCard = list.some((s) =>
+      [...s.benefits, ...s.steps, ...s.faqs].some((card) => (card.title.trim() || card.text.trim()) && (!card.title.trim() || !card.text.trim())),
+    )
+    if (hasIncompleteCard) return fail('Complete or remove each started Page 2 card, step, and FAQ before saving.')
     return run(async () => {
       await saveSection('services', list.map((s) => ({
         slug: s.slug, nav: s.nav.trim(), title: s.title, description: s.description, h1: s.h1, intro: s.intro,
         points: s.points.split('\n').map((x) => x.trim()).filter(Boolean), image: s.image, imageAlt: s.imageAlt, accent: s.accent, visible: s.visible,
+        reassurance: s.reassurance.trim(), trust: s.trust.split('\n').map((x) => x.trim()).filter(Boolean),
+        helpTitle: s.helpTitle.trim(), helpIntro: s.helpIntro.trim(), help: s.help.split('\n').map((x) => x.trim()).filter(Boolean),
+        benefitsTitle: s.benefitsTitle.trim(), benefits: s.benefits.map((card) => ({ title: card.title.trim(), text: card.text.trim() })),
+        stepsTitle: s.stepsTitle.trim(), steps: s.steps.map((card) => ({ title: card.title.trim(), text: card.text.trim() })),
+        faqsTitle: s.faqsTitle.trim(), faqs: s.faqs.map((card) => ({ question: card.title.trim(), answer: card.text.trim() })),
       })), uid)
       setD((p) => (p ? { ...p, services: p.services.map((s) => ({ ...s, saved: true })) } : p))
     })
@@ -285,6 +331,7 @@ export default function AdminContent() {
   const saveHome = () => run(() => saveSection('home', d.home, uid))
   const saveLayout = () => run(() => saveSection('layout', d.layout, uid))
   const saveBrand = () => run(() => saveSection('brand', d.brand, uid))
+  const savePrivacy = () => run(() => saveSection('privacy', d.privacy, uid))
   function saveCallback() {
     const c = d!.callback
     const optionFields = ['ndisOptions', 'fundingOptions', 'serviceOptions', 'ageOptions', 'callTimeOptions'] as const
@@ -411,22 +458,57 @@ export default function AdminContent() {
               <h2 className="font-display text-lg font-bold">Edit: {cur.nav}</h2>
               <button type="button" onClick={removeService} className="inline-flex items-center gap-1 rounded-full border border-sage px-3 py-1.5 text-xs font-semibold text-green hover:bg-cream"><Trash2 size={14} /> Remove</button>
             </div>
-            <Field label="Name (menu and cards)" max={60} value={cur.nav} onChange={onNavChange} />
-            <Field label="Web address" max={60} disabled={cur.saved} value={cur.slug} onChange={(v) => updCur({ slug: v.toLowerCase() })}
-              hint={cur.saved ? `Fixed once saved: /${cur.slug}. Changing it would break existing links.` : `Lowercase letters, numbers and hyphens. The page will be at /${cur.slug}`} />
-            <label className="block text-sm font-semibold">Accent colour
-              <div className="mt-1 flex items-center gap-2">
-                {PALETTE.map((c) => <button key={c} type="button" aria-label={c} aria-pressed={cur.accent === c} onClick={() => updCur({ accent: c })} className={`h-8 w-8 rounded-full border-2 shadow ${cur.accent === c ? 'border-green ring-2 ring-sage' : 'border-cream'}`} style={{ background: c }} />)}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Service page content">
+              <button type="button" aria-pressed={servicePageTab === 'page1'} onClick={() => setServicePageTab('page1')}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold ${servicePageTab === 'page1' ? 'border-brand bg-brand text-cream' : 'border-ink/25 hover:bg-cream'}`}>
+                Page 1
+              </button>
+              <button type="button" aria-pressed={servicePageTab === 'page2'} onClick={() => setServicePageTab('page2')}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold ${servicePageTab === 'page2' ? 'border-brand bg-brand text-cream' : 'border-ink/25 hover:bg-cream'}`}>
+                Page 2 sections
+              </button>
+            </div>
+            {servicePageTab === 'page1' ? (
+              <>
+                <Field label="Name (menu and cards)" max={60} value={cur.nav} onChange={onNavChange} />
+                <Field label="Web address" max={60} disabled={cur.saved} value={cur.slug} onChange={(v) => updCur({ slug: v.toLowerCase() })}
+                  hint={cur.saved ? `Fixed once saved: /${cur.slug}. Changing it would break existing links.` : `Lowercase letters, numbers and hyphens. The page will be at /${cur.slug}`} />
+                <label className="block text-sm font-semibold">Accent colour
+                  <div className="mt-1 flex items-center gap-2">
+                    {PALETTE.map((c) => <button key={c} type="button" aria-label={c} aria-pressed={cur.accent === c} onClick={() => updCur({ accent: c })} className={`h-8 w-8 rounded-full border-2 shadow ${cur.accent === c ? 'border-green ring-2 ring-sage' : 'border-cream'}`} style={{ background: c }} />)}
+                  </div>
+                </label>
+                <h3 className="font-display text-base font-bold">Hero content</h3>
+                <Field label="Hero heading" max={120} value={cur.h1} onChange={(v) => updCur({ h1: v })} />
+                <Field label="Hero introduction" textarea max={400} value={cur.intro} onChange={(v) => updCur({ intro: v })} />
+                <Field label="Bullet points" textarea rows={5} max={800} hint="One point per line." value={cur.points} onChange={(v) => updCur({ points: v })} />
+                <ImageField label="Hero image" folder={`services/${cur.slug || 'service'}`} fallback={defaults.services.find((x) => x.slug === cur.slug)?.image ?? ''}
+                  fallbackLabel={defaults.services.some((x) => x.slug === cur.slug) ? 'Use the default image' : 'Remove image'} value={cur.image} onChange={(v) => updCur({ image: v })} />
+                <Field label="Hero image description" hint="Read aloud by screen readers." value={cur.imageAlt} onChange={(v) => updCur({ imageAlt: v })} />
+                <Field label="Search result title" hint="Shown in Google and the browser tab." max={70} value={cur.title} onChange={(v) => updCur({ title: v })} />
+                <Field label="Search result description" textarea rows={2} max={170} value={cur.description} onChange={(v) => updCur({ description: v })} />
+              </>
+            ) : (
+              <div className="space-y-4 rounded-xl border border-sage p-4">
+                <p className="text-sm text-green">Add optional highlights, cards, steps and FAQs. Sections with no content stay hidden on the public page.</p>
+                <Field label="Short reassurance under the introduction" max={160} value={cur.reassurance} onChange={(v) => updCur({ reassurance: v })} />
+                <Field label="Trust highlights" textarea rows={3} max={500} hint="One short highlight per line." value={cur.trust} onChange={(v) => updCur({ trust: v })} />
+                <hr className="border-sage" />
+                <h3 className="font-display font-bold">What we can help with</h3>
+                <Field label="Section heading" max={120} value={cur.helpTitle} onChange={(v) => updCur({ helpTitle: v })} />
+                <Field label="Introduction" textarea rows={2} max={300} value={cur.helpIntro} onChange={(v) => updCur({ helpIntro: v })} />
+                <Field label="Help points" textarea rows={5} max={1000} hint="One point per line. If left blank, the existing bullet points above are used." value={cur.help} onChange={(v) => updCur({ help: v })} />
+                <hr className="border-sage" />
+                <Field label="Benefits section heading" max={120} value={cur.benefitsTitle} onChange={(v) => updCur({ benefitsTitle: v })} />
+                <CardsEditor label="Benefit" cards={cur.benefits} onChange={(benefits) => updCur({ benefits })} />
+                <hr className="border-sage" />
+                <Field label="Steps section heading" max={120} value={cur.stepsTitle} onChange={(v) => updCur({ stepsTitle: v })} />
+                <CardsEditor label="Step" cards={cur.steps} onChange={(steps) => updCur({ steps })} />
+                <hr className="border-sage" />
+                <Field label="FAQ section heading" max={120} value={cur.faqsTitle} onChange={(v) => updCur({ faqsTitle: v })} />
+                <CardsEditor label="FAQ" titleLabel="Question" textLabel="Answer" cards={cur.faqs} onChange={(faqs) => updCur({ faqs })} />
               </div>
-            </label>
-            <Field label="Page heading" max={120} value={cur.h1} onChange={(v) => updCur({ h1: v })} />
-            <Field label="Introduction" textarea max={400} value={cur.intro} onChange={(v) => updCur({ intro: v })} />
-            <Field label="Bullet points" textarea rows={5} max={800} hint="One point per line." value={cur.points} onChange={(v) => updCur({ points: v })} />
-            <ImageField label="Service image" folder={`services/${cur.slug || 'service'}`} fallback={defaults.services.find((x) => x.slug === cur.slug)?.image ?? ''}
-              fallbackLabel={defaults.services.some((x) => x.slug === cur.slug) ? 'Use the default image' : 'Remove image'} value={cur.image} onChange={(v) => updCur({ image: v })} />
-            <Field label="Image description" hint="Read aloud by screen readers." value={cur.imageAlt} onChange={(v) => updCur({ imageAlt: v })} />
-            <Field label="Search result title" hint="Shown in Google and the browser tab." max={70} value={cur.title} onChange={(v) => updCur({ title: v })} />
-            <Field label="Search result description" textarea rows={2} max={170} value={cur.description} onChange={(v) => updCur({ description: v })} />
+            )}
             <SaveBar onSave={saveServices} onReset={() => reset(['services'], () => { setD({ ...d, services: defaults.services }); setSel('') }, 'all services (added services are removed)')} />
           </>)}
 
@@ -464,6 +546,16 @@ export default function AdminContent() {
             <SaveBar onSave={saveCallback} onReset={() => reset(['callback'], () => setD({ ...d, callback: defaults.callback }), 'the callback form questions and choices')} />
           </>)}
 
+          {tab === 'privacy' && (<>
+            <p className="text-sm text-green">Replace the bracketed details shown in the public Privacy Policy. Keep the overseas countries accurate for the providers you use.</p>
+            <Field label="Effective date" max={100} value={d.privacy.effectiveDate} onChange={(v) => setD({ ...d, privacy: { ...d.privacy, effectiveDate: v } })} />
+            <Field label="Countries where information may be held" textarea rows={2} max={300} value={d.privacy.overseasCountries} onChange={(v) => setD({ ...d, privacy: { ...d.privacy, overseasCountries: v } })} />
+            <Field label="Privacy contact email" max={150} value={d.privacy.email} onChange={(v) => setD({ ...d, privacy: { ...d.privacy, email: v } })} />
+            <Field label="Privacy contact phone" max={50} value={d.privacy.phone} onChange={(v) => setD({ ...d, privacy: { ...d.privacy, phone: v } })} />
+            <Field label="Postal address or PO box" textarea rows={3} max={300} value={d.privacy.postalAddress} onChange={(v) => setD({ ...d, privacy: { ...d.privacy, postalAddress: v } })} />
+            <SaveBar onSave={savePrivacy} onReset={() => reset(['privacy'], () => setD({ ...d, privacy: { ...PRIVACY_DEFAULTS } }), 'the Privacy Policy contact details')} />
+          </>)}
+
           {tab === 'layout' && (<>
             <h2 className="font-display text-lg font-bold">Home page</h2>
             <p className="-mt-3 text-xs text-green">Use the arrows to reorder sections and the eye to show or hide them.</p>
@@ -481,8 +573,6 @@ export default function AdminContent() {
             <Toggle label="Show the banner image at the top" checked={d.layout.servicePage.banner} onChange={(v) => setLayout((l) => { l.servicePage.banner = v })} />
             <SectionList order={d.layout.servicePage.order} hidden={d.layout.servicePage.hidden} labels={SERVICE_LABELS}
               onChange={(order, hidden) => setLayout((l) => { l.servicePage.order = order; l.servicePage.hidden = hidden })} />
-            <Select label="Key points layout" value={String(d.layout.servicePage.pointColumns)} onChange={(v) => setLayout((l) => { l.servicePage.pointColumns = Number(v) as 1 | 2 })}
-              options={[['2', 'Two columns'], ['1', 'One column']]} />
 
             <hr className="border-sage" />
             <h2 className="font-display text-lg font-bold">Header and footer</h2>
@@ -509,13 +599,13 @@ export default function AdminContent() {
 
           {tab === 'logo' && (<>
             <p className="text-sm text-green">Shown in the site header and footer, with an optional tagline under the name. If no logo is uploaded, the colour-bar mark and the business name are used.</p>
-            <ImageField label="Logo" folder="logo" fallback="" fallbackLabel="Remove logo" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg"
+            <ImageField label="Logo" folder="logo" fallback="" fallbackLabel="Remove logo" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg"
               previewClass="border border-sage bg-cream object-contain p-2"
-              note="PNG with a transparent background works best (also WebP or JPG). Resized to 800px wide. SVG is not supported. Click Save to publish."
+              note="PNG with a transparent background works best (also WebP, JPG or SVG). Resized to 800px wide. SVG images are converted to PNG. Click Save to publish."
               value={d.brand.logo} onChange={(v) => setD({ ...d, brand: { ...d.brand, logo: v } })} />
-            <ImageField label="Light version for the dark footer (optional)" folder="logo-light" fallback="" fallbackLabel="Remove light version" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg"
+            <ImageField label="Light version for the dark footer (optional)" folder="logo-light" fallback="" fallbackLabel="Remove light version" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg"
               previewClass="bg-night object-contain p-2"
-              note="A white or light-coloured version of your logo. If you skip this, your main logo is shown on a small white badge in the footer."
+              note="PNG, WebP, JPG or SVG. SVG images are converted to PNG. If you skip this, your main logo is shown on a small white badge in the footer."
               value={d.brand.logoLight} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoLight: v } })} />
             <Field label="Tagline" max={80} hint="Shown in small text under the business name in the header and footer. Leave blank to hide it."
               value={d.brand.tagline} onChange={(v) => setD({ ...d, brand: { ...d.brand, tagline: v } })} />

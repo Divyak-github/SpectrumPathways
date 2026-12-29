@@ -16,6 +16,9 @@ Add an entry to `src/content.json`. The route, nav link and prerendered HTML are
 ## About page
 Public page at `/about`, linked in the main menu and footer.
 
+## Family guidance page
+Public page at `/family-guidance`, linked in the main menu and configurable in the Site content page layout settings.
+
 ## Deploy
 `npm run build` outputs `dist/`. Host on Vercel, Netlify or Cloudflare Pages with an SPA fallback to `/index.html`.
 
