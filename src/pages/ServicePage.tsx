@@ -6,9 +6,9 @@ import EnquiryForm from '../components/EnquiryForm'
 import NotFound from './NotFound'
 import { SERVICE_PLACES, SERVICE_PLACES_TITLE, useContent, useWaLink } from '../lib/content'
 
-const noEnquiryOrRelatedServices = ['occupational-therapy', 'sensory-gym', 'face-massage']
-const tintedHeroServices = ['occupational-therapy', 'sensory-gym', 'face-massage']
-const heroConsultationServices = ['occupational-therapy', 'sensory-gym', 'face-massage']
+const noEnquiryOrRelatedServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology']
+const noEnquiryServices = noEnquiryOrRelatedServices
+const heroConsultationServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology']
 
 export default function ServicePage() {
   const { slug } = useParams()
@@ -40,7 +40,7 @@ export default function ServicePage() {
             <div>
               <h2 className="font-display text-xl font-bold leading-tight md:text-2xl">{service.helpTitle || `What ${service.nav} can help with`}</h2>
               {service.helpIntro && <p className="mt-3">{service.helpIntro}</p>}
-              {!heroConsultationServices.includes(service.slug) && (
+              {!heroConsultationServices.includes(service.slug) && !noEnquiryServices.includes(service.slug) && (
                 <a href="#enquiry" className="mt-2 inline-flex rounded-full bg-green px-5 py-2.5 font-semibold text-cream">
                   Get in touch
                 </a>
@@ -120,7 +120,7 @@ export default function ServicePage() {
         )}
       </div>
     ),
-    enquiry: noEnquiryOrRelatedServices.includes(service.slug) ? null : (
+    enquiry: noEnquiryServices.includes(service.slug) ? null : (
       <section id="enquiry" className="rounded-2xl bg-green p-6 text-cream">
         <h2 className="font-display text-xl font-bold leading-tight md:text-2xl">Book an enquiry</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
@@ -153,13 +153,13 @@ export default function ServicePage() {
   return (
     <article className="space-y-10">
       <Seo title={service.title} description={service.description} path={`/${service.slug}`} />
-      <section className={`grid items-center gap-8 ${tintedHeroServices.includes(service.slug) ? 'rounded-2xl bg-[#E6F1E7] p-6 md:p-8' : ''} ${sectionsLayout.banner ? 'md:grid-cols-2' : ''}`}>
+      <section className={`grid items-center gap-8 rounded-2xl bg-[#FAF8F2] p-6 md:p-8 ${sectionsLayout.banner ? 'md:grid-cols-2' : ''}`}>
         <div>
-          {service.reassurance && <p className="mb-3 inline-flex rounded-full border border-sage px-4 py-1.5 text-sm font-semibold">{service.reassurance}</p>}
-          <h1 className="font-display text-xl font-bold leading-tight md:text-2xl">{service.h1}</h1>
-          {service.intro && <p className="mt-4 max-w-md text-lg">{service.intro}</p>}
+          {service.reassurance && <p className="mb-3 inline-flex rounded-full border border-sage px-4 py-1.5 text-sm font-semibold text-[#006553]">{service.reassurance}</p>}
+          <h1 className="font-display text-xl font-bold leading-tight text-[#006553] md:text-2xl">{service.h1}</h1>
+          {service.intro && <p className="mt-4 max-w-md text-lg text-[#006553]">{service.intro}</p>}
           {heroConsultationServices.includes(service.slug) && (
-            <Link to="/callback" className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-semibold text-cream">
+            <Link to="/callback" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#006553] px-5 py-2.5 font-semibold text-[#FAF8F2] transition hover:bg-green">
               Book Consultation
             </Link>
           )}

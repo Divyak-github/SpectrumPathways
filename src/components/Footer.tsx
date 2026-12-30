@@ -4,7 +4,7 @@ import { SITE } from '../config'
 import { useContent, useWaLink } from '../lib/content'
 import Logo, { SPECTRUM } from './Logo'
 
-const heading = 'text-xs font-semibold uppercase tracking-[0.15em] text-cream'
+const heading = '!text-base font-semibold uppercase tracking-[0.15em] text-cream'
 const item = 'transition hover:text-cream'
 
 export default function Footer() {
@@ -30,14 +30,14 @@ export default function Footer() {
   if (!showFooter) return null
 
   return (
-    <footer className="mt-16 bg-night font-footer text-sm text-cream">
+    <footer className="mt-16 bg-night font-footer text-[15px] leading-relaxed text-cream">
       {layout.footer.spectrumBar && (
         <div className="flex h-1">{SPECTRUM.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</div>
       )}
 
       {/* Headline + calls to action */}
       {layout.footer.ctaBand && (
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-4 py-12">
+        <div className="mx-auto flex max-w-[1140px] flex-wrap items-center justify-between gap-6 px-4 py-12">
           <div>
             <h2 className="text-2xl font-bold text-cream md:text-3xl">{footer.ctaHeadline}</h2>
             <p className="mt-2 max-w-md">{footer.ctaText}</p>
@@ -55,7 +55,7 @@ export default function Footer() {
       {/* Link columns */}
       {columnCount > 0 && (
         <div className="border-t border-sage">
-          <div className={`mx-auto grid max-w-5xl gap-10 px-4 py-12 ${columnGrid}`}>
+          <div className={`mx-auto grid max-w-[1140px] gap-10 px-4 py-12 ${columnGrid}`}>
             {layout.footer.services && <nav aria-label="Services">
               <h3 className={heading}>Services</h3>
               <ul className="mt-4 space-y-3">
@@ -103,7 +103,7 @@ export default function Footer() {
       {/* Bottom bar */}
       {layout.footer.bottomBar && (
         <div className="border-t border-sage">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs">
+          <div className="mx-auto flex max-w-[1140px] flex-wrap items-center justify-between gap-4 px-4 py-6 text-[15px]">
             <Link to="/" aria-label={`${SITE.name} home`}><Logo light /></Link>
             <p>© {SITE.name} {new Date().getFullYear()} · ABN {site.abn}</p>
             <p><Link to="/privacy" className={item}>Privacy</Link></p>

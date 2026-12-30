@@ -12,7 +12,7 @@
       "Strategies for home and school",
       "Regular progress reviews"
     ],
-    "image": "/images/occupational-therapy.jpg",
+    "image": "/images/occupational-therapy.webp",
     "imageAlt": "A child practising a fine-motor activity with an occupational therapist",
     "accent": "#00937E"
   },
@@ -28,7 +28,7 @@
       "Short, gentle sessions that follow your child's lead",
       "Simple techniques you can practise at home"
     ],
-    "image": "/images/face-massage.jpg",
+    "image": "/images/face-massage.webp",
     "imageAlt": "A therapist giving a child a gentle face massage",
     "accent": "#7BBC86"
   },
@@ -44,7 +44,7 @@
       "A small set of exercises to practise regularly",
       "Reviews to adjust the program as your child progresses"
     ],
-    "image": "/images/reflex-integration.jpg",
+    "image": "/images/reflex-integration.webp",
     "imageAlt": "A child doing a movement exercise on a mat",
     "accent": "#006553"
   },
@@ -60,7 +60,7 @@
       "Therapist-guided sessions",
       "A short parent debrief after each visit"
     ],
-    "image": "/images/sensory-gym.jpg",
+    "image": "/images/sensory-gym.webp",
     "imageAlt": "A child playing on a swing in a sensory gym",
     "accent": "#F49401"
   }

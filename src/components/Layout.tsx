@@ -13,7 +13,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-mist font-body text-brand">
       <Header />
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-10"><Outlet /></main>
+      <main id="main" className="mx-auto w-full max-w-[1140px] flex-1 px-4 py-12 md:py-16"><Outlet /></main>
       <Footer />
       <a
         href={wa()}

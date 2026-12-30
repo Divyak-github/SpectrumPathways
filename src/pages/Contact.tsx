@@ -11,8 +11,11 @@ export default function Contact() {
   return (
     <div>
       <Seo title={`Contact | ${SITE.name}`} description={`Contact ${SITE.name} by phone, email or WhatsApp.`} path="/contact" />
-      <h1 className="font-display text-3xl font-bold md:text-4xl">Contact us</h1>
-      <p className="mt-2 max-w-xl text-lg">We would love to hear from you. Choose whichever way suits you best.</p>
+      <section className="rounded-2xl bg-[#FAF8F2] p-6 md:p-8">
+        <h1 className="font-display text-3xl font-bold text-[#006553] md:text-4xl">Contact us</h1>
+        <p className="mt-2 max-w-xl text-lg text-[#006553]">We would love to hear from you. Choose whichever way suits you best.</p>
+        <a href={wa()} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#006553] px-5 py-2.5 font-semibold text-[#FAF8F2] transition hover:bg-green"><MessageCircle size={18} /> Message us on WhatsApp</a>
+      </section>
 
       <section className="mt-8 grid overflow-hidden rounded-2xl border border-sage bg-[#E6F1E7] shadow-sm md:grid-cols-2">
         <div className="p-6 text-green">
@@ -25,7 +28,6 @@ export default function Contact() {
             <li className={row}><Mail className="mt-0.5 shrink-0 text-teal" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
             <li className={row}><Clock className="mt-0.5 shrink-0 text-teal" size={18} /><span>{site.hours.map((h) => <span key={h} className="block">{h}</span>)}</span></li>
           </ul>
-          <a href={wa()} className="mt-6 inline-flex items-center gap-2 rounded-full border border-sage bg-cream px-5 py-2.5 font-semibold text-green"><MessageCircle size={18} className="text-orange" /> Message us on WhatsApp</a>
         </div>
 
         <div className="flex flex-col items-center justify-center bg-[#E6F1E7] p-6">

@@ -85,7 +85,7 @@ export default function Header() {
     <header className="sticky top-0 z-30">
       {/* Top contact bar */}
       <div className={`bg-ink text-xs text-cream ${layout.header.topBar ? '' : 'hidden'}`}>
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-1.5">
+        <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 px-4 py-1.5">
           <span className="hidden items-center gap-1 sm:inline-flex"><Clock size={13} /> {site.hours[0]}</span>
           <div className="ml-auto flex items-center gap-4">
             <a href={tel} className="inline-flex items-center gap-1 hover:underline"><Phone size={13} /> {site.phone}</a>
@@ -96,7 +96,7 @@ export default function Header() {
 
       {/* Main menu */}
       <div className="border-b border-sage bg-mist/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 px-4 py-3">
           <Link to="/" aria-label={`${SITE.name} home`}><Logo /></Link>
 
           <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-semibold lg:flex">
@@ -119,7 +119,7 @@ export default function Header() {
         {/* Mobile menu */}
         {mobile && (
           <nav aria-label="Mobile" className="border-t border-sage lg:hidden">
-            <div className="mx-auto max-w-5xl space-y-1 px-4 py-4 font-semibold">
+            <div className="mx-auto max-w-[1140px] space-y-1 px-4 py-4 font-semibold">
               {layout.header.navOrder.map(mobileMenuItem)}
               <div className="flex flex-col gap-2 pt-3">
                 <a href={wa()} className="inline-flex items-center justify-center gap-1 rounded-full bg-green px-4 py-2.5 text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp us</a>

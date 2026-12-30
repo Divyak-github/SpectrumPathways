@@ -25,7 +25,7 @@ export type Service = {
 export const HOME_DEFAULTS = {
   headline: 'Support that helps your child grow at their own pace.',
   subline: 'Replace this with a sentence about your approach and who you work with.',
-  heroImage: '/images/hero.jpg',
+  heroImage: '/images/guidance.svg',
   heroAlt: 'A child playing at Spectrum Pathways',
   aboutHeading: 'About us',
   aboutBody: 'Tell families about your centre, your team and your approach.',
@@ -150,15 +150,25 @@ function mergeServices(raw: unknown): Service[] {
     const seen = new Set<string>()
     const out: Service[] = []
     for (const x of raw as Raw[]) {
-      const slug = typeof x?.slug === 'string' ? x.slug : ''
       const nav = str('', x?.nav)
+      const speechPathology = nav.toLowerCase() === 'speech pathology'
+      const slug = speechPathology ? 'speech-pathology' : (typeof x?.slug === 'string' ? x.slug : '')
       if (!slugOk(slug) || seen.has(slug) || !nav) continue
       seen.add(slug)
+      const incomingImage = typeof x?.image === 'string' ? x.image : ''
+      const image = speechPathology
+        ? '/images/face-massage.webp'
+        : slug === 'sensory-gym'
+          ? '/images/sensory-gym.webp'
+          : incomingImage.startsWith('/images/') && /\.(jpg|jpeg)$/i.test(incomingImage)
+            ? incomingImage.replace(/\.(jpg|jpeg)$/i, '.webp')
+            : safeImg('', incomingImage)
       out.push({
         slug, nav,
-        title: str(`${nav} | ${SITE.name}`, x.title), description: str('', x.description),
+        title: speechPathology ? 'Speech Pathology for Children | Spectrum Pathways' : str(`${nav} | ${SITE.name}`, x.title),
+        description: speechPathology ? 'Speech pathology support to help children understand, communicate and connect.' : str('', x.description),
         h1: str(nav, x.h1), intro: str('', x.intro), points: lines([], x.points),
-        image: safeImg('', x.image), imageAlt: str('', x.imageAlt),
+        image, imageAlt: speechPathology ? 'A child taking part in speech pathology support' : str('', x.imageAlt),
         accent: accent('#00937E', x.accent), visible: x.visible !== false,
         reassurance: optionalText('', x.reassurance), trust: optionalLines([], x.trust),
         helpTitle: optionalText('', x.helpTitle), helpIntro: optionalText('', x.helpIntro), help: optionalLines([], x.help),
