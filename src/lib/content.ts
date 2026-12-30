@@ -12,7 +12,7 @@ export const SERVICE_PLACES_TITLE = 'Where those skills are used'
 export const SERVICE_PLACES: ServicePictureCard[] = [
   { image: '/images/home.svg', title: 'At home', text: 'Mornings, meals, bath time and bedtime.' },
   { image: '/images/school.svg', title: 'At school', text: 'Classroom tasks, the playground and moving between activities.' },
-  { image: '/images/plan.svg', title: 'In your plan', text: 'Goals that are clear, useful and reviewed with you.' },
+  { image: '/images/plan.svg', title: 'At our centre', text: 'Goals that are clear, useful and reviewed with you.' },
 ]
 export type Service = {
   slug: string; nav: string; title: string; description: string; h1: string; intro: string
@@ -157,18 +157,27 @@ function mergeServices(raw: unknown): Service[] {
       seen.add(slug)
       const incomingImage = typeof x?.image === 'string' ? x.image : ''
       const image = speechPathology
-        ? '/images/face-massage.webp'
-        : slug === 'sensory-gym'
-          ? '/images/sensory-gym.webp'
-          : incomingImage.startsWith('/images/') && /\.(jpg|jpeg)$/i.test(incomingImage)
-            ? incomingImage.replace(/\.(jpg|jpeg)$/i, '.webp')
-            : safeImg('', incomingImage)
+        ? '/images/speech-pathology.svg'
+        : slug === 'occupational-therapy'
+          ? '/images/occupational-therapy.svg'
+          : slug === 'sensory-gym'
+            ? '/images/sensory-gym.svg'
+            : incomingImage.startsWith('/images/') && /\.(jpg|jpeg)$/i.test(incomingImage)
+              ? incomingImage.replace(/\.(jpg|jpeg)$/i, '.webp')
+              : safeImg('', incomingImage)
+      const imageAlt = speechPathology
+        ? 'A speaking mouth above three picture cards'
+        : slug === 'occupational-therapy'
+          ? 'A pencil, a ring tower and a pair of scissors'
+          : slug === 'sensory-gym'
+            ? 'A hammock, swing, climbing wall and obstacle course with a tunnel and stepping stones'
+            : str('', x?.imageAlt)
       out.push({
         slug, nav,
         title: speechPathology ? 'Speech Pathology for Children | Spectrum Pathways' : str(`${nav} | ${SITE.name}`, x.title),
         description: speechPathology ? 'Speech pathology support to help children understand, communicate and connect.' : str('', x.description),
         h1: str(nav, x.h1), intro: str('', x.intro), points: lines([], x.points),
-        image, imageAlt: speechPathology ? 'A child taking part in speech pathology support' : str('', x.imageAlt),
+        image, imageAlt,
         accent: accent('#00937E', x.accent), visible: x.visible !== false,
         reassurance: optionalText('', x.reassurance), trust: optionalLines([], x.trust),
         helpTitle: optionalText('', x.helpTitle), helpIntro: optionalText('', x.helpIntro), help: optionalLines([], x.help),
@@ -184,7 +193,7 @@ function mergeServices(raw: unknown): Service[] {
 }
 
 // ---- page layout: section order, visibility and a few display options ----
-const HOME_SECTIONS: readonly string[] = ['hero', 'about', 'services']
+const HOME_SECTIONS: readonly string[] = ['hero', 'about', 'services', 'howItWorks', 'childNeeds', 'commonQuestions', 'closingCta']
 const SERVICE_SECTIONS: readonly string[] = ['points', 'enquiry', 'others']
 const HEADER_ITEMS: readonly string[] = ['home', 'about', 'family-guidance', 'services', 'contact', 'intake']
 const mergeOrder = (def: readonly string[], v: unknown) => {

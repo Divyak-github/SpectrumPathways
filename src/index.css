@@ -2,6 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+.home-hero,
+.service-hero[data-service-slug="occupational-therapy"],
+.service-hero[data-service-slug="sensory-gym"],
+.service-hero[data-service-slug="speech-pathology"] {
+  background: linear-gradient(120deg, #E6F1E7 0%, #D7ECE8 50%, #EAF2DD 100%);
+}
+
+.service-hero {
+  background: #FAF8F2;
+}
+
+.service-hero-image {
+  animation: service-hero-image-shake 700ms ease-in-out;
+  transform-origin: center;
+}
+
+@keyframes service-hero-image-shake {
+  0%, 100% {
+    transform: translateX(0) rotate(0);
+  }
+
+  20%, 60% {
+    transform: translateX(-2px) rotate(-0.4deg);
+  }
+
+  40%, 80% {
+    transform: translateX(2px) rotate(0.4deg);
+  }
+}
+
 @layer base {
   body {
     @apply bg-cream text-green;
@@ -96,6 +126,10 @@ svg.lucide:not(.text-orange) {
 
 @media (prefers-reduced-motion: reduce) {
   .values-carousel-enter {
+    animation: none;
+  }
+
+  .service-hero-image {
     animation: none;
   }
 }

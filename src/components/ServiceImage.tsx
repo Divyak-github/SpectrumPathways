@@ -1,9 +1,10 @@
 import { useState } from 'react'
 
-type Props = { src: string; alt: string; label: string; className?: string; eager?: boolean }
+type Props = { src: string; alt: string; label: string; className?: string; eager?: boolean; fit?: 'cover' | 'contain' }
 
-export default function ServiceImage({ src, alt, label, className = '', eager = false }: Props) {
+export default function ServiceImage({ src, alt, label, className = '', eager = false, fit = 'cover' }: Props) {
   const [broken, setBroken] = useState(false)
+  const objectFitClass = fit === 'contain' ? 'object-contain' : 'object-cover'
   const failed = broken || !src
   if (failed) {
     return (
@@ -24,7 +25,7 @@ export default function ServiceImage({ src, alt, label, className = '', eager = 
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       onError={() => setBroken(true)}
-      className={`object-cover ${className}`}
+      className={`${objectFitClass} ${className}`}
     />
   )
 }

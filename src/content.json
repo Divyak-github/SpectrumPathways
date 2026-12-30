@@ -12,8 +12,8 @@
       "Strategies for home and school",
       "Regular progress reviews"
     ],
-    "image": "/images/occupational-therapy.webp",
-    "imageAlt": "A child practising a fine-motor activity with an occupational therapist",
+    "image": "/images/occupational-therapy.svg",
+    "imageAlt": "A pencil, a ring tower and a pair of scissors",
     "accent": "#00937E"
   },
   {
@@ -60,8 +60,8 @@
       "Therapist-guided sessions",
       "A short parent debrief after each visit"
     ],
-    "image": "/images/sensory-gym.webp",
-    "imageAlt": "A child playing on a swing in a sensory gym",
+    "image": "/images/sensory-gym.svg",
+    "imageAlt": "A hammock, swing, climbing wall and obstacle course with a tunnel and stepping stones",
     "accent": "#F49401"
   }
 ]

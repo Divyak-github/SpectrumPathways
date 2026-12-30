@@ -64,7 +64,7 @@ export default function ServicePage() {
           <div className="mt-4 grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICE_PLACES.map((place) => (
               <article key={place.title} className="overflow-hidden rounded-2xl border border-sage bg-cream">
-                {place.image && <img src={place.image} alt="" className="h-44 w-full object-cover" loading="lazy" />}
+                {place.image && <img src={place.image} alt="" className="aspect-[4/3] w-full object-contain" loading="lazy" />}
                 <div className="p-4">
                   <h3 className="font-display text-lg font-bold">{place.title}</h3>
                   <p className="mt-2">{place.text}</p>
@@ -153,7 +153,10 @@ export default function ServicePage() {
   return (
     <article className="space-y-10">
       <Seo title={service.title} description={service.description} path={`/${service.slug}`} />
-      <section className={`grid items-center gap-8 rounded-2xl bg-[#FAF8F2] p-6 md:p-8 ${sectionsLayout.banner ? 'md:grid-cols-2' : ''}`}>
+      <section
+        className={`service-hero grid items-center gap-8 rounded-2xl p-6 md:p-8 ${sectionsLayout.banner ? 'md:grid-cols-2' : ''}`}
+        data-service-slug={service.slug}
+      >
         <div>
           {service.reassurance && <p className="mb-3 inline-flex rounded-full border border-sage px-4 py-1.5 text-sm font-semibold text-[#006553]">{service.reassurance}</p>}
           <h1 className="font-display text-xl font-bold leading-tight text-[#006553] md:text-2xl">{service.h1}</h1>
@@ -166,11 +169,12 @@ export default function ServicePage() {
         </div>
         {sectionsLayout.banner && (
           <ServiceImage
+            key={service.slug}
             src={service.image}
             alt={service.imageAlt}
             label={service.nav}
             eager
-            className="aspect-[4/3] w-[90%] rounded-2xl"
+            className="service-hero-image aspect-[4/3] w-[90%] rounded-2xl"
           />
         )}
       </section>

@@ -15,7 +15,15 @@ import Seo from '../components/Seo'
 
 const input = 'w-full rounded-lg border border-ink/20 bg-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
 const PALETTE = ['#006553', '#00937E', '#7BBC86', '#F49401']
-const HOME_LABELS: Record<string, string> = { hero: 'Hero banner (always shown)', about: 'About block', services: 'Service cards' }
+const HOME_LABELS: Record<string, string> = {
+  hero: 'Hero banner (always shown)',
+  about: 'About block',
+  services: 'Service cards',
+  howItWorks: 'How it works',
+  childNeeds: 'What does your child need help with?',
+  commonQuestions: 'Common questions',
+  closingCta: 'Closing call to action',
+}
 const SERVICE_LABELS: Record<string, string> = { points: 'Key points checklist', enquiry: 'Enquiry form', others: 'Links to other services' }
 const HEADER_LABELS: Record<string, string> = { home: 'Home', about: 'About', 'family-guidance': 'Family guidance', services: 'Services', contact: 'Contact', intake: 'Intake form' }
 
