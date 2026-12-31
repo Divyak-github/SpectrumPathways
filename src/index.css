@@ -2,7 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-.home-hero,
+.home-hero {
+  background: #E1ECDC;
+}
+
 .service-hero[data-service-slug="occupational-therapy"],
 .service-hero[data-service-slug="sensory-gym"],
 .service-hero[data-service-slug="speech-pathology"] {
@@ -16,6 +19,68 @@
 .service-hero-image {
   animation: service-hero-image-shake 700ms ease-in-out;
   transform-origin: center;
+}
+
+.home-hero-art {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  align-items: flex-end;
+}
+
+.home-content {
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.home-page h1 {
+  font-size: 44px !important;
+  line-height: 1.15 !important;
+}
+
+.home-page h2 {
+  font-size: 32px !important;
+  line-height: 1.25 !important;
+}
+
+.home-page h3 {
+  font-size: 21px !important;
+  line-height: 1.3 !important;
+}
+
+@media (max-width: 640px) {
+  .home-page h1 {
+    font-size: 34px !important;
+  }
+
+  .home-page h2 {
+    font-size: 26px !important;
+  }
+}
+
+.home-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  list-style: none;
+}
+
+.home-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-faq summary::after {
+  color: #006553;
+  content: "+";
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.home-faq details[open] summary::after {
+  content: "−";
 }
 
 @keyframes service-hero-image-shake {
@@ -36,7 +101,11 @@
   body {
     @apply bg-cream text-green;
     margin: 0;
-    font: 400 17px/1.6 "Open Sans", sans-serif;
+    font: 400 16px/1.6 "Open Sans", sans-serif;
+  }
+
+  header {
+    font-size: 17px;
   }
 
   h1, h2, h3 {
@@ -44,27 +113,61 @@
   }
 
   h1 {
-    font: 600 52px/1.1 Poppins, sans-serif !important;
+    font: 600 40px/1.15 Poppins, sans-serif !important;
     letter-spacing: -0.02em !important;
   }
 
   h2 {
-    font: 600 40px/1.2 Poppins, sans-serif !important;
+    font: 600 30px/1.25 Poppins, sans-serif !important;
     letter-spacing: -0.02em !important;
   }
 
   h3 {
-    font: 600 22px/1.3 Poppins, sans-serif !important;
+    font: 600 20px/1.3 Poppins, sans-serif !important;
+  }
+
+  main p,
+  main li,
+  main a,
+  main button,
+  main summary,
+  main label,
+  main input,
+  main select,
+  main textarea,
+  main .text-lg:not(h1):not(h2):not(h3),
+  main .text-xl:not(h1):not(h2):not(h3) {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+
+  main .pp {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+
+  footer h2 {
+    font-size: 40px !important;
+    line-height: 1.2 !important;
   }
 
   @media (max-width: 640px) {
     h1 {
-      font-size: 36px !important;
+      font-size: 30px !important;
     }
 
     h2 {
+      font-size: 24px !important;
+    }
+
+    h3 {
+      font-size: 18px !important;
+    }
+
+    footer h2 {
       font-size: 28px !important;
     }
+
   }
 
   a {

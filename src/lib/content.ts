@@ -18,15 +18,15 @@ export type Service = {
   slug: string; nav: string; title: string; description: string; h1: string; intro: string
   points: string[]; image: string; imageAlt: string; accent: string; visible: boolean
   reassurance: string; trust: string[]; helpTitle: string; helpIntro: string; help: string[]
-  placesTitle: string; places: ServicePictureCard[]; benefitsTitle: string; benefits: ServiceTextCard[]
+  benefitsTitle: string; benefits: ServiceTextCard[]
   stepsTitle: string; steps: ServiceTextCard[]; faqsTitle: string; faqs: ServiceFaq[]
 }
 
 export const HOME_DEFAULTS = {
-  headline: 'Support that helps your child grow at their own pace.',
-  subline: 'Replace this with a sentence about your approach and who you work with.',
-  heroImage: '/images/guidance.svg',
-  heroAlt: 'A child playing at Spectrum Pathways',
+  headline: 'Every child’s journey matters',
+  subline: 'Guidance for parents and therapy for children with autism, developmental delay and other disabilities. We are based in Melbourne’s south-east and opening soon.',
+  heroImage: '/images/spectrum-pathways-hero-rounded-hills.svg',
+  heroAlt: 'An adult and child walking together across rolling hills, surrounded by symbols of support.',
   aboutHeading: 'About us',
   aboutBody: 'Tell families about your centre, your team and your approach.',
   aboutImage: '',
@@ -133,8 +133,6 @@ function fromBase(map: Record<string, Raw>): Service[] {
       helpTitle: optionalText(optionalText('', defaults.helpTitle), x.helpTitle),
       helpIntro: optionalText(optionalText('', defaults.helpIntro), x.helpIntro),
       help: optionalLines(optionalLines([], defaults.help), x.help),
-      placesTitle: SERVICE_PLACES_TITLE,
-      places: SERVICE_PLACES,
       benefitsTitle: optionalText(optionalText('', defaults.benefitsTitle), x.benefitsTitle),
       benefits: textCards(textCards([], defaults.benefits), x.benefits),
       stepsTitle: optionalText(optionalText('', defaults.stepsTitle), x.stepsTitle),
@@ -155,33 +153,22 @@ function mergeServices(raw: unknown): Service[] {
       const slug = speechPathology ? 'speech-pathology' : (typeof x?.slug === 'string' ? x.slug : '')
       if (!slugOk(slug) || seen.has(slug) || !nav) continue
       seen.add(slug)
+      const defaults = base.find((service) => service.slug === slug) as Raw | undefined
       const incomingImage = typeof x?.image === 'string' ? x.image : ''
-      const image = speechPathology
-        ? '/images/speech-pathology.svg'
-        : slug === 'occupational-therapy'
-          ? '/images/occupational-therapy.svg'
-          : slug === 'sensory-gym'
-            ? '/images/sensory-gym.svg'
-            : incomingImage.startsWith('/images/') && /\.(jpg|jpeg)$/i.test(incomingImage)
-              ? incomingImage.replace(/\.(jpg|jpeg)$/i, '.webp')
-              : safeImg('', incomingImage)
-      const imageAlt = speechPathology
-        ? 'A speaking mouth above three picture cards'
-        : slug === 'occupational-therapy'
-          ? 'A pencil, a ring tower and a pair of scissors'
-          : slug === 'sensory-gym'
-            ? 'A hammock, swing, climbing wall and obstacle course with a tunnel and stepping stones'
-            : str('', x?.imageAlt)
+      const image = incomingImage.startsWith('/images/') && /\.(jpg|jpeg)$/i.test(incomingImage)
+        ? incomingImage.replace(/\.(jpg|jpeg)$/i, '.webp')
+        : incomingImage
+      const imageDefault = defaults?.image ?? (speechPathology ? '/images/speech-pathology.svg' : '')
+      const imageAltDefault = defaults?.imageAlt ?? (speechPathology ? 'A speaking mouth above three picture cards' : '')
       out.push({
         slug, nav,
-        title: speechPathology ? 'Speech Pathology for Children | Spectrum Pathways' : str(`${nav} | ${SITE.name}`, x.title),
-        description: speechPathology ? 'Speech pathology support to help children understand, communicate and connect.' : str('', x.description),
+        title: str(defaults?.title ?? (speechPathology ? 'Speech Pathology for Children | Spectrum Pathways' : `${nav} | ${SITE.name}`), x.title),
+        description: str(defaults?.description ?? (speechPathology ? 'Speech pathology support to help children understand, communicate and connect.' : ''), x.description),
         h1: str(nav, x.h1), intro: str('', x.intro), points: lines([], x.points),
-        image, imageAlt,
+        image: safeImg(imageDefault, image), imageAlt: str(imageAltDefault, x.imageAlt),
         accent: accent('#00937E', x.accent), visible: x.visible !== false,
         reassurance: optionalText('', x.reassurance), trust: optionalLines([], x.trust),
         helpTitle: optionalText('', x.helpTitle), helpIntro: optionalText('', x.helpIntro), help: optionalLines([], x.help),
-        placesTitle: SERVICE_PLACES_TITLE, places: SERVICE_PLACES,
         benefitsTitle: optionalText('', x.benefitsTitle), benefits: textCards([], x.benefits),
         stepsTitle: optionalText('', x.stepsTitle), steps: textCards([], x.steps),
         faqsTitle: optionalText('', x.faqsTitle), faqs: serviceFaqs([], x.faqs),
@@ -193,7 +180,7 @@ function mergeServices(raw: unknown): Service[] {
 }
 
 // ---- page layout: section order, visibility and a few display options ----
-const HOME_SECTIONS: readonly string[] = ['hero', 'about', 'services', 'howItWorks', 'childNeeds', 'commonQuestions', 'closingCta']
+const HOME_SECTIONS: readonly string[] = ['hero', 'childNeeds', 'services', 'howItWorks', 'commonQuestions', 'closingCta', 'about']
 const SERVICE_SECTIONS: readonly string[] = ['points', 'enquiry', 'others']
 const HEADER_ITEMS: readonly string[] = ['home', 'about', 'family-guidance', 'services', 'contact', 'intake']
 const mergeOrder = (def: readonly string[], v: unknown) => {
@@ -212,7 +199,6 @@ function mergeLayout(l: Raw = {}) {
       order: mergeOrder(HOME_SECTIONS, l.home?.order),
       hidden: mergeHidden(['about'], HOME_SECTIONS, l.home?.hidden, ['hero']),
       heroImage: oneOf<'right' | 'left' | 'none'>('right', ['right', 'left', 'none'], l.home?.heroImage),
-      serviceColumns: oneOf<2 | 3>(2, [2, 3], l.home?.serviceColumns),
     },
     servicePage: {
       order: mergeOrder(SERVICE_SECTIONS, l.servicePage?.order),
@@ -373,7 +359,8 @@ export async function uploadLogo(file: File, folder: string): Promise<string> {
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
   if (!isSvg && !['image/png', 'image/webp', 'image/jpeg'].includes(file.type)) throw new Error('Please use a PNG, WebP, JPG or SVG logo')
   if (file.size > 15 * 1024 * 1024) throw new Error('That image is too large (15 MB maximum)')
-  const bmp = await createImageBitmap(file)
+  const source = isSvg ? await rasterizeSvg(file, 800) : file
+  const bmp = await createImageBitmap(source)
   const scale = Math.min(1, 800 / bmp.width)
   const c = document.createElement('canvas')
   c.width = Math.round(bmp.width * scale)
@@ -407,21 +394,55 @@ async function shrink(file: File, maxW = 1600): Promise<Blob> {
 }
 
 async function rasterizeSvg(file: File, maxSize = 1600): Promise<Blob> {
-  const bmp = await createImageBitmap(file)
-  const scale = Math.min(1, maxSize / Math.max(bmp.width, bmp.height))
-  const c = document.createElement('canvas')
-  c.width = Math.max(1, Math.round(bmp.width * scale))
-  c.height = Math.max(1, Math.round(bmp.height * scale))
+  const source = await file.text()
+  const parsed = new DOMParser().parseFromString(source, 'image/svg+xml')
+  const root = parsed.documentElement
+  if (root.localName !== 'svg' || parsed.getElementsByTagName('parsererror').length) {
+    throw new Error('Could not decode this SVG. Check that the file is a valid SVG.')
+  }
+  const length = (value: string | null) => {
+    if (!value || value.trim().endsWith('%')) return 0
+    const number = Number.parseFloat(value)
+    return Number.isFinite(number) && number > 0 ? number : 0
+  }
+  const viewBox = (root.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
+  const ratio = viewBox.length === 4 && viewBox[2] > 0 && viewBox[3] > 0 ? viewBox[2] / viewBox[3] : 0
+  let width = length(root.getAttribute('width'))
+  let height = length(root.getAttribute('height'))
+  if (ratio) {
+    if (width && !height) height = width / ratio
+    else if (height && !width) width = height * ratio
+    else if (!width && !height) {
+      width = ratio >= 1 ? maxSize : maxSize * ratio
+      height = width / ratio
+    }
+  }
+
+  const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }))
+  const image = new Image()
   try {
+    image.src = url
+    try {
+      await image.decode()
+    } catch {
+      throw new Error('Could not decode this SVG. Check that it is a valid SVG with a viewBox or width and height.')
+    }
+    width ||= image.naturalWidth
+    height ||= image.naturalHeight
+    if (!width || !height) throw new Error('Could not determine the SVG dimensions. Add a viewBox or width and height.')
+    const scale = Math.min(1, maxSize / Math.max(width, height))
+    const c = document.createElement('canvas')
+    c.width = Math.max(1, Math.round(width * scale))
+    c.height = Math.max(1, Math.round(height * scale))
     const ctx = c.getContext('2d')
     if (!ctx) throw new Error('Could not process the SVG image')
-    ctx.drawImage(bmp, 0, 0, c.width, c.height)
+    ctx.drawImage(image, 0, 0, c.width, c.height)
+    return await new Promise((resolve, reject) => {
+      c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not process the SVG image'))), 'image/png')
+    })
   } finally {
-    bmp.close()
+    URL.revokeObjectURL(url)
   }
-  return new Promise((resolve, reject) => {
-    c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not process the SVG image'))), 'image/png')
-  })
 }
 
 export async function uploadImage(file: File, folder: string): Promise<string> {

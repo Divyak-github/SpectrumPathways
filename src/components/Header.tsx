@@ -84,7 +84,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30">
       {/* Top contact bar */}
-      <div className={`bg-ink text-xs text-cream ${layout.header.topBar ? '' : 'hidden'}`}>
+      <div className={`bg-ink text-xs text-cream ${layout.header.topBar && pathname !== '/' ? '' : 'hidden'}`}>
         <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 px-4 py-1.5">
           <span className="hidden items-center gap-1 sm:inline-flex"><Clock size={13} /> {site.hours[0]}</span>
           <div className="ml-auto flex items-center gap-4">

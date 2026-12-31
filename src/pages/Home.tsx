@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Activity, Check, Ear, Heart, MessageCircle, Pencil, Utensils } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import Seo from '../components/Seo'
 import ServiceImage from '../components/ServiceImage'
 import { SITE } from '../config'
@@ -8,15 +8,36 @@ import { useContent } from '../lib/content'
 export default function Home() {
   const { site, home, services, layout } = useContent()
   const L = layout.home
-  const heroImage = (
-    <img
-      src="/images/spectrum-pathways-hero-hand-in-hand.svg"
-      alt="An adult and child seen from behind, walking hand in hand"
-      className="mx-auto w-full max-w-[560px]"
-      width="840"
-      height="762"
-    />
-  )
+  const serviceCards = [
+    {
+      slug: 'occupational-therapy',
+      title: 'Occupational therapy',
+      description: 'Everyday skills like handwriting, dressing and play.',
+      image: '/images/occupational-therapy.svg',
+      alt: 'A pencil, a ring tower and a pair of scissors',
+    },
+    {
+      slug: 'sensory-gym',
+      title: 'Sensory gym',
+      description: 'Swinging, climbing, balance and calming play.',
+      image: '/images/sensory-gym-hammock.svg',
+      alt: 'A hammock, swing, climbing wall and obstacle course',
+    },
+    {
+      slug: 'speech-pathology',
+      title: 'Speech pathology',
+      description: 'Understanding others and sharing what they need.',
+      image: '/images/speech-pathology.svg',
+      alt: 'A speaking mouth above three picture cards',
+    },
+    {
+      slug: 'functional-nutrition',
+      title: 'Functional nutrition',
+      description: 'Practical ideas for family meals and new foods.',
+      image: '/images/functional-nutrition.svg',
+      alt: 'A bowl of vegetables, fruit and avocado',
+    },
+  ]
 
   const howItWorks = [
     { title: 'Talk with us', text: 'Tell us what your child needs and choose a time for a first conversation.' },
@@ -31,139 +52,174 @@ export default function Home() {
   ]
 
   const childNeeds = [
-    { label: 'Talking and being understood', href: '/speech-pathology', icon: MessageCircle },
-    { label: 'Understanding instructions', href: '/speech-pathology', icon: Ear },
-    { label: 'Fussy eating and mealtimes', href: '/occupational-therapy', icon: Utensils },
-    { label: 'Dressing and handwriting', href: '/occupational-therapy', icon: Pencil },
-    { label: 'Movement, balance and sensory play', href: '/sensory-gym', icon: Activity },
-    { label: 'Big feelings and regulation', href: '/occupational-therapy', icon: Heart },
+    { label: 'Talking and being understood', href: '/speech-pathology' },
+    { label: 'Understanding instructions', href: '/speech-pathology' },
+    { label: 'Fussy eating and mealtimes', href: '/occupational-therapy' },
+    { label: 'Dressing and handwriting', href: '/occupational-therapy' },
+    { label: 'Movement, balance and sensory play', href: '/sensory-gym' },
+    { label: 'Big feelings and regulation', href: '/occupational-therapy' },
   ]
+
+  const heroImage = (
+    <img
+      src={home.heroImage}
+      alt={home.heroAlt}
+      className="home-hero-image h-full max-h-[430px] w-full object-contain object-bottom"
+      width="840"
+      height="762"
+    />
+  )
 
   const sections: Record<string, JSX.Element> = {
     hero: (
-      <section key="hero" className={`home-hero grid w-full items-center gap-4 rounded-2xl p-4 md:gap-8 md:p-10 ${L.heroImage === 'none' ? '' : 'md:grid-cols-2'}`}>
-        {L.heroImage === 'left' && heroImage}
-        <div>
-          <h1 className="font-display font-bold text-[#006553]">{home.headline}</h1>
-          <p className="mt-3 max-w-lg text-[17px] leading-[1.6] text-[#006553] md:mt-5">{home.subline}</p>
-          <div className="mt-4 flex flex-wrap gap-3 md:mt-6">
-            <Link to="/callback" className="inline-flex h-[52px] items-center gap-2 rounded-full bg-[#006553] px-7 font-semibold text-[#FAF8F2] transition hover:bg-green">
-              Book Consultation
-            </Link>
+      <section key="hero" className="home-hero w-full bg-[#E1ECDC]">
+        <div className={`mx-auto grid min-h-[400px] max-w-[1140px] items-center gap-8 px-6 pt-10 md:grid-cols-2 md:pt-0 ${L.heroImage === 'none' ? 'md:grid-cols-1' : ''}`}>
+          {L.heroImage === 'left' && <div className="home-hero-art">{heroImage}</div>}
+          <div className="py-5 md:py-12">
+            <h1 className="font-display font-bold text-[#006553]">{home.headline}</h1>
+            <p className="mt-4 max-w-lg leading-[1.6] text-[#006553]">{home.subline}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/callback" className="inline-flex min-h-12 items-center rounded-full bg-[#006553] px-6 font-semibold text-[#FAF8F2] transition hover:bg-[#005447]">
+                Book a consultation
+              </Link>
+              <a href="#services" className="inline-flex min-h-12 items-center rounded-full border-2 border-[#006553] px-6 font-semibold text-[#006553] transition hover:bg-[#006553] hover:text-[#FAF8F2]">
+                See our services
+              </a>
+            </div>
           </div>
+          {L.heroImage === 'right' && <div className="home-hero-art self-end">{heroImage}</div>}
         </div>
-        {L.heroImage === 'right' && heroImage}
       </section>
     ),
     about: (
-      <section key="about" className={`grid items-center gap-8 ${home.aboutImage ? 'md:grid-cols-2' : ''}`}>
+      <section key="about" className="home-content grid items-center gap-8 md:grid-cols-2">
         <div>
           <h2 className="font-display font-bold">{home.aboutHeading}</h2>
-          {home.aboutBody.split(/\n\s*\n/).map((p, i) => <p key={i} className="mt-4 max-w-xl text-[17px] leading-[1.6]">{p}</p>)}
+          {home.aboutBody.split(/\n\s*\n/).map((p, i) => <p key={i} className="mt-4 max-w-xl">{p}</p>)}
         </div>
         {home.aboutImage && (
-          <ServiceImage src={home.aboutImage} alt={home.aboutAlt} label={home.aboutHeading} className="aspect-[4/3] w-full rounded-2xl" />
+          <ServiceImage src={home.aboutImage} alt={home.aboutAlt} label={home.aboutHeading} className="aspect-[4/3] w-full rounded-[20px]" />
         )}
       </section>
     ),
-    services: (
-      <section key="services" id="services" className="scroll-mt-24">
-        <h2 className="font-display font-bold">Services</h2>
-        <ul className={`mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 ${L.serviceColumns === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
-          {services.map((s) => (
-            <li key={s.slug}>
-              <Link
-                to={`/${s.slug}`}
-                className="group flex h-full flex-col rounded-2xl border border-sage bg-cream p-4 transition hover:shadow-lg sm:p-5"
-              >
-                <div className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-4">
-                  <ServiceImage src={s.image} alt={s.imageAlt} label={s.nav} fit="contain" className="aspect-[4/3] w-16 shrink-0 rounded-lg sm:w-20" />
-                  <h3 className="font-display font-semibold">{s.nav}</h3>
-                </div>
-                {s.points.length > 0 && (
-                  <ul className="mt-4 space-y-1 text-[15px] leading-[1.5]">
-                    {s.points.slice(0, 2).map((point, index) => (
-                      <li key={`${s.slug}-${index}`} className="flex items-start gap-2">
-                        <Check size={16} className="mt-1 flex-none" aria-hidden="true" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+    childNeeds: (
+      <section key="childNeeds" className="home-content">
+        <h2 className="font-display font-bold">What does your child need help with?</h2>
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {childNeeds.map(({ label, href }) => (
+            <li key={label}>
+              <Link to={href} className="flex min-h-[76px] items-center justify-between gap-4 rounded-[20px] bg-[#E1ECDC] px-5 py-4 font-semibold text-[#006553] transition hover:bg-[#d7e7d2]">
+                <span>{label}</span>
+                <ArrowRight className="flex-none text-[#F49401]" size={24} strokeWidth={3} aria-hidden="true" />
               </Link>
             </li>
           ))}
         </ul>
       </section>
     ),
+    services: (
+      <section key="services" id="services" className="home-content scroll-mt-24">
+        <h2 className="font-display font-bold">Services</h2>
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {serviceCards.map((card) => {
+            const service = services.find((item) => item.slug === card.slug)
+            const content = (
+              <>
+                <ServiceImage
+                  src={card.image}
+                  alt={card.alt}
+                  label={card.title}
+                  className="aspect-[4/3] w-full bg-[#7BBC86] md:aspect-auto md:w-1/2"
+                  fit="cover"
+                />
+                <div className="flex flex-1 flex-col justify-center p-5">
+                  <h3 className="font-display font-semibold">{service?.nav ?? card.title}</h3>
+                  <p className="mt-2">{card.description}</p>
+                </div>
+              </>
+            )
+            const cardClass = 'flex h-full min-h-[200px] flex-col overflow-hidden rounded-[20px] bg-[#E1ECDC] md:flex-row'
+            return (
+              <li key={card.slug}>
+                {service
+                  ? <Link to={`/${service.slug}`} className={`group ${cardClass} transition hover:bg-[#d7e7d2]`}>{content}</Link>
+                  : <article className={cardClass}>{content}</article>}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    ),
     howItWorks: (
-      <section key="howItWorks">
-        <h2 className="font-display font-bold">How it works</h2>
+      <section key="howItWorks" className="home-content rounded-[20px] bg-[#006553] px-6 py-8 text-[#FAF8F2] md:px-8 md:py-10">
+        <h2 className="font-display font-bold text-[#FAF8F2]">How it works</h2>
         <ol className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
           {howItWorks.map((step, index) => (
-            <li key={step.title} className="rounded-2xl border border-sage bg-cream p-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#006553] font-display text-[22px] font-bold text-[#FAF8F2]">
+            <li key={step.title}>
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#F49401] font-display text-xl font-bold text-[#006553]">
                 {index + 1}
               </span>
-              <h3 className="mt-5 font-display font-semibold">{step.title}</h3>
-              <p className="mt-2 text-[17px] leading-[1.6]">{step.text}</p>
+              <h3 className="mt-4 font-display font-semibold text-[#FAF8F2]">{step.title}</h3>
+              <p className="mt-2 text-[#FAF8F2]">{step.text}</p>
             </li>
           ))}
         </ol>
       </section>
     ),
-    childNeeds: (
-      <section key="childNeeds">
-        <h2 className="font-display font-bold">What does your child need help with?</h2>
-        <p className="mt-3 text-[17px] leading-[1.6]">Pick the one that sounds like your child.</p>
-        <ul className="mt-6 grid grid-cols-2 gap-4">
-          {childNeeds.map(({ label, href, icon: Icon }) => (
-            <li key={label}>
-              <Link
-                to={href}
-                className="flex h-full flex-col items-start gap-3 rounded-2xl border border-sage bg-cream p-4 font-semibold text-green transition hover:border-teal hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-5"
-              >
-                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[#E6F1E7]">
-                  <Icon size={24} className="text-orange" aria-hidden="true" />
-                </span>
-                <span>{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ),
     commonQuestions: (
-      <section key="commonQuestions">
+      <section key="commonQuestions" className="home-faq rounded-[20px] bg-[#E1ECDC] p-6 md:p-8">
         <h2 className="font-display font-bold">Common questions</h2>
-        <div className="mt-6 divide-y divide-sage border-y border-sage">
-          {commonQuestions.map((faq) => (
-            <details key={faq.question} className="py-5">
-              <summary className="cursor-pointer text-[17px] font-semibold">{faq.question}</summary>
-              <p className="mt-3 text-[17px] leading-[1.6]">{faq.answer}</p>
+        <div className="mt-4 divide-y divide-[#7BBC86] border-y border-[#7BBC86]">
+          {commonQuestions.map((faq, index) => (
+            <details key={faq.question} className="py-4" open={index === 0}>
+              <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+              <p className="mt-3 leading-[1.6]">{faq.answer}</p>
             </details>
           ))}
         </div>
       </section>
     ),
     closingCta: (
-      <section key="closingCta" className="rounded-2xl bg-[#006553] px-6 py-10 text-center md:px-10">
-        <h2 className="font-display font-bold text-[#FAF8F2]">Ready to take the next step?</h2>
-        <p className="mx-auto mt-4 max-w-xl text-[17px] leading-[1.6] text-[#FAF8F2]">
-          Start with a conversation and find the support that feels right for your child and family.
-        </p>
-        <Link to="/callback" className="mt-6 inline-flex h-[52px] items-center rounded-full bg-[#FAF8F2] px-7 font-semibold text-[#006553] transition hover:bg-cream">
-          Book Consultation
+      <section key="closingCta" className="rounded-[20px] bg-[#F49401] p-6 md:flex md:flex-col md:justify-between md:p-8">
+        <h2 className="font-display text-[#006553]">Ready to take the next step?</h2>
+        <Link to="/callback" className="mt-6 inline-flex min-h-12 items-center justify-center self-start rounded-full bg-[#006553] px-6 font-semibold text-[#FAF8F2] transition hover:bg-[#005447]">
+          Book a consultation
         </Link>
       </section>
     ),
   }
 
+  const visibleOrder = L.order.filter((id) => !L.hidden.includes(id))
+  const renderedSections: JSX.Element[] = []
+  let questionsRendered = false
+  for (const id of visibleOrder) {
+    if (id === 'commonQuestions' || id === 'closingCta') {
+      if (questionsRendered) continue
+      questionsRendered = true
+      const hasQuestions = visibleOrder.includes('commonQuestions')
+      const hasCta = visibleOrder.includes('closingCta')
+      const questionsFirst = visibleOrder.indexOf('commonQuestions') < visibleOrder.indexOf('closingCta')
+      const pair = [
+        ...(hasQuestions && questionsFirst ? [sections.commonQuestions] : []),
+        ...(hasCta && !questionsFirst ? [sections.closingCta] : []),
+        ...(hasQuestions && !questionsFirst ? [sections.commonQuestions] : []),
+        ...(hasCta && questionsFirst ? [sections.closingCta] : []),
+      ]
+      renderedSections.push(
+        <div key="questionsAndCta" className={`home-content grid gap-4 ${hasQuestions && hasCta ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>
+          {pair}
+        </div>,
+      )
+      continue
+    }
+    if (sections[id]) renderedSections.push(sections[id])
+  }
+
   return (
     <>
       <Seo title={`${SITE.name} | Child therapy in ${site.city}`} description={site.description} path="/" />
-      <div className="space-y-12 md:space-y-20">
-        {L.order.filter((id) => !L.hidden.includes(id)).map((id) => sections[id])}
+      <div className="home-page space-y-10 overflow-x-clip pb-12 md:space-y-12">
+        {renderedSections}
       </div>
     </>
   )

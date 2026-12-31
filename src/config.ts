@@ -9,5 +9,5 @@ export const SITE = {
   address: '[Street address], [Suburb] [State] [Postcode]',
   hours: ['Mon to Fri: 9:00am to 5:00pm', 'Sat: [hours or closed]', 'Sun: Closed'],
   social: { facebook: '', instagram: '' }, // add full URLs to show the icons in the footer
-  abn: '[ABN]',
+  abn: '54 704 822 702',
 }
