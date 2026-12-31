@@ -143,7 +143,7 @@ export default function Home() {
         <ol className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
           {howItWorks.map((step, index) => (
             <li key={step.title}>
-              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#F49401] font-display text-xl font-bold text-[#006553]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#F49401] font-display text-xl font-bold text-[#003D32]">
                 {index + 1}
               </span>
               <h3 className="mt-4 font-display font-semibold text-[#FAF8F2]">{step.title}</h3>

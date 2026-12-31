@@ -337,16 +337,16 @@ export default function IntakeForm() {
                 <div className="intake-fields-card">
                   <div className="intake-field-grid">
                     <Field id="child_first_name" label="First name" required error={errors.child_first_name}>
-                      <input id="child_first_name" className="intake-input" maxLength={200} autoComplete="off" value={form.child_first_name} onChange={setText('child_first_name')} aria-invalid={Boolean(errors.child_first_name)} aria-describedby={errors.child_first_name ? 'child_first_name-error' : undefined} />
+                      <input id="child_first_name" required className="intake-input" maxLength={200} autoComplete="off" value={form.child_first_name} onChange={setText('child_first_name')} aria-invalid={Boolean(errors.child_first_name)} aria-describedby={errors.child_first_name ? 'child_first_name-error' : undefined} />
                     </Field>
                     <Field id="child_last_name" label="Last name" required error={errors.child_last_name}>
-                      <input id="child_last_name" className="intake-input" maxLength={200} autoComplete="off" value={form.child_last_name} onChange={setText('child_last_name')} aria-invalid={Boolean(errors.child_last_name)} aria-describedby={errors.child_last_name ? 'child_last_name-error' : undefined} />
+                      <input id="child_last_name" required className="intake-input" maxLength={200} autoComplete="off" value={form.child_last_name} onChange={setText('child_last_name')} aria-invalid={Boolean(errors.child_last_name)} aria-describedby={errors.child_last_name ? 'child_last_name-error' : undefined} />
                     </Field>
                     <Field id="child_preferred_name" label="Likes to be called">
                       <input id="child_preferred_name" className="intake-input" maxLength={200} value={form.child_preferred_name} onChange={setText('child_preferred_name')} />
                     </Field>
                     <Field id="child_dob" label="Date of birth" required error={errors.child_dob}>
-                      <input id="child_dob" type="date" max={today} className="intake-input" value={form.child_dob} onChange={setText('child_dob')} aria-invalid={Boolean(errors.child_dob)} aria-describedby={errors.child_dob ? 'child_dob-error' : undefined} />
+                      <input id="child_dob" required type="date" max={today} className="intake-input" value={form.child_dob} onChange={setText('child_dob')} aria-invalid={Boolean(errors.child_dob)} aria-describedby={errors.child_dob ? 'child_dob-error' : undefined} />
                     </Field>
                     <Field id="child_gender" label="Gender">
                       <select id="child_gender" className="intake-input" value={form.child_gender} onChange={setText('child_gender')}>
@@ -383,16 +383,16 @@ export default function IntakeForm() {
                   )}
                   <div className="intake-field-grid mt-5">
                     <Field id="guardian_name" label="Full name" required error={errors.guardian_name}>
-                      <input id="guardian_name" className="intake-input" maxLength={200} autoComplete="name" value={form.guardian_name} onChange={setText('guardian_name')} aria-invalid={Boolean(errors.guardian_name)} aria-describedby={errors.guardian_name ? 'guardian_name-error' : undefined} />
+                      <input id="guardian_name" required className="intake-input" maxLength={200} autoComplete="name" value={form.guardian_name} onChange={setText('guardian_name')} aria-invalid={Boolean(errors.guardian_name)} aria-describedby={errors.guardian_name ? 'guardian_name-error' : undefined} />
                     </Field>
                     <Field id="guardian_relationship" label="Relationship to child" required error={errors.guardian_relationship}>
-                      <input id="guardian_relationship" className="intake-input" maxLength={200} placeholder="e.g. Mother" value={form.guardian_relationship} onChange={setText('guardian_relationship')} aria-invalid={Boolean(errors.guardian_relationship)} aria-describedby={errors.guardian_relationship ? 'guardian_relationship-error' : undefined} />
+                      <input id="guardian_relationship" required className="intake-input" maxLength={200} placeholder="e.g. Mother" value={form.guardian_relationship} onChange={setText('guardian_relationship')} aria-invalid={Boolean(errors.guardian_relationship)} aria-describedby={errors.guardian_relationship ? 'guardian_relationship-error' : undefined} />
                     </Field>
                     <Field id="guardian_phone" label="Mobile" required error={errors.guardian_phone}>
-                      <input id="guardian_phone" type="tel" inputMode="tel" className="intake-input" maxLength={30} autoComplete="tel" value={form.guardian_phone} onChange={setText('guardian_phone')} aria-invalid={Boolean(errors.guardian_phone)} aria-describedby={errors.guardian_phone ? 'guardian_phone-error' : undefined} />
+                      <input id="guardian_phone" required type="tel" inputMode="tel" className="intake-input" maxLength={30} autoComplete="tel" value={form.guardian_phone} onChange={setText('guardian_phone')} aria-invalid={Boolean(errors.guardian_phone)} aria-describedby={errors.guardian_phone ? 'guardian_phone-error' : undefined} />
                     </Field>
                     <Field id="guardian_email" label="Email" required error={errors.guardian_email}>
-                      <input id="guardian_email" type="email" className="intake-input" maxLength={254} autoComplete="email" value={form.guardian_email} onChange={setText('guardian_email')} aria-invalid={Boolean(errors.guardian_email)} aria-describedby={errors.guardian_email ? 'guardian_email-error' : undefined} />
+                      <input id="guardian_email" required type="email" className="intake-input" maxLength={254} autoComplete="email" value={form.guardian_email} onChange={setText('guardian_email')} aria-invalid={Boolean(errors.guardian_email)} aria-describedby={errors.guardian_email ? 'guardian_email-error' : undefined} />
                     </Field>
                   </div>
                   <button type="button" className="intake-address-toggle" aria-expanded={addressOpen} onClick={() => setAddressOpen((open) => !open)}>
@@ -442,7 +442,7 @@ export default function IntakeForm() {
                   {errors.services && <p id="services-error" className="intake-error" role="alert">{errors.services}</p>}
                   <div className="intake-fields-card">
                     <Field id="concerns" label="What are you noticing?" required error={errors.concerns}>
-                      <textarea id="concerns" maxLength={2000} rows={4} className="intake-input" value={form.concerns} onChange={setText('concerns')} aria-invalid={Boolean(errors.concerns)} aria-describedby={errors.concerns ? 'concerns-error' : undefined} />
+                      <textarea id="concerns" required maxLength={2000} rows={4} className="intake-input" value={form.concerns} onChange={setText('concerns')} aria-invalid={Boolean(errors.concerns)} aria-describedby={errors.concerns ? 'concerns-error' : undefined} />
                     </Field>
                     <Field id="goals" label="What would you love to work towards?">
                       <textarea id="goals" maxLength={2000} rows={3} className="intake-input mt-5" value={form.goals} onChange={setText('goals')} />
@@ -501,6 +501,7 @@ export default function IntakeForm() {
                       <input
                         id="consent_collect"
                         type="checkbox"
+                        required
                         checked={form.consent_collect}
                         onChange={(event) => update('consent_collect', event.target.checked)}
                         aria-invalid={Boolean(errors.consent_collect)}

@@ -13,7 +13,7 @@ export default function EnquiryForm({ source }: { source: string }) {
   })
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [k]: e.target.value })
-  const field = 'w-full rounded-md border border-ink/20 bg-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
+  const field = 'w-full rounded-md border border-green bg-cream px-3 py-2 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-green focus-visible:outline-offset-2'
   const label = 'block text-sm font-semibold text-green'
 
   if (save.isSuccess) return <p className="rounded-md border border-sage bg-cream p-4">Thanks. We will call you within one working day.</p>

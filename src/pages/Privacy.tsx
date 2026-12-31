@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { useContent, type PrivacyContent } from "../lib/content";
+import Seo from "../components/Seo";
+import { SITE } from "../config";
 
 /* Set to false if the website does not use Google Analytics. */
 const usesGoogleAnalytics: boolean = true;
@@ -280,6 +282,7 @@ export default function PrivacyPolicy() {
 
   return (
     <div className="pp">
+      <Seo title={`Privacy Policy | ${SITE.name}`} description={`How ${SITE.name} collects, uses and protects personal and health information.`} path="/privacy" />
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <article className="pp-inner">
         <h1>Privacy policy</h1>

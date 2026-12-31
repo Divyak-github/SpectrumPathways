@@ -48,7 +48,7 @@ export default function About() {
         title="Started by a parent who needed it too"
         text="Spectrum Pathways is for parents starting from the beginning. We help you understand your options, so you're not working it out alone."
         image="/images/about-banner.svg"
-        imageAlt="A parent and child together in a welcoming place"
+        imageAlt="A parent and child sitting together on a bench, seen from behind"
         action={{ label: 'Talk with us', to: '/contact' }}
       />
       <div className="page-content space-y-12">

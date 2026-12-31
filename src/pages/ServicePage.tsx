@@ -161,7 +161,7 @@ export default function ServicePage() {
         <section className="grid items-center gap-6 md:grid-cols-2 md:gap-10">
           <img
             src="/images/our-centre.svg"
-            alt="Our centre"
+            alt="Two staff members welcoming a child at the centre"
             loading="lazy"
             decoding="async"
             className="aspect-[4/3] w-full rounded-[20px] bg-[#E1ECDC] object-cover"
@@ -195,7 +195,7 @@ export default function ServicePage() {
           </section>
           <img
             src="/images/parents-questions.svg"
-            alt="Illustration of parents asking questions"
+            alt="Parents raising their hands to ask a therapist questions"
             loading="lazy"
             decoding="async"
             className="min-h-[220px] w-full rounded-[20px] object-contain"
@@ -533,7 +533,7 @@ export default function ServicePage() {
                   src={isFunctionalNutrition
                     ? '/images/functional-nutrition-banner.svg'
                     : isSpeechPathology ? '/images/speech-pathology-banner.svg' : '/images/sensory-gym-banner.svg'}
-                  alt={isSpeechPathology ? 'A speaking mouth above three picture cards' : service.imageAlt || 'Sensory gym equipment'}
+                  alt={isSpeechPathology ? 'A speaking mouth above three picture cards' : isFunctionalNutrition ? 'A bowl of vegetables with an apple and half an avocado' : 'A sensory gym with a hammock, swing, climbing wall, tunnel and ball'}
                   fetchPriority="high"
                   decoding="async"
                   className={`mx-auto aspect-[4/3] w-full max-w-[560px] object-contain object-bottom ${isFunctionalNutrition ? 'max-h-[360px] md:max-h-[420px]' : 'md:max-h-[400px]'}`}

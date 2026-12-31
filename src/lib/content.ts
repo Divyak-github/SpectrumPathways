@@ -25,7 +25,7 @@ export const HOME_DEFAULTS = {
   headline: 'Every child’s journey matters',
   subline: 'Guidance for parents and therapy for children with autism, developmental delay and other disabilities. We are based in Melbourne’s south-east.',
   heroImage: '/images/spectrum-pathways-hero-rounded-hills.svg',
-  heroAlt: 'An adult and child walking together across rolling hills, surrounded by symbols of support.',
+  heroAlt: 'An adult and child seen from behind, walking hand in hand.',
   faqs: [
     { question: 'Do I need a referral?', answer: 'No referral is required to contact us. We can help you understand your options and next steps.' },
     { question: 'Can support be adapted for my child?', answer: 'Yes. Sessions are shaped around your child’s needs, strengths, comfort and goals.' },
@@ -271,11 +271,16 @@ export function mergeContent(o: Overrides = {}) {
     social: s.social ? { facebook: safeUrl(s.social.facebook), instagram: safeUrl(s.social.instagram) } : SITE.social,
   }
   const h = o.home ?? {}
+  const heroImage = safeImg(HOME_DEFAULTS.heroImage, h.heroImage)
+  const savedHeroAlt = str(HOME_DEFAULTS.heroAlt, h.heroAlt)
   const home = {
     headline: str(HOME_DEFAULTS.headline, h.headline),
     subline: str(HOME_DEFAULTS.subline, h.subline),
-    heroImage: safeImg(HOME_DEFAULTS.heroImage, h.heroImage),
-    heroAlt: str(HOME_DEFAULTS.heroAlt, h.heroAlt),
+    heroImage,
+    heroAlt: (heroImage === HOME_DEFAULTS.heroImage &&
+      savedHeroAlt === 'An adult and child walking together across rolling hills, surrounded by symbols of support.') ||
+      (heroImage.endsWith('/hero-1798626112053.png') && savedHeroAlt === 'A child playing at Spectrum Pathways')
+      ? HOME_DEFAULTS.heroAlt : savedHeroAlt,
     faqs: serviceFaqs(HOME_DEFAULTS.faqs, h.faqs),
   }
   const f = o.footer ?? {}

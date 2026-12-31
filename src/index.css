@@ -200,8 +200,12 @@
   }
 
   :focus-visible {
-    outline: 3px solid currentColor;
+    outline: 3px solid #006553;
     outline-offset: 3px;
+  }
+
+  footer :focus-visible {
+    outline-color: #FAF8F2;
   }
 }
 
@@ -506,7 +510,7 @@ svg.lucide:not(.text-orange) {
 }
 
 .callback-focusable:focus-visible {
-  outline: 3px solid #F49401;
+  outline: 3px solid #006553;
   outline-offset: 3px;
 }
 
@@ -538,7 +542,7 @@ svg.lucide:not(.text-orange) {
   min-height: 48px;
   margin-top: 7px;
   padding: 10px 12px;
-  border: 1px solid #7BBC86;
+  border: 1px solid #006553;
   border-radius: 10px;
   background: #FAF8F2;
   color: #006553;
@@ -546,7 +550,7 @@ svg.lucide:not(.text-orange) {
 }
 
 .callback-field input:focus-visible {
-  outline: 3px solid #F49401;
+  outline: 3px solid #006553;
   outline-offset: 2px;
 }
 
@@ -676,7 +680,7 @@ svg.lucide:not(.text-orange) {
   justify-content: center;
   border-radius: 50%;
   background: #F49401;
-  color: #006553;
+  color: #003D32;
   font-family: Poppins, sans-serif;
   font-size: 17px;
   font-weight: 700;
@@ -1052,7 +1056,7 @@ svg.lucide:not(.text-orange) {
 .intake-page input:focus-visible,
 .intake-page select:focus-visible,
 .intake-page textarea:focus-visible {
-  outline: 3px solid #F49401;
+  outline: 3px solid #006553;
   outline-offset: 3px;
 }
 
@@ -1103,7 +1107,7 @@ svg.lucide:not(.text-orange) {
   padding: 28px 32px;
   border-radius: 20px;
   background: #F49401;
-  color: #006553;
+  color: #003D32;
   font-size: 21px !important;
   font-weight: 700;
   line-height: 1.4 !important;
@@ -1233,8 +1237,12 @@ svg.lucide:not(.text-orange) {
   padding: 24px;
   border-radius: 20px;
   background: #F49401;
-  color: #006553;
+  color: #003D32;
   font-weight: 700;
+}
+
+.public-page .guidance-answer h3 {
+  color: #003D32;
 }
 
 .guidance-answer .page-action-button {
@@ -1278,7 +1286,7 @@ svg.lucide:not(.text-orange) {
   justify-content: center;
   border-radius: 50%;
   background: #F49401;
-  color: #006553;
+  color: #003D32;
   font-family: Poppins, sans-serif;
   font-size: 18px;
   font-weight: 700;
@@ -1580,7 +1588,7 @@ svg.lucide:not(.text-orange) {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
-  border: 1px solid #7BBC86;
+  border: 1px solid #006553;
   border-radius: 12px;
   background: #FAF8F2;
   color: #006553;
@@ -1692,7 +1700,7 @@ textarea.intake-input {
   padding: 18px 20px;
   border-radius: 20px;
   background: #F49401;
-  color: #006553;
+  color: #003D32;
   font-weight: 700;
 }
 
@@ -1704,17 +1712,36 @@ textarea.intake-input {
 
 .intake-checkbox-row {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
+  min-height: 48px;
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: flex-start;
   gap: 12px;
   color: #006553;
 }
 
 .intake-checkbox-row input {
-  width: 24px;
-  height: 24px;
-  margin: 2px 0 0;
-  accent-color: #F49401;
+  appearance: none;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  place-content: center;
+  border: 2px solid #006553;
+  border-radius: 5px;
+  background: #FAF8F2;
+}
+
+.intake-checkbox-row input:checked {
+  background: #006553;
+}
+
+.intake-checkbox-row input:checked::after {
+  width: 9px;
+  height: 16px;
+  border: solid #FAF8F2;
+  border-width: 0 3px 3px 0;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
 }
 
 .intake-checkbox-row a {

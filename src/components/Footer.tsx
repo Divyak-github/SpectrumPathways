@@ -5,7 +5,7 @@ import { useContent, useWaLink } from '../lib/content'
 import Logo, { SPECTRUM } from './Logo'
 
 const heading = '!text-base font-semibold uppercase tracking-[0.15em] text-cream'
-const item = 'transition hover:underline'
+const item = 'inline-flex min-h-12 items-center transition hover:underline'
 const withoutPlaceholder = (value: string) => /\[[^\]]*\]/.test(value) ? '' : value
 
 export default function Footer() {
@@ -98,8 +98,8 @@ export default function Footer() {
               <div>
                 <h3 className={heading}>Get social</h3>
                 <div className="mt-4 flex gap-3">
-                  {site.social.facebook && <a href={site.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="rounded-full border border-cream/20 p-2.5 transition hover:border-orange hover:text-cream"><Facebook size={18} /></a>}
-                  {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="rounded-full border border-cream/20 p-2.5 transition hover:border-orange hover:text-cream"><Instagram size={18} /></a>}
+                  {site.social.facebook && <a href={site.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-full border border-cream/20 p-2.5 transition hover:border-orange hover:text-cream"><Facebook size={18} /></a>}
+                  {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-full border border-cream/20 p-2.5 transition hover:border-orange hover:text-cream"><Instagram size={18} /></a>}
                 </div>
               </div>
             )}
@@ -111,7 +111,7 @@ export default function Footer() {
       {layout.footer.bottomBar && (
         <div className="border-t border-sage/50">
           <div className="mx-auto flex max-w-[1140px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-[15px]">
-            <Link to="/" aria-label={`${SITE.name} home`}><Logo light /></Link>
+            <Link to="/" aria-label={`${SITE.name} home`} className="inline-flex min-h-12 items-center"><Logo light /></Link>
             <p>© {SITE.name} {new Date().getFullYear()} · ABN {abn}</p>
             <p><Link to="/privacy" className={item}>Privacy</Link></p>
           </div>
