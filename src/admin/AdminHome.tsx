@@ -1,87 +1,198 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import {
-  CalendarDays, Check, Clock, Copy, Download, Inbox, LogOut, Mail,
+  ArrowLeft, CalendarDays, Check, Clock, Copy, Download, Inbox, Mail,
   MessageCircle, Phone, RefreshCw, Search, Sparkles,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useIdleSignOut } from './useIdleSignOut'
+import AdminShell from './AdminShell'
 import { SITE } from '../config'
 import staticServices from '../content.json'
 import { useContent } from '../lib/content'
 import Seo from '../components/Seo'
-import Logo from '../components/Logo'
 
 type Enquiry = {
-  id: string; created_at: string; parent_name: string; email: string | null; phone: string
-  child_age: string | null; concern: string | null; source: string | null
+  id: string
+  created_at: string
+  parent_name: string
+  email: string | null
+  phone: string
+  child_age: string | null
+  concern: string | null
+  source: string | null
+  called_at: string | null
 }
 
+type CallbackAnswers = Record<string, string>
+type EnquiryTab = 'to-call' | 'called' | 'all'
+
 let svcList: { slug: string; nav: string; accent: string }[] = staticServices
-const svc = (slug: string | null) => svcList.find((s) => s.slug === slug)
-const sourceName = (slug: string | null) => slug === 'callback' ? 'Callback request' : svc(slug)?.nav ?? slug ?? ''
+
+const sourceName = (slug: string | null) =>
+  slug === 'callback' ? 'Callback request' : svcList.find((service) => service.slug === slug)?.nav ?? slug ?? ''
+
+const serviceImages: Record<string, string> = {
+  'speech-pathology': 'speech-pathology-icon.svg',
+  'occupational-therapy': 'occupational-therapy-icon.svg',
+  'sensory-gym': 'sensory-gym-icon.svg',
+  'functional-nutrition': 'functional-nutrition-icon.svg',
+  'more than one': 'more-than-one.svg',
+  'not-sure-yet': 'not-sure.svg',
+  'not sure yet': 'not-sure.svg',
+}
+
+const ageImages: Record<string, string> = {
+  'under 3': 'age-under-3.svg',
+  '3 to 5': 'age-3-5.svg',
+  '6 to 8': 'age-6-8.svg',
+  '9 to 12': 'age-9-12.svg',
+  '13 or over': 'age-13-or-over.svg',
+}
+
+const fundingImages: Record<string, string> = {
+  'self-managed ndis': 'fund-self.svg',
+  'plan-managed ndis': 'fund-plan.svg',
+  'applying for the ndis': 'fund-applying.svg',
+  'private, or not sure': 'fund-private.svg',
+}
+
+const callTimeImages: Record<string, string> = {
+  morning: 'call-morning.svg',
+  afternoon: 'call-afternoon.svg',
+  anytime: 'call-anytime.svg',
+}
+
+function normalizeAnswer(value: string) {
+  const normalized = value.trim().toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ').replace(/\s*-\s*/g, '-')
+  return normalized === '3-5' ? '3 to 5' : normalized
+}
+
+function imageForAnswer(images: Record<string, string>, answer: string) {
+  return `/images/${images[normalizeAnswer(answer)] ?? 'not-sure.svg'}`
+}
+
+function parseConcern(concern: string | null): CallbackAnswers {
+  const answers: CallbackAnswers = {}
+  for (const line of (concern ?? '').split(/\r?\n/)) {
+    const colon = line.indexOf(':')
+    if (colon < 0) continue
+    const key = line.slice(0, colon).trim().toLowerCase().replace(/[^a-z]/g, '')
+    if (key) answers[key] = line.slice(colon + 1).trim()
+  }
+  return answers
+}
 
 function ago(iso: string) {
-  const s = (Date.now() - new Date(iso).getTime()) / 1000
-  if (s < 60) return 'just now'
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`
-  if (s < 604800) return `${Math.floor(s / 86400)} d ago`
+  const seconds = (Date.now() - new Date(iso).getTime()) / 1000
+  if (seconds < 60) return 'just now'
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`
+  if (seconds < 604800) return `${Math.floor(seconds / 86400)} d ago`
   return new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// 0412 345 678 -> 61412345678, +61... -> 61..., already-international numbers are left alone
 function waNumber(phone: string) {
-  const d = phone.replace(/[^\d+]/g, '')
-  if (d.startsWith('+')) return d.slice(1)
-  if (d.startsWith('00')) return d.slice(2)
-  if (d.startsWith('0')) return '61' + d.slice(1)
-  return d
+  const digits = phone.replace(/[^\d+]/g, '')
+  if (digits.startsWith('+')) return digits.slice(1)
+  if (digits.startsWith('00')) return digits.slice(2)
+  if (digits.startsWith('0')) return `61${digits.slice(1)}`
+  return digits
 }
 
 function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?'
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('') || '?'
 }
 
 function exportCsv(rows: Enquiry[]) {
-  const q = (v: string | null) => `"${(v ?? '').replace(/"/g, '""')}"`
+  const quote = (value: string | null) => `"${(value ?? '').replace(/"/g, '""')}"`
   const head = 'Received,Name,Email,Phone,Child age,Service,Concern'
-  const lines = rows.map((r) =>
-    [q(new Date(r.created_at).toLocaleString('en-AU')), q(r.parent_name), q(r.email), q(r.phone), q(r.child_age), q(sourceName(r.source)), q(r.concern)].join(','))
+  const lines = rows.map((row) =>
+    [
+      quote(new Date(row.created_at).toLocaleString('en-AU')),
+      quote(row.parent_name),
+      quote(row.email),
+      quote(row.phone),
+      quote(row.child_age),
+      quote(sourceName(row.source)),
+      quote(row.concern),
+    ].join(','),
+  )
   const blob = new Blob([[head, ...lines].join('\n')], { type: 'text/csv;charset=utf-8' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = `enquiries-${new Date().toISOString().slice(0, 10)}.csv`
-  a.click()
-  URL.revokeObjectURL(a.href)
+  const anchor = document.createElement('a')
+  anchor.href = URL.createObjectURL(blob)
+  anchor.download = `enquiries-${new Date().toISOString().slice(0, 10)}.csv`
+  anchor.click()
+  URL.revokeObjectURL(anchor.href)
 }
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
+function Stat({ icon, label, value, highlight = false }: {
+  icon: ReactNode
+  label: string
+  value: ReactNode
+  highlight?: boolean
+}) {
   return (
-    <div className="rounded-xl border border-sage bg-cream p-3 shadow-sm">
-      <div className="flex items-center gap-1.5 text-xs text-green"><span className="text-teal">{icon}</span>{label}</div>
-      <div className="mt-1 font-display text-2xl font-bold">{value}</div>
+    <div className={`admin-stat${highlight ? ' is-highlight' : ''}`}>
+      <div className="admin-stat-label"><span aria-hidden="true">{icon}</span>{label}</div>
+      <div className="admin-stat-value">{value}</div>
     </div>
   )
 }
 
-export default function AdminHome() {
-  const navigate = useNavigate()
-  const qc = useQueryClient()
-  useIdleSignOut(30)
-  const { allServices } = useContent()
-  svcList = allServices // keeps service names and colours in step with the editor
-  const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<string>('all')
-  const [copied, setCopied] = useState<string | null>(null)
+function CallbackTiles({ enquiry, answers }: { enquiry: Enquiry; answers: CallbackAnswers }) {
+  const needs = answers.lookingfor || 'Not recorded'
+  const age = enquiry.child_age || 'Not recorded'
+  const funding = answers.funding || 'Not recorded'
+  const callTime = answers.besttimetocall || 'Not recorded'
+  const tiles = [
+    { label: 'Needs', value: needs, image: imageForAnswer(serviceImages, needs) },
+    { label: "Child's age", value: age, image: imageForAnswer(ageImages, age) },
+    { label: 'Funding', value: funding, image: imageForAnswer(fundingImages, funding) },
+    { label: 'Best time', value: callTime, image: imageForAnswer(callTimeImages, callTime) },
+  ]
 
-  // keep the staff area out of search engines
+  return (
+    <>
+      <div className="admin-answer-grid">
+        {tiles.map((tile) => (
+          <div className="admin-answer-tile" key={tile.label}>
+            <img src={tile.image} alt="" />
+            <span className="admin-answer-label">{tile.label}</span>
+            <span className="admin-answer-value">{tile.value}</span>
+          </div>
+        ))}
+      </div>
+      {enquiry.concern && (
+        <div className="admin-message-box">
+          <h3>Original message</h3>
+          <p>{enquiry.concern}</p>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default function AdminHome() {
+  useIdleSignOut(30)
+  const queryClient = useQueryClient()
+  const { allServices } = useContent()
+  svcList = allServices
+  const [search, setSearch] = useState('')
+  const [tab, setTab] = useState<EnquiryTab>('to-call')
+  const [filter, setFilter] = useState('all')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [actionMessage, setActionMessage] = useState('')
+  const [copyMessage, setCopyMessage] = useState('')
+
   useEffect(() => {
-    const m = document.createElement('meta')
-    m.name = 'robots'; m.content = 'noindex'
-    document.head.appendChild(m)
-    return () => { m.remove() }
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex'
+    document.head.appendChild(meta)
+    return () => { meta.remove() }
   }, [])
 
   const session = useQuery({
@@ -99,166 +210,278 @@ export default function AdminHome() {
   })
 
   const all = rows.data ?? []
+  const toCall = useMemo(() => all.filter((row) => !row.called_at), [all])
+  const called = useMemo(() => all.filter((row) => Boolean(row.called_at)), [all])
   const stats = useMemo(() => {
-    const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
-    const week = Date.now() - 7 * 86400000
-    const counts: Record<string, number> = {}
-    all.forEach((r) => { if (r.source) counts[r.source] = (counts[r.source] ?? 0) + 1 })
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]
+    const midnight = new Date()
+    midnight.setHours(0, 0, 0, 0)
+    const weekStart = Date.now() - 7 * 86400000
+    const requested: Record<string, number> = {}
+    all.forEach((row) => {
+      const callbackNeeds = row.source === 'callback' ? parseConcern(row.concern).lookingfor : ''
+      const label = callbackNeeds || sourceName(row.source)
+      if (label) requested[label] = (requested[label] ?? 0) + 1
+    })
+    const mostAsked = Object.entries(requested).sort((a, b) => b[1] - a[1])[0]
     return {
-      total: all.length,
-      today: all.filter((r) => new Date(r.created_at) >= midnight).length,
-      week: all.filter((r) => new Date(r.created_at).getTime() >= week).length,
-      top: top ? sourceName(top[0]) : '–',
-      counts,
+      today: all.filter((row) => new Date(row.created_at) >= midnight).length,
+      week: all.filter((row) => new Date(row.created_at).getTime() >= weekStart).length,
+      mostAsked: mostAsked ? `${mostAsked[0]} (${mostAsked[1]})` : '–',
+      sourceCounts: all.reduce<Record<string, number>>((counts, row) => {
+        if (row.source) counts[row.source] = (counts[row.source] ?? 0) + 1
+        return counts
+      }, {}),
     }
   }, [all])
 
   const shown = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return all.filter((r) =>
-      (filter === 'all' || r.source === filter) &&
-      (!q || [r.parent_name, r.email, r.phone, r.concern, r.child_age].some((v) => (v ?? '').toLowerCase().includes(q))))
-  }, [all, search, filter])
+    const query = search.trim().toLowerCase()
+    return all.filter((row) => {
+      if (tab === 'to-call' && row.called_at) return false
+      if (tab === 'called' && !row.called_at) return false
+      if (tab === 'all' && filter !== 'all' && row.source !== filter) return false
+      const answer = parseConcern(row.concern)
+      return !query || [
+        row.parent_name,
+        row.email,
+        row.phone,
+        row.concern,
+        row.child_age,
+        answer.suburb,
+        answer.besttimetocall,
+      ].some((value) => (value ?? '').toLowerCase().includes(query))
+    })
+  }, [all, filter, search, tab])
+
+  useEffect(() => {
+    if (selectedId && !shown.some((row) => row.id === selectedId)) setSelectedId(null)
+  }, [selectedId, shown])
 
   if (session.isLoading) return <p className="p-6">Loading…</p>
   if (!session.data) return <Navigate to="/admin/login" replace />
 
-  const signOut = async () => { await supabase?.auth.signOut(); qc.clear(); navigate('/admin/login') }
-  const copy = (id: string, phone: string) => {
-    navigator.clipboard?.writeText(phone)
-    setCopied(id); setTimeout(() => setCopied(null), 1500)
+  const selected = shown.find((row) => row.id === selectedId) ?? null
+  const callbackAnswers = selected?.source === 'callback' ? parseConcern(selected.concern) : null
+  const selectedSuburb = callbackAnswers?.suburb || 'Not provided'
+  const selectedSource = selected ? sourceName(selected.source) || 'Not recorded' : ''
+
+  async function setCalled(row: Enquiry, isCalled: boolean) {
+    setUpdatingId(row.id)
+    setActionMessage('')
+    try {
+      if (!supabase) throw new Error('Supabase is not configured.')
+      const calledAt = isCalled ? new Date().toISOString() : null
+      const { data, error } = await supabase
+        .from('enquiries')
+        .update({ called_at: calledAt })
+        .eq('id', row.id)
+        .select('id')
+      if (error) throw error
+      if (!data?.length) throw new Error('No enquiry was updated. Check your admin access and try again.')
+      queryClient.setQueryData<Enquiry[]>(['enquiries'], (current) =>
+        current?.map((item) => item.id === row.id ? { ...item, called_at: calledAt } : item),
+      )
+      await queryClient.invalidateQueries({ queryKey: ['admin-enquiry-count'] })
+      setActionMessage(isCalled ? 'Marked as called.' : 'Moved back to To call.')
+      if (isCalled && tab === 'to-call') setSelectedId(null)
+    } catch (error) {
+      setActionMessage(error instanceof Error ? error.message : 'Could not update the call status.')
+    } finally {
+      setUpdatingId(null)
+    }
   }
 
+  async function copyNumber(phone: string) {
+    setCopyMessage('')
+    try {
+      if (!navigator.clipboard) throw new Error('Copying is not available in this browser.')
+      await navigator.clipboard.writeText(phone)
+      setCopyMessage('Number copied.')
+    } catch (error) {
+      setCopyMessage(error instanceof Error ? error.message : 'Could not copy the number.')
+    }
+  }
+
+  const familyCountLabel = rows.isLoading
+    ? 'Loading enquiries…'
+    : rows.isError
+      ? 'Enquiries unavailable'
+      : toCall.length === 0
+        ? 'All caught up'
+        : `${toCall.length} ${toCall.length === 1 ? 'family' : 'families'} to call`
+  const tabCounts: Record<EnquiryTab, number> = { 'to-call': toCall.length, called: called.length, all: all.length }
+
   return (
-    <div className="min-h-screen bg-mist font-body text-ink">
+    <AdminShell active="enquiries">
       <Seo title={`Enquiries | ${SITE.name}`} description={`Private staff enquiries dashboard for ${SITE.name}.`} path="/admin" />
-      <header className="sticky top-0 z-10 border-b border-sage bg-mist/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Logo />
-            <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-cream">Admin</span>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-green sm:inline">{session.data.user.email}</span>
-            <button onClick={signOut} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 font-semibold hover:bg-cream">
-              <LogOut size={15} /> Sign out
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main id="main" className="mx-auto max-w-5xl px-4 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <main id="main" className="mx-auto max-w-6xl px-4 py-8">
+        <div className="admin-dashboard-heading">
           <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-3xl font-bold">Enquiries</h1>
-              <nav aria-label="Admin sections" className="flex flex-wrap gap-2">
-                <Link to="/admin/intake" className="rounded-full border border-ink/25 px-3 py-1 text-sm font-semibold hover:bg-cream">Intake forms</Link>
-                <Link to="/admin/content" className="rounded-full border border-ink/25 px-3 py-1 text-sm font-semibold hover:bg-cream">Site content</Link>
-              </nav>
-            </div>
-            <p className="text-green">Everything families have sent through the website.</p>
+            <h1>{familyCountLabel}</h1>
+            <p>Newest first. Tap a name to see what they need.</p>
           </div>
-          <div className="flex gap-2">
-            <button onClick={() => rows.refetch()} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 text-sm font-semibold hover:bg-cream">
-              <RefreshCw size={15} className={rows.isFetching ? 'animate-spin' : ''} /> Refresh
+          <div className="admin-dashboard-actions">
+            <button type="button" onClick={() => rows.refetch()} className="admin-button admin-button-outline">
+              <RefreshCw size={16} className={rows.isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
             </button>
-            <button
-              onClick={() => exportCsv(shown)}
-              disabled={!shown.length}
-              className="inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-sm font-semibold text-cream disabled:opacity-40"
-            >
-              <Download size={15} /> Export CSV
+            <button type="button" onClick={() => exportCsv(shown)} disabled={!shown.length} className="admin-button admin-button-primary">
+              <Download size={16} aria-hidden="true" /> Download list
             </button>
           </div>
         </div>
 
-        <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat icon={<Inbox size={14} />} label="Total" value={stats.total} />
-          <Stat icon={<Sparkles size={14} />} label="Today" value={stats.today} />
-          <Stat icon={<CalendarDays size={14} />} label="Last 7 days" value={stats.week} />
-          <Stat icon={<Clock size={14} />} label="Most asked" value={<span className="text-base">{stats.top}</span>} />
+        <section className="admin-stat-grid" aria-label="Enquiry summary">
+          <Stat icon={<Inbox size={16} />} label="To call" value={toCall.length} highlight />
+          <Stat icon={<Sparkles size={16} />} label="New today" value={stats.today} />
+          <Stat icon={<CalendarDays size={16} />} label="Last 7 days" value={stats.week} />
+          <Stat icon={<Clock size={16} />} label="Most asked for" value={stats.mostAsked} />
         </section>
 
-        <section className="mt-8 flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[220px] flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-teal" />
-            <input
-              value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, email, phone or concern"
-              className="w-full rounded-full border border-ink/20 bg-cream py-2 pl-9 pr-4 focus:outline-none focus:ring-2 focus:ring-brand"
-            />
+        <div className="admin-enquiry-toolbar">
+          <div className="admin-tabs" role="group" aria-label="Enquiry status">
+            {([
+              ['to-call', 'To call'],
+              ['called', 'Called'],
+              ['all', 'All'],
+            ] as [EnquiryTab, string][]).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={tab === id}
+                className={`admin-tab${tab === id ? ' is-active' : ''}`}
+                onClick={() => { setTab(id); setSelectedId(null); setFilter('all') }}
+              >
+                {label}<span>{tabCounts[id]}</span>
+              </button>
+            ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            {[{ slug: 'all', nav: 'All', accent: '#006553' }, { slug: 'callback', nav: 'Callback requests', accent: '#00937E' }, ...allServices].map((s) => {
-              const active = filter === s.slug
-              const n = s.slug === 'all' ? stats.total : stats.counts[s.slug] ?? 0
-              return (
-                <button
-                  key={s.slug} onClick={() => setFilter(s.slug)}
-                  className="rounded-full border px-3 py-1.5 text-sm font-semibold transition"
-                  style={{ borderColor: s.accent, background: active ? '#006553' : 'transparent', color: active ? '#FAF8F2' : undefined }}
-                >
-                  {s.nav} <span>{n}</span>
-                </button>
-              )
-            })}
-          </div>
-        </section>
+          {tab === 'all' && (
+            <label className="admin-service-filter">
+              <span className="sr-only">Filter by service</span>
+              <select value={filter} onChange={(event) => { setFilter(event.target.value); setSelectedId(null) }}>
+                <option value="all">All services and callback</option>
+                <option value="callback">Callback requests</option>
+                {allServices.map((service) => <option key={service.slug} value={service.slug}>{service.nav}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="admin-search">
+            <Search size={17} aria-hidden="true" />
+            <span className="sr-only">Search enquiries</span>
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, phone, email…" />
+          </label>
+        </div>
 
         {rows.isError && (
-          <p className="mt-6 rounded-xl border border-sage bg-cream p-4 text-green">No access. Ask an admin to add your account to the admins table.</p>
-        )}
-        {rows.isLoading && (
-          <ul className="mt-6 space-y-3">{[0, 1, 2].map((i) => <li key={i} className="h-24 animate-pulse rounded-2xl bg-cream" />)}</ul>
-        )}
-        {rows.isSuccess && !shown.length && (
-          <div className="mt-10 rounded-2xl border border-dashed border-sage p-10 text-center">
-            <Inbox className="mx-auto" />
-            <p className="mt-2 font-semibold">{all.length ? 'No enquiries match your search.' : 'No enquiries yet.'}</p>
-          </div>
+          <p className="admin-feedback" role="alert">Could not load enquiries. Check your admin access and Supabase connection.</p>
         )}
 
-        <ul className="mt-6 space-y-3">
-          {shown.map((r) => {
-            const s = svc(r.source)
-            const accent = r.source === 'callback' ? '#00937E' : s?.accent ?? '#006553'
-            return (
-              <li key={r.id} className="rounded-2xl border border-sage bg-cream p-4 shadow-sm">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 font-display font-bold text-cream" style={{ background: '#006553', borderColor: accent }}>
-                      {initials(r.parent_name)}
-                    </span>
-                    <div>
-                      <p className="font-display text-lg font-semibold leading-tight">{r.parent_name}</p>
-                      <p className="text-sm text-green">{r.phone}{r.child_age ? ` · child ${r.child_age}` : ''}</p>
-                      {r.email && <p className="text-sm text-green">{r.email}</p>}
-                    </div>
+        <div className="admin-record-layout">
+          <section className={`admin-record-list${selected ? ' is-hidden-mobile' : ''}`} aria-label="Enquiry list">
+            {rows.isLoading && <p className="admin-panel-message">Loading enquiries…</p>}
+            {rows.isSuccess && shown.length === 0 && (
+              <p className="admin-panel-message">{all.length ? 'No enquiries match your search or filters.' : 'No enquiries yet.'}</p>
+            )}
+            <ul>
+              {shown.map((row) => {
+                const answers = parseConcern(row.concern)
+                const needs = answers.lookingfor
+                const image = row.source === 'callback'
+                  ? imageForAnswer(serviceImages, needs || 'Not recorded')
+                  : `/images/${serviceImages[row.source ?? ''] ?? 'not-sure.svg'}`
+                return (
+                  <li key={row.id}>
+                    <button
+                      type="button"
+                      className={`admin-record-row${selectedId === row.id ? ' is-selected' : ''}`}
+                      aria-pressed={selectedId === row.id}
+                      onClick={() => { setSelectedId(row.id); setActionMessage(''); setCopyMessage('') }}
+                    >
+                      <img src={image} alt="" />
+                      <span className="admin-record-row-copy">
+                        <span className="admin-record-name">{row.parent_name}</span>
+                        <span>{answers.besttimetocall ? `Best time: ${answers.besttimetocall}` : 'Best time not specified'}</span>
+                        <span>{ago(row.created_at)}</span>
+                      </span>
+                      {row.called_at && <Check className="admin-record-called-icon" size={18} aria-label="Called" />}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+
+          <section className={`admin-record-detail${selected ? ' is-visible-mobile' : ''}`} aria-label="Enquiry details">
+            {!selected ? (
+              <p className="admin-panel-message">Choose a family to see their details.</p>
+            ) : (
+              <>
+                <button type="button" className="admin-back-list" onClick={() => setSelectedId(null)}>
+                  <ArrowLeft size={17} aria-hidden="true" /> Back to the list
+                </button>
+                <div className="admin-detail-heading">
+                  <div>
+                    <h2>{selected.parent_name}</h2>
+                    <p>{selectedSuburb} · {selectedSource}</p>
                   </div>
-                  <div className="text-right text-sm">
-                    {r.source && <span className="rounded-full border px-2.5 py-1 text-xs font-semibold text-green" style={{ borderColor: accent }}>{sourceName(r.source)}</span>}
-                    <p className="mt-1 text-green" title={new Date(r.created_at).toLocaleString('en-AU')}>{ago(r.created_at)}</p>
-                  </div>
+                  <time dateTime={selected.created_at}>{ago(selected.created_at)}</time>
                 </div>
-                {r.concern && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-mist p-3 text-sm">{r.concern}</p>}
-                <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
-                  <a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 hover:bg-mist"><Phone size={14} /> Call</a>
-                  {r.email && <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 hover:bg-mist"><Mail size={14} /> Email</a>}
+                <div className="admin-contact-actions">
+                  <a className="admin-button admin-button-primary admin-call-button" href={`tel:${selected.phone.replace(/[^\d+]/g, '')}`}>
+                    <Phone size={18} aria-hidden="true" /> Call
+                  </a>
                   <a
-                    href={`https://wa.me/${waNumber(r.phone)}?text=${encodeURIComponent(`Hi ${r.parent_name.split(' ')[0]}, thanks for contacting ${SITE.name}.`)}`}
-                    target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-orange bg-green px-3 py-1.5 text-cream"
-                  ><MessageCircle size={14} className="text-orange" /> WhatsApp</a>
-                  <button onClick={() => copy(r.id, r.phone)} className="inline-flex items-center gap-1 rounded-full border border-ink/25 px-3 py-1.5 hover:bg-mist">
-                    {copied === r.id ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy number</>}
+                    className="admin-button admin-button-outline"
+                    href={`https://wa.me/${waNumber(selected.phone)}?text=${encodeURIComponent(`Hi ${selected.parent_name.split(' ')[0]}, thanks for contacting ${SITE.name}.`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle size={17} aria-hidden="true" /> WhatsApp
+                  </a>
+                  {selected.email && (
+                    <a className="admin-button admin-button-outline" href={`mailto:${selected.email}`}>
+                      <Mail size={17} aria-hidden="true" /> Email
+                    </a>
+                  )}
+                  <button type="button" className="admin-button admin-button-outline" onClick={() => copyNumber(selected.phone)}>
+                    {copyMessage === 'Number copied.' ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+                    {copyMessage === 'Number copied.' ? 'Copied' : 'Copy number'}
                   </button>
                 </div>
-              </li>
-            )
-          })}
-        </ul>
+                {copyMessage && <p className="admin-status-message" role="status">{copyMessage}</p>}
+                <dl className="admin-contact-facts">
+                  <div><dt>Mobile</dt><dd>{selected.phone}</dd></div>
+                  {selected.email && <div><dt>Email</dt><dd>{selected.email}</dd></div>}
+                  <div><dt>Suburb</dt><dd>{selectedSuburb}</dd></div>
+                  <div><dt>Where it came from</dt><dd>{selectedSource}</dd></div>
+                </dl>
+
+                {callbackAnswers ? (
+                  <CallbackTiles enquiry={selected} answers={callbackAnswers} />
+                ) : selected.concern ? (
+                  <div className="admin-message-box">
+                    <h3>Message</h3>
+                    <p>{selected.concern}</p>
+                  </div>
+                ) : null}
+
+                {selected.called_at && (
+                  <p className="admin-called-note">Called {new Date(selected.called_at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                )}
+                {actionMessage && <p className="admin-status-message" role="status">{actionMessage}</p>}
+                <button
+                  type="button"
+                  className={`admin-button ${selected.called_at ? 'admin-button-outline' : 'admin-button-orange'}`}
+                  disabled={updatingId === selected.id}
+                  onClick={() => setCalled(selected, !selected.called_at)}
+                >
+                  {updatingId === selected.id ? 'Saving…' : selected.called_at ? 'Move back to To call' : 'Mark as called'}
+                </button>
+              </>
+            )}
+          </section>
+        </div>
       </main>
-    </div>
+    </AdminShell>
   )
 }
