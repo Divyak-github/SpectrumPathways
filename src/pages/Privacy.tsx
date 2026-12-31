@@ -24,7 +24,7 @@ const buildSections = (details: PrivacyContent): Section[] => [
         <p>We collect only what we reasonably need. Depending on how you deal with us, this may include:</p>
         <ul>
           <li><strong>Contact details:</strong> your name, email, phone number, suburb or address, and your relationship to the child.</li>
-          <li><strong>Enquiry details:</strong> your child’s age group, the service you are interested in, and what you tell us in a message.</li>
+          <li><strong>Enquiry details:</strong> your child’s age group, the service you are interested in, and what you tell us in a message, including WhatsApp messages.</li>
           <li><strong>Service details:</strong> your child’s name, date of birth, goals, appointments, session notes and progress.</li>
           <li><strong>Health and disability information:</strong> diagnoses, assessments, reports, medicines and support needs. This is sensitive information.</li>
           <li><strong>Funding and payment details:</strong> invoices, payments, and NDIS number and plan details where they are relevant.</li>
@@ -40,7 +40,8 @@ const buildSections = (details: PrivacyContent): Section[] => [
     title: "How we collect information",
     body: (
       <>
-        <p>Where we can, we collect information directly from you, through our website, by phone or email, on forms, or during appointments. With your consent, or where the law allows, we may also collect it from other people involved in your child’s care, such as a doctor, therapist, school, early childhood service, plan manager or support coordinator.</p>
+        <p>Where we can, we collect information directly from you, through our website, by phone, email or WhatsApp, on forms, or during appointments. With your consent, or where the law allows, we may also collect it from other people involved in your child’s care, such as a doctor, therapist, school, early childhood service, plan manager or support coordinator.</p>
+        <p>WhatsApp is an optional way to communicate with us. We may use it to respond to enquiries and coordinate communication. WhatsApp is a third-party service with its own privacy policy and terms. Please do not send health information, medical details or reports through WhatsApp. If we need these, we will arrange a safer way to receive them.</p>
         <p>If you give us information about someone else, such as another parent, please let them know and show them this policy.</p>
         <p>You can make a general enquiry without giving your name. We usually cannot provide a service without knowing who you and your child are. If you choose not to give us information we need, we may not be able to provide some or all of our services.</p>
       </>
@@ -85,7 +86,7 @@ const buildSections = (details: PrivacyContent): Section[] => [
         <ul>
           <li>health, education and support professionals involved in your child’s care, where you agree or the law allows</li>
           <li>the NDIA, your plan manager or your support coordinator, where this relates to your child’s supports</li>
-          <li>businesses that help us operate, such as website, email, booking, records and payment providers</li>
+          <li>businesses that help us operate, such as website, email, messaging (including WhatsApp), booking, records and payment providers</li>
           <li>our professional advisers and insurers</li>
           <li>government agencies, regulators, courts or police, where the law requires or allows it</li>
           <li>emergency services or child protection, where someone’s safety may be at risk.</li>
