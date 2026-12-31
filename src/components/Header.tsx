@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, Clock, LogIn, Mail, Menu, MessageCircle, Phone, X } from 'lucide-react'
+import { ChevronDown, Clock, Mail, Menu, MessageCircle, Phone, X } from 'lucide-react'
 import { SITE } from '../config'
 import { useContent, useWaLink } from '../lib/content'
 import Logo from './Logo'
@@ -105,9 +105,6 @@ export default function Header() {
 
           <div className="hidden items-center gap-3 text-sm lg:flex">
             <a href={wa()} className="inline-flex items-center gap-1 rounded-full bg-green px-4 py-2 font-semibold text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp</a>
-            <Link to="/admin/login" className="inline-flex items-center gap-1 rounded-full border border-green px-4 py-2 font-semibold text-green transition hover:bg-green hover:text-cream">
-              <LogIn size={16} aria-hidden="true" /> Admin Login
-            </Link>
           </div>
 
           <button
@@ -126,9 +123,6 @@ export default function Header() {
               {layout.header.navOrder.map(mobileMenuItem)}
               <div className="flex flex-col gap-2 pt-3">
                 <a href={wa()} className="inline-flex items-center justify-center gap-1 rounded-full bg-green px-4 py-2.5 text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp us</a>
-                <Link to="/admin/login" className="inline-flex items-center justify-center gap-1 rounded-full border border-green px-4 py-2.5 text-green transition hover:bg-green hover:text-cream">
-                  <LogIn size={16} aria-hidden="true" /> Admin Login
-                </Link>
               </div>
             </div>
           </nav>

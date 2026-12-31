@@ -8,12 +8,13 @@ import { useWaLink } from '../lib/content'
 export default function Layout() {
   const { pathname } = useLocation()
   const wa = useWaLink()
+  const fullWidthPage = ['/', '/sensory-gym', '/speech-pathology', '/callback', '/about', '/family-guidance', '/contact', '/intake-form'].includes(pathname)
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 
   return (
     <div className="flex min-h-screen flex-col bg-mist font-body text-brand">
       <Header />
-      <main id="main" className={`w-full flex-1 ${pathname === '/' || pathname === '/sensory-gym' || pathname === '/speech-pathology' || pathname === '/callback' ? 'max-w-none px-0 py-0' : 'mx-auto max-w-[1140px] px-4 py-12 md:py-16'}`}><Outlet /></main>
+      <main id="main" className={`w-full flex-1 ${fullWidthPage ? 'max-w-none px-0 py-0' : 'mx-auto max-w-[1140px] px-4 py-12 md:py-16'}`}><Outlet /></main>
       <Footer />
       {pathname !== '/callback' && (
         <a
