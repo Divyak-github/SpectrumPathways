@@ -9,6 +9,14 @@ import { SERVICE_PLACES, SERVICE_PLACES_TITLE, useContent, useWaLink } from '../
 const noEnquiryOrRelatedServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology']
 const noEnquiryServices = noEnquiryOrRelatedServices
 const heroConsultationServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology']
+const occupationalTherapyConcerns = [
+  { image: '/images/busy-mornings.svg', label: 'Busy mornings' },
+  { image: '/images/fussy-eating.svg', label: 'Fussy eating' },
+  { image: '/images/handwriting.svg', label: 'Handwriting' },
+  { image: '/images/itchy-clothes.svg', label: 'Itchy clothes' },
+  { image: '/images/big-feelings.svg', label: 'Big feelings' },
+  { image: '/images/joining-in.svg', label: 'Joining in at school' },
+]
 
 export default function ServicePage() {
   const { slug } = useParams()
@@ -23,10 +31,11 @@ export default function ServicePage() {
   const benefits = service.benefits.filter((card) => card.title && card.text)
   const steps = service.steps.filter((card) => card.title && card.text)
   const faqs = service.faqs.filter((faq) => faq.question && faq.answer)
+  const isOccupationalTherapy = service.slug === 'occupational-therapy'
 
   const sections: Record<string, JSX.Element | null> = {
     points: (
-      <div className="space-y-10">
+      <div className={isOccupationalTherapy ? 'space-y-[52px]' : 'space-y-10'}>
         {service.trust.length > 0 && (
           <ul className="flex flex-wrap justify-center gap-3 border-y border-sage py-5">
             {service.trust.map((item) => (
@@ -35,7 +44,29 @@ export default function ServicePage() {
           </ul>
         )}
 
-        {(help.length > 0 || service.helpTitle || service.helpIntro) && (
+        {isOccupationalTherapy ? (
+          <section className="bg-cream">
+            <div className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
+              <div>
+                <h2 className="font-display font-bold leading-tight">{service.helpTitle || 'We come to your child, and go at their pace.'}</h2>
+                <p className="mt-3 !text-base !leading-[1.6]">{service.helpIntro || 'Does any of this sound familiar? Share your top concerns and we’ll start there.'}</p>
+              </div>
+              <Link to="/callback" className="inline-flex min-h-12 flex-none items-center justify-center rounded-full bg-green px-6 font-semibold text-cream">
+                Share your concerns
+              </Link>
+            </div>
+            <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
+              {occupationalTherapyConcerns.map((concern) => (
+                <li key={concern.label} className="text-center">
+                  <img src={concern.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                  <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
+                    {concern.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (help.length > 0 || service.helpTitle || service.helpIntro) && (
           <section className="grid items-start gap-6 rounded-2xl border border-sage bg-cream p-6 md:grid-cols-2 md:gap-10">
             <div>
               <h2 className="font-display text-xl font-bold leading-tight md:text-2xl">{service.helpTitle || `What ${service.nav} can help with`}</h2>
