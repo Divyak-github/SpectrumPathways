@@ -91,17 +91,6 @@ export default function Home() {
         </div>
       </section>
     ),
-    about: (
-      <section key="about" className="home-content grid items-center gap-8 md:grid-cols-2">
-        <div>
-          <h2 className="font-display font-bold">{home.aboutHeading}</h2>
-          {home.aboutBody.split(/\n\s*\n/).map((p, i) => <p key={i} className="mt-4 max-w-xl">{p}</p>)}
-        </div>
-        {home.aboutImage && (
-          <ServiceImage src={home.aboutImage} alt={home.aboutAlt} label={home.aboutHeading} className="aspect-[4/3] w-full rounded-[20px]" />
-        )}
-      </section>
-    ),
     childNeeds: (
       <section key="childNeeds" className="home-content">
         <h2 className="font-display font-bold">What does your child need help with?</h2>

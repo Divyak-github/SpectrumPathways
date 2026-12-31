@@ -3,11 +3,18 @@
 // with the latest saved content. The deploy hook URL stays here as a secret and never reaches the browser.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const SITE_URL = Deno.env.get('SITE_URL') ?? 'https://www.spectrumpathways.com'
+const SITE_URL = (Deno.env.get('SITE_URL') ?? 'https://www.spectrumpathways.com.au').replace(/\/+$/, '')
+const SITE_ORIGINS = new Set([
+  SITE_URL,
+  SITE_URL.replace('://www.', '://'),
+  'https://www.spectrumpathways.com.au',
+  'https://spectrumpathways.com.au',
+])
 
 function corsFor(req: Request) {
   const origin = req.headers.get('Origin') ?? ''
-  const allowed = origin === SITE_URL || origin === SITE_URL.replace('://www.', '://') || origin.startsWith('http://localhost')
+  const isLocalhost = /^http:\/\/localhost(?::\d+)?$/.test(origin)
+  const allowed = SITE_ORIGINS.has(origin) || isLocalhost
   return {
     'Access-Control-Allow-Origin': allowed ? origin : SITE_URL,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

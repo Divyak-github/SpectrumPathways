@@ -1620,8 +1620,7 @@ textarea.admin-field-control {
   background: #FAF8F2;
 }
 
-.admin-home-preview-banner,
-.admin-home-preview-about {
+.admin-home-preview-banner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 120px;
   align-items: center;
@@ -1631,14 +1630,12 @@ textarea.admin-field-control {
   background: #E1ECDC;
 }
 
-.admin-home-preview-banner strong,
-.admin-home-preview-about strong {
+.admin-home-preview-banner strong {
   color: #006553;
   font: 600 15px/1.3 Poppins, sans-serif;
 }
 
-.admin-home-preview-banner p,
-.admin-home-preview-about p {
+.admin-home-preview-banner p {
   overflow: hidden;
   display: -webkit-box;
   margin: 5px 0 0;
@@ -1648,8 +1645,7 @@ textarea.admin-field-control {
   -webkit-line-clamp: 3;
 }
 
-.admin-home-preview-banner img,
-.admin-home-preview-about img {
+.admin-home-preview-banner img {
   width: 100%;
   height: 72px;
   border-radius: 10px;
@@ -1833,8 +1829,7 @@ textarea.admin-field-control {
     height: 34px;
   }
 
-  .admin-home-preview-banner,
-  .admin-home-preview-about {
+  .admin-home-preview-banner {
     grid-template-columns: minmax(0, 1fr) 78px;
     padding: 10px;
   }

@@ -29,7 +29,7 @@ const DEFAULT_OPEN_PANELS = [
   'privacy-details',
 ]
 const CONTENT_TABS: { id: EditorTab; label: string; description: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'Home page', description: 'Banner and about content', icon: Home },
+  { id: 'home', label: 'Home page', description: 'Homepage banner content', icon: Home },
   { id: 'services', label: 'Services', description: 'Service pages and details', icon: Briefcase },
   { id: 'callback', label: 'Call back form', description: 'Questions and answer choices', icon: Phone },
   { id: 'contact', label: 'Contact and footer', description: 'Business details and footer text', icon: Contact },
@@ -39,7 +39,6 @@ const CONTENT_TABS: { id: EditorTab; label: string; description: string; icon: L
 ]
 const HOME_LABELS: Record<string, string> = {
   hero: 'Hero banner (always shown)',
-  about: 'About block',
   services: 'Service cards',
   howItWorks: 'How it works',
   childNeeds: 'What does your child need help with?',
@@ -423,6 +422,11 @@ export default function AdminContent() {
   const uid = session.data.user.id
   const defaults = toDrafts(mergeContent({}))
   const cur = d.services.find((s) => s.key === sel) ?? d.services[0]
+  const isOccupationalTherapy = cur.slug === 'occupational-therapy'
+  const isSensoryGym = cur.slug === 'sensory-gym'
+  const isSpeechPathology = cur.slug === 'speech-pathology'
+  const isFunctionalNutrition = cur.slug === 'functional-nutrition'
+  const usesGenericServicePage = !isOccupationalTherapy && !isSensoryGym && !isSpeechPathology && !isFunctionalNutrition
   const activeTab = CONTENT_TABS.find((item) => item.id === tab) ?? CONTENT_TABS[0]
 
   async function run(
@@ -728,20 +732,7 @@ export default function AdminContent() {
                         <div><strong>{d.home.headline || 'Your headline'}</strong><p>{d.home.subline || 'Your supporting line'}</p></div>
                         <img src={d.home.heroImage || HOME_DEFAULTS.heroImage} alt={d.home.heroAlt} />
                       </div>
-                      <div className="admin-home-preview-about">
-                        <div><strong>{d.home.aboutHeading || 'About heading'}</strong><p>{d.home.aboutBody || 'Your about text'}</p></div>
-                        {d.home.aboutImage && <img src={d.home.aboutImage} alt={d.home.aboutAlt} />}
-                      </div>
                     </section>
-                  </>,
-                )}
-                {editorPanel('home-about', 'About block', 'Heading, text and optional picture',
-                  <>
-                    <p className="admin-panel-hint">Switch this block on in Page layout to show it on the homepage.</p>
-                    <Field label="Heading" max={80} value={d.home.aboutHeading} onChange={(v) => setD({ ...d, home: { ...d.home, aboutHeading: v } })} />
-                    <Field label="Text" textarea rows={5} max={1500} hint="Leave a blank line between paragraphs." value={d.home.aboutBody} onChange={(v) => setD({ ...d, home: { ...d.home, aboutBody: v } })} />
-                    <ImageField label="Picture (optional)" folder="about" fallback="" fallbackLabel="Remove picture" value={d.home.aboutImage} onChange={(v) => setD({ ...d, home: { ...d.home, aboutImage: v } })} />
-                    <Field label="Describe the picture" value={d.home.aboutAlt} onChange={(v) => setD({ ...d, home: { ...d.home, aboutAlt: v } })} />
                   </>,
                 )}
               </>
@@ -786,26 +777,28 @@ export default function AdminContent() {
                   <button type="button" onClick={removeService} className="admin-small-link is-danger"><Trash2 size={14} aria-hidden="true" /> Remove this service</button>
                 </>,
               )}
-              {editorPanel('service-top', 'Top of the page', 'Heading, introduction, main points and picture',
+              {editorPanel('service-top', 'Top of the page',
+                isSpeechPathology ? 'Picture used on the page and in service links' : 'Page heading, introduction and picture',
                 <>
-                  <Field label="Heading" max={120} value={cur.h1} onChange={(v) => updCur({ h1: v })} />
-                  <Field label="Introduction" textarea max={400} value={cur.intro} onChange={(v) => updCur({ intro: v })} />
-                  <Field label="Main points" textarea rows={5} max={800} hint="One point per line." value={cur.points} onChange={(v) => updCur({ points: v })} />
-                  <ImageField label="Picture" folder={`services/${cur.slug || 'service'}`} fallback={defaults.services.find((item) => item.slug === cur.slug)?.image ?? ''}
+                {!isSpeechPathology && <Field label="Heading" max={120} value={cur.h1} onChange={(v) => updCur({ h1: v })} />}
+                {!isSpeechPathology && <Field label="Introduction" textarea max={400} value={cur.intro} onChange={(v) => updCur({ intro: v })} />}
+                {usesGenericServicePage && <Field label="Main points" textarea rows={5} max={800} hint="One point per line." value={cur.points} onChange={(v) => updCur({ points: v })} />}
+                <ImageField label={isOccupationalTherapy || usesGenericServicePage ? 'Picture' : 'Picture used in service links'} folder={`services/${cur.slug || 'service'}`} fallback={defaults.services.find((item) => item.slug === cur.slug)?.image ?? ''}
                     fallbackLabel={defaults.services.some((item) => item.slug === cur.slug) ? 'Use the default picture' : 'Remove picture'} value={cur.image} onChange={(v) => updCur({ image: v })} />
-                  <Field label="Describe the picture" hint="Read aloud by screen readers." value={cur.imageAlt} onChange={(v) => updCur({ imageAlt: v })} />
+                {!isSpeechPathology && <Field label="Describe the picture" hint="Read aloud by screen readers." value={cur.imageAlt} onChange={(v) => updCur({ imageAlt: v })} />}
                 </>,
               )}
-              {editorPanel('service-help', 'What we can help with', 'Reassurance, highlights and help list',
+              {editorPanel('service-help', 'What we can help with',
+                isSensoryGym ? 'Reassurance and activities' : isSpeechPathology ? 'Reassurance and section information' : 'Reassurance and page content',
                 <>
-                  <Field label="Short reassurance" max={160} value={cur.reassurance} onChange={(v) => updCur({ reassurance: v })} />
-                  <Field label="Highlights" textarea rows={3} max={500} hint="One short highlight per line." value={cur.trust} onChange={(v) => updCur({ trust: v })} />
-                  <Field label="Section heading" max={120} value={cur.helpTitle} onChange={(v) => updCur({ helpTitle: v })} />
-                  <Field label="Introduction" textarea rows={2} max={300} value={cur.helpIntro} onChange={(v) => updCur({ helpIntro: v })} />
-                  <Field label="Help list" textarea rows={5} max={1000} hint="One point per line. If left blank, the existing main points are used." value={cur.help} onChange={(v) => updCur({ help: v })} />
+                  {!isSpeechPathology && <Field label="Short reassurance" max={160} value={cur.reassurance} onChange={(v) => updCur({ reassurance: v })} />}
+                  {(isOccupationalTherapy || usesGenericServicePage) && <Field label="Highlights" textarea rows={3} max={500} hint="One short highlight per line." value={cur.trust} onChange={(v) => updCur({ trust: v })} />}
+                  {!isSensoryGym && <Field label="Section heading" max={120} value={cur.helpTitle} onChange={(v) => updCur({ helpTitle: v })} />}
+                  {!isSensoryGym && <Field label="Introduction" textarea rows={2} max={300} value={cur.helpIntro} onChange={(v) => updCur({ helpIntro: v })} />}
+                  {(isSensoryGym || isFunctionalNutrition || usesGenericServicePage) && <Field label="Help list" textarea rows={5} max={1000} hint="One point per line. If left blank, the existing main points are used." value={cur.help} onChange={(v) => updCur({ help: v })} />}
                 </>,
               )}
-              {editorPanel('service-benefits', 'Benefits and steps', 'Both section headings and their cards',
+              {(isOccupationalTherapy || usesGenericServicePage) && editorPanel('service-benefits', 'Benefits and steps', 'Both section headings and their cards',
                 <>
                   <Field label="Benefits heading" max={120} value={cur.benefitsTitle} onChange={(v) => updCur({ benefitsTitle: v })} />
                   <CardsEditor label="Benefit" cards={cur.benefits} onChange={(benefits) => updCur({ benefits })} />
@@ -813,9 +806,13 @@ export default function AdminContent() {
                   <CardsEditor label="Step" cards={cur.steps} onChange={(steps) => updCur({ steps })} />
                 </>,
               )}
-              {editorPanel('service-questions', 'Questions parents ask', 'Heading, questions and answers',
+              {isFunctionalNutrition && editorPanel('service-benefits', 'Section heading', 'Heading above the food illustration',
+                <Field label="Heading" max={120} value={cur.benefitsTitle} onChange={(v) => updCur({ benefitsTitle: v })} />,
+              )}
+              {editorPanel('service-questions', 'Questions parents ask',
+                isSensoryGym || isSpeechPathology ? 'Questions and answers' : 'Heading, questions and answers',
                 <>
-                  <Field label="Heading" max={120} value={cur.faqsTitle} onChange={(v) => updCur({ faqsTitle: v })} />
+                  {!isSensoryGym && !isSpeechPathology && <Field label="Heading" max={120} value={cur.faqsTitle} onChange={(v) => updCur({ faqsTitle: v })} />}
                   <CardsEditor label="Question" titleLabel="Question" textLabel="Answer" cards={cur.faqs} onChange={(faqs) => updCur({ faqs })} />
                 </>,
               )}

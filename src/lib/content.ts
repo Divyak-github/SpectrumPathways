@@ -27,10 +27,6 @@ export const HOME_DEFAULTS = {
   subline: 'Guidance for parents and therapy for children with autism, developmental delay and other disabilities. We are based in Melbourne’s south-east and opening soon.',
   heroImage: '/images/spectrum-pathways-hero-rounded-hills.svg',
   heroAlt: 'An adult and child walking together across rolling hills, surrounded by symbols of support.',
-  aboutHeading: 'About us',
-  aboutBody: 'Tell families about your centre, your team and your approach.',
-  aboutImage: '',
-  aboutAlt: '',
 }
 export const FOOTER_DEFAULTS = {
   ctaHeadline: "Your child's journey starts here",
@@ -199,7 +195,7 @@ function mergeServices(raw: unknown): Service[] {
 }
 
 // ---- page layout: section order, visibility and a few display options ----
-const HOME_SECTIONS: readonly string[] = ['hero', 'childNeeds', 'services', 'howItWorks', 'commonQuestions', 'closingCta', 'about']
+const HOME_SECTIONS: readonly string[] = ['hero', 'childNeeds', 'services', 'howItWorks', 'commonQuestions', 'closingCta']
 const SERVICE_SECTIONS: readonly string[] = ['points', 'enquiry', 'others']
 const HEADER_ITEMS: readonly string[] = ['home', 'about', 'family-guidance', 'services', 'contact', 'intake']
 const mergeOrder = (def: readonly string[], v: unknown) => {
@@ -216,7 +212,7 @@ function mergeLayout(l: Raw = {}) {
   return {
     home: {
       order: mergeOrder(HOME_SECTIONS, l.home?.order),
-      hidden: mergeHidden(['about'], HOME_SECTIONS, l.home?.hidden, ['hero']),
+      hidden: mergeHidden([], HOME_SECTIONS, l.home?.hidden, ['hero']),
       heroImage: oneOf<'right' | 'left' | 'none'>('right', ['right', 'left', 'none'], l.home?.heroImage),
     },
     servicePage: {
@@ -263,10 +259,6 @@ export function mergeContent(o: Overrides = {}) {
     subline: str(HOME_DEFAULTS.subline, h.subline),
     heroImage: safeImg(HOME_DEFAULTS.heroImage, h.heroImage),
     heroAlt: str(HOME_DEFAULTS.heroAlt, h.heroAlt),
-    aboutHeading: str(HOME_DEFAULTS.aboutHeading, h.aboutHeading),
-    aboutBody: str(HOME_DEFAULTS.aboutBody, h.aboutBody),
-    aboutImage: safeImg('', h.aboutImage),
-    aboutAlt: str('', h.aboutAlt),
   }
   const f = o.footer ?? {}
   const footer = {
