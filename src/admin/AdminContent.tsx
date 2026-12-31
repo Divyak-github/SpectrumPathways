@@ -7,7 +7,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { SITE } from '../config'
 import {
-  BRAND_DEFAULTS, HOME_DEFAULTS, PRIVACY_DEFAULTS, RESERVED_SLUGS, mergeContent, publishSite, resetSection, saveSection, slugOk, slugify, uploadImage, uploadLogo,
+  BRAND_DEFAULTS, HOME_DEFAULTS, PRIVACY_DEFAULTS, RESERVED_SLUGS, SERVICE_DEFAULTS_VERSION, mergeContent, publishSite, resetSection, saveSection, slugOk, slugify, uploadImage, uploadLogo,
   useContentQuery, type CallbackContent, type PrivacyContent, type ServiceTextCard, type SiteContent,
 } from '../lib/content'
 import { useIdleSignOut } from './useIdleSignOut'
@@ -35,8 +35,7 @@ type SvcDraft = {
   stepsTitle: string; steps: ServiceTextCard[]; faqsTitle: string; faqs: ServiceTextCard[]
 }
 type Layout = SiteContent['layout']
-type CallbackDraft = Omit<CallbackContent, 'ndisOptions' | 'fundingOptions' | 'serviceOptions' | 'ageOptions' | 'callTimeOptions'> & {
-  ndisOptions: string
+type CallbackDraft = Omit<CallbackContent, 'fundingOptions' | 'serviceOptions' | 'ageOptions' | 'callTimeOptions'> & {
   fundingOptions: string
   serviceOptions: string
   ageOptions: string
@@ -68,7 +67,6 @@ function toDrafts(c: SiteContent): Drafts {
     privacy: { ...c.privacy },
     layout: clone(c.layout),
     callback: {
-      ndisQuestion: c.callback.ndisQuestion, ndisOptions: c.callback.ndisOptions.join('\n'),
       fundingQuestion: c.callback.fundingQuestion, fundingOptions: c.callback.fundingOptions.join('\n'),
       serviceQuestion: c.callback.serviceQuestion, serviceOptions: c.callback.serviceOptions.join('\n'),
       ageQuestion: c.callback.ageQuestion, ageOptions: c.callback.ageOptions.join('\n'),
@@ -331,6 +329,7 @@ export default function AdminContent() {
     if (hasIncompleteCard) return fail('Complete or remove each started Page 2 card, step, and FAQ before saving.')
     return run(async () => {
       await saveSection('services', list.map((s) => ({
+        serviceDefaultsVersion: SERVICE_DEFAULTS_VERSION,
         slug: s.slug, nav: s.nav.trim(), title: s.title, description: s.description, h1: s.h1, intro: s.intro,
         points: s.points.split('\n').map((x) => x.trim()).filter(Boolean), image: s.image, imageAlt: s.imageAlt, accent: s.accent, visible: s.visible,
         reassurance: s.reassurance.trim(), trust: s.trust.split('\n').map((x) => x.trim()).filter(Boolean),
@@ -351,7 +350,7 @@ export default function AdminContent() {
   const savePrivacy = () => run(() => saveSection('privacy', d.privacy, uid))
   function saveCallback() {
     const c = d!.callback
-    const optionFields = ['ndisOptions', 'fundingOptions', 'serviceOptions', 'ageOptions', 'callTimeOptions'] as const
+    const optionFields = ['fundingOptions', 'serviceOptions', 'ageOptions', 'callTimeOptions'] as const
     const options = Object.fromEntries(optionFields.map((key) => [
       key,
       c[key].split('\n').map((line) => line.trim()).filter(Boolean),
@@ -361,7 +360,7 @@ export default function AdminContent() {
       return fail('Answer choices must be unique within each question.')
     }
     const labels = [
-      c.ndisQuestion, c.fundingQuestion, c.serviceQuestion, c.ageQuestion, c.nameLabel,
+      c.fundingQuestion, c.serviceQuestion, c.ageQuestion, c.nameLabel,
       c.phoneLabel, c.emailLabel, c.suburbLabel, c.callTimeQuestion,
     ]
     if (labels.some((label) => !label.trim())) return fail('Every callback question and contact field needs a label.')
@@ -549,24 +548,24 @@ export default function AdminContent() {
 
           {tab === 'callback' && (<>
             <p className="text-base leading-relaxed text-green">Edit the callback form's questions, contact field labels and answer choices. Put each answer choice on its own line.</p>
-            <h2 className="font-display text-lg font-bold">Question 1: NDIS participant</h2>
-            <Field label="Question" max={160} value={d.callback.ndisQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, ndisQuestion: v } })} />
-            <Field label="Answer choices" textarea rows={3} max={600} hint="One choice per line." value={d.callback.ndisOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, ndisOptions: v } })} />
-
-            <hr className="border-sage" />
-            <h2 className="font-display text-lg font-bold">Question 2: Funding</h2>
-            <Field label="Question" max={160} value={d.callback.fundingQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, fundingQuestion: v } })} />
-            <Field label="Answer choices" textarea rows={3} max={600} hint="One choice per line." value={d.callback.fundingOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, fundingOptions: v } })} />
-
-            <hr className="border-sage" />
-            <h2 className="font-display text-lg font-bold">Question 3: Service interest</h2>
+            <h2 className="font-display text-lg font-bold">Question 1: What would you like help with?</h2>
             <Field label="Question" max={160} value={d.callback.serviceQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, serviceQuestion: v } })} />
-            <Field label="Answer choices" textarea rows={5} max={1000} hint="One choice per line." value={d.callback.serviceOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, serviceOptions: v } })} />
+            <Field label="Answer choices" textarea rows={5} max={1000} hint="One choice per line. New choices use the default picture." value={d.callback.serviceOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, serviceOptions: v } })} />
 
             <hr className="border-sage" />
-            <h2 className="font-display text-lg font-bold">Question 4: Child's age group</h2>
+            <h2 className="font-display text-lg font-bold">Question 2: How old is your child?</h2>
             <Field label="Question" max={160} value={d.callback.ageQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, ageQuestion: v } })} />
             <Field label="Answer choices" textarea rows={4} max={800} hint="One choice per line." value={d.callback.ageOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, ageOptions: v } })} />
+
+            <hr className="border-sage" />
+            <h2 className="font-display text-lg font-bold">Question 3: How will you pay for support?</h2>
+            <Field label="Question" max={160} value={d.callback.fundingQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, fundingQuestion: v } })} />
+            <Field label="Answer choices" textarea rows={4} max={800} hint="One choice per line. New choices use the default picture." value={d.callback.fundingOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, fundingOptions: v } })} />
+
+            <hr className="border-sage" />
+            <h2 className="font-display text-lg font-bold">Question 4: When should we call?</h2>
+            <Field label="Question" max={160} value={d.callback.callTimeQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, callTimeQuestion: v } })} />
+            <Field label="Answer choices" textarea rows={3} max={600} hint="One choice per line." value={d.callback.callTimeOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, callTimeOptions: v } })} />
 
             <hr className="border-sage" />
             <h2 className="font-display text-lg font-bold">Question 5: Contact details</h2>
@@ -576,8 +575,6 @@ export default function AdminContent() {
               <Field label="Email field label" max={80} value={d.callback.emailLabel} onChange={(v) => setD({ ...d, callback: { ...d.callback, emailLabel: v } })} />
               <Field label="Suburb field label" max={80} value={d.callback.suburbLabel} onChange={(v) => setD({ ...d, callback: { ...d.callback, suburbLabel: v } })} />
             </div>
-            <Field label="Call-time question" max={160} value={d.callback.callTimeQuestion} onChange={(v) => setD({ ...d, callback: { ...d.callback, callTimeQuestion: v } })} />
-            <Field label="Call-time answer choices" textarea rows={3} max={600} hint="One choice per line." value={d.callback.callTimeOptions} onChange={(v) => setD({ ...d, callback: { ...d.callback, callTimeOptions: v } })} />
             <SaveBar onSave={saveCallback} onReset={() => reset(['callback'], () => setD({ ...d, callback: defaults.callback }), 'the callback form questions and choices')} />
           </>)}
 

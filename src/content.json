@@ -63,5 +63,22 @@
     "image": "/images/sensory-gym.svg",
     "imageAlt": "A hammock, swing, climbing wall and obstacle course with a tunnel and stepping stones",
     "accent": "#F49401"
+  },
+  {
+    "slug": "functional-nutrition",
+    "nav": "Functional nutrition",
+    "title": "Functional Nutrition for Children | Spectrum Pathways",
+    "description": "Child occupational therapy for everyday skills, play and sensory needs. Book an assessment with Spectrum Pathways.",
+    "h1": "Occupational therapy for children",
+    "intro": "Support with everyday skills such as handwriting, dressing, play and sensory regulation, shaped around your child's goals.",
+    "points": [
+      "Initial assessment and goal setting",
+      "Fine-motor and self-care skill practice",
+      "Strategies for home and school",
+      "Regular progress reviews"
+    ],
+    "image": "/images/functional-nutrition.svg",
+    "imageAlt": "A bowl of vegetables, fruit and avocado",
+    "accent": "#00937E"
   }
 ]

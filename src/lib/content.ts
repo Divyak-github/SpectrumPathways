@@ -53,7 +53,6 @@ export const PRIVACY_DEFAULTS: PrivacyContent = {
 }
 
 export type CallbackContent = {
-  ndisQuestion: string; ndisOptions: string[]
   fundingQuestion: string; fundingOptions: string[]
   serviceQuestion: string; serviceOptions: string[]
   ageQuestion: string; ageOptions: string[]
@@ -61,20 +60,18 @@ export type CallbackContent = {
   callTimeQuestion: string; callTimeOptions: string[]
 }
 export const CALLBACK_DEFAULTS: CallbackContent = {
-  ndisQuestion: 'Is your child an NDIS participant?',
-  ndisOptions: ['Yes', 'Application in progress', 'Not yet'],
-  fundingQuestion: 'How is the therapy funded?',
-  fundingOptions: ['Plan-managed NDIS', 'Self-managed NDIS', 'Private, or not sure'],
-  serviceQuestion: 'What are you looking for?',
-  serviceOptions: ['Speech Pathology', 'Occupational Therapy', 'Behaviour Therapy', 'Early Intervention', 'More than one', 'Not sure yet'],
-  ageQuestion: "What is your child's age group?",
-  ageOptions: ['Under 3', '3-5', '6-8', '9-12', '13 or over'],
+  serviceQuestion: 'What would you like help with?',
+  serviceOptions: ['Speech pathology', 'Occupational therapy', 'Sensory gym', 'Functional nutrition', 'More than one', 'Not sure yet'],
+  ageQuestion: 'How old is your child?',
+  ageOptions: ['Under 3', '3 to 5', '6 to 8', '9 to 12', '13 or over'],
+  fundingQuestion: 'How will you pay for support?',
+  fundingOptions: ['Self-managed NDIS', 'Plan-managed NDIS', 'Applying for the NDIS', 'Private, or not sure'],
   nameLabel: 'Your name',
   phoneLabel: 'Mobile number',
-  emailLabel: 'Email',
+  emailLabel: 'Email (if you like)',
   suburbLabel: 'Suburb',
-  callTimeQuestion: 'Best time to call?',
-  callTimeOptions: ['Anytime', 'Morning', 'Afternoon'],
+  callTimeQuestion: 'When should we call?',
+  callTimeOptions: ['Morning', 'Afternoon', 'Anytime'],
 }
 
 type Raw = Record<string, any>
@@ -110,6 +107,7 @@ const digits = (d: string, v: unknown) => {
 
 // ---- services: an ordered list the admin can add to, reorder, hide and remove ----
 export const RESERVED_SLUGS = ['admin', 'about', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+export const SERVICE_DEFAULTS_VERSION = 1
 export const slugOk = (s: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 60 && !RESERVED_SLUGS.includes(s)
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 const hex = (d: string, v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
@@ -145,9 +143,32 @@ function fromBase(map: Record<string, Raw>): Service[] {
 
 function mergeServices(raw: unknown): Service[] {
   if (Array.isArray(raw)) {
+    if (!raw.length) return fromBase({})
+    const hasServiceDefaults = raw.some((item) => item?.serviceDefaultsVersion === SERVICE_DEFAULTS_VERSION)
+    const hasFunctionalNutrition = raw.some((item) =>
+      item?.slug === 'functional-nutrition' || (typeof item?.nav === 'string' && item.nav.trim().toLowerCase() === 'functional nutrition'),
+    )
+    const savedServices = [...raw]
+    if (!hasServiceDefaults && !hasFunctionalNutrition) {
+      const occupationalTherapy = raw.find((item) => item?.slug === 'occupational-therapy')
+      const template = occupationalTherapy && typeof occupationalTherapy === 'object'
+        ? occupationalTherapy
+        : base.find((service) => service.slug === 'functional-nutrition')
+      if (template) {
+        savedServices.push({
+          ...template,
+          slug: 'functional-nutrition',
+          nav: 'Functional nutrition',
+          title: 'Functional Nutrition for Children | Spectrum Pathways',
+          image: '/images/functional-nutrition.svg',
+          imageAlt: 'A bowl of vegetables, fruit and avocado',
+          visible: true,
+        })
+      }
+    }
     const seen = new Set<string>()
     const out: Service[] = []
-    for (const x of raw as Raw[]) {
+    for (const x of savedServices as Raw[]) {
       const nav = str('', x?.nav)
       const speechPathology = nav.toLowerCase() === 'speech pathology'
       const slug = speechPathology ? 'speech-pathology' : (typeof x?.slug === 'string' ? x.slug : '')
@@ -255,21 +276,28 @@ export function mergeContent(o: Overrides = {}) {
     ctaText: str(FOOTER_DEFAULTS.ctaText, f.ctaText),
   }
   const cb = o.callback ?? {}
+  const hasLegacyCallbackQuestions = 'ndisQuestion' in cb || 'ndisOptions' in cb
+  const savedCallback = hasLegacyCallbackQuestions ? {
+    ...cb,
+    ...CALLBACK_DEFAULTS,
+    nameLabel: cb.nameLabel,
+    phoneLabel: cb.phoneLabel,
+    emailLabel: cb.emailLabel,
+    suburbLabel: cb.suburbLabel,
+  } : cb
   const callback: CallbackContent = {
-    ndisQuestion: str(CALLBACK_DEFAULTS.ndisQuestion, cb.ndisQuestion),
-    ndisOptions: lines(CALLBACK_DEFAULTS.ndisOptions, cb.ndisOptions),
-    fundingQuestion: str(CALLBACK_DEFAULTS.fundingQuestion, cb.fundingQuestion),
-    fundingOptions: lines(CALLBACK_DEFAULTS.fundingOptions, cb.fundingOptions),
-    serviceQuestion: str(CALLBACK_DEFAULTS.serviceQuestion, cb.serviceQuestion),
-    serviceOptions: lines(CALLBACK_DEFAULTS.serviceOptions, cb.serviceOptions),
-    ageQuestion: str(CALLBACK_DEFAULTS.ageQuestion, cb.ageQuestion),
-    ageOptions: lines(CALLBACK_DEFAULTS.ageOptions, cb.ageOptions),
-    nameLabel: str(CALLBACK_DEFAULTS.nameLabel, cb.nameLabel),
-    phoneLabel: str(CALLBACK_DEFAULTS.phoneLabel, cb.phoneLabel),
-    emailLabel: str(CALLBACK_DEFAULTS.emailLabel, cb.emailLabel),
-    suburbLabel: str(CALLBACK_DEFAULTS.suburbLabel, cb.suburbLabel),
-    callTimeQuestion: str(CALLBACK_DEFAULTS.callTimeQuestion, cb.callTimeQuestion),
-    callTimeOptions: lines(CALLBACK_DEFAULTS.callTimeOptions, cb.callTimeOptions),
+    fundingQuestion: str(CALLBACK_DEFAULTS.fundingQuestion, savedCallback.fundingQuestion),
+    fundingOptions: lines(CALLBACK_DEFAULTS.fundingOptions, savedCallback.fundingOptions),
+    serviceQuestion: str(CALLBACK_DEFAULTS.serviceQuestion, savedCallback.serviceQuestion),
+    serviceOptions: lines(CALLBACK_DEFAULTS.serviceOptions, savedCallback.serviceOptions),
+    ageQuestion: str(CALLBACK_DEFAULTS.ageQuestion, savedCallback.ageQuestion),
+    ageOptions: lines(CALLBACK_DEFAULTS.ageOptions, savedCallback.ageOptions),
+    nameLabel: str(CALLBACK_DEFAULTS.nameLabel, savedCallback.nameLabel),
+    phoneLabel: str(CALLBACK_DEFAULTS.phoneLabel, savedCallback.phoneLabel),
+    emailLabel: str(CALLBACK_DEFAULTS.emailLabel, savedCallback.emailLabel),
+    suburbLabel: str(CALLBACK_DEFAULTS.suburbLabel, savedCallback.suburbLabel),
+    callTimeQuestion: str(CALLBACK_DEFAULTS.callTimeQuestion, savedCallback.callTimeQuestion),
+    callTimeOptions: lines(CALLBACK_DEFAULTS.callTimeOptions, savedCallback.callTimeOptions),
   }
   const p = o.privacy ?? {}
   const privacy: PrivacyContent = {
