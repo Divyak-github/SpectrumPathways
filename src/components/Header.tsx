@@ -105,6 +105,7 @@ export default function Header() {
 
           <div className="hidden items-center gap-3 text-sm lg:flex">
             <a href={wa()} className="inline-flex items-center gap-1 rounded-full bg-green px-4 py-2 font-semibold text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp</a>
+            <Link to="/admin/login" className="inline-flex items-center justify-center rounded-full border-2 border-green px-4 py-2 font-semibold text-green hover:bg-green hover:text-cream">Admin Login</Link>
           </div>
 
           <button
@@ -123,6 +124,7 @@ export default function Header() {
               {layout.header.navOrder.map(mobileMenuItem)}
               <div className="flex flex-col gap-2 pt-3">
                 <a href={wa()} className="inline-flex items-center justify-center gap-1 rounded-full bg-green px-4 py-2.5 text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp us</a>
+                <Link to="/admin/login" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-green px-4 py-2.5 text-green">Admin Login</Link>
               </div>
             </div>
           </nav>
