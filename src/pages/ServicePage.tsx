@@ -1,5 +1,6 @@
+import { Fragment } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, MessageCircle } from 'lucide-react'
+import { ArrowRight, Check, MessageCircle } from 'lucide-react'
 import Seo from '../components/Seo'
 import ServiceImage from '../components/ServiceImage'
 import EnquiryForm from '../components/EnquiryForm'
@@ -17,6 +18,37 @@ const occupationalTherapyConcerns = [
   { image: '/images/big-feelings.svg', label: 'Big feelings' },
   { image: '/images/joining-in.svg', label: 'Joining in at school' },
 ]
+const sensoryGymActivities = [
+  { image: '/images/swing.svg', label: 'Swing' },
+  { image: '/images/climb.svg', label: 'Climb' },
+  { image: '/images/jump.svg', label: 'Jump' },
+  { image: '/images/crawl.svg', label: 'Crawl' },
+  { image: '/images/balance.svg', label: 'Balance' },
+  { image: '/images/touch.svg', label: 'Touch' },
+]
+const speechPathologyConcerns = [
+  { image: '/images/finding-words.svg', label: 'Finding words' },
+  { image: '/images/being-understood.svg', label: 'Being understood' },
+  { image: '/images/understanding.svg', label: 'Understanding others' },
+  { image: '/images/following-instructions.svg', label: 'Following instructions' },
+  { image: '/images/using-pictures.svg', label: 'Using pictures' },
+  { image: '/images/connecting.svg', label: 'Connecting with others' },
+]
+const sensoryGymOtherCards = [
+  { slug: 'occupational-therapy', label: 'Occupational therapy', image: '/images/occupational-therapy.svg' },
+  { slug: 'speech-pathology', label: 'Speech pathology', image: '/images/speech-pathology.svg' },
+  { slug: 'functional-nutrition', label: 'Functional nutrition', image: '/images/functional-nutrition.svg' },
+]
+const speechPathologyPlaces = [
+  { image: '/images/home.svg', title: 'At home', text: 'Asking for a snack, playing together and bedtime stories.' },
+  { image: '/images/school.svg', title: 'At school', text: 'Joining in at group time and chatting in the playground.' },
+  { image: '/images/our-centre.svg', title: 'At our centre', text: 'Practising new words and ideas through play.' },
+]
+const speechPathologyOtherCards = [
+  { slug: 'sensory-gym', label: 'Sensory gym', image: '/images/sensory-gym-hammock.svg' },
+  { slug: 'occupational-therapy', label: 'Occupational therapy', image: '/images/occupational-therapy.svg' },
+  { slug: 'functional-nutrition', label: 'Functional nutrition', image: '/images/functional-nutrition.svg' },
+]
 
 export default function ServicePage() {
   const { slug } = useParams()
@@ -32,10 +64,173 @@ export default function ServicePage() {
   const steps = service.steps.filter((card) => card.title && card.text)
   const faqs = service.faqs.filter((faq) => faq.question && faq.answer)
   const isOccupationalTherapy = service.slug === 'occupational-therapy'
+  const isSensoryGym = service.slug === 'sensory-gym'
+  const isSpeechPathology = service.slug === 'speech-pathology'
+  const hasFullWidthBanner = isSensoryGym || isSpeechPathology
+  const sensoryGymFaqs = [...faqs]
+  const addSensoryFaq = (question: string, answer: string) => {
+    if (!sensoryGymFaqs.some((faq) => faq.question.trim().toLowerCase() === question.toLowerCase())) {
+      sensoryGymFaqs.push({ question, answer })
+    }
+  }
+  addSensoryFaq('Do I need a referral?', 'No referral is required to contact us. We can help you understand your options and next steps.')
+  addSensoryFaq('Can support be adapted for my child?', 'Yes. Sessions are shaped around your child’s needs, strengths, comfort and goals.')
+  const sensoryGymVisitItems = help.length > 0 ? help : [
+    "Activities matched to your child's sensory preferences",
+    'Therapist-guided sessions',
+    'A short parent debrief after each visit',
+  ]
+  const sensoryGymOtherServices = sensoryGymOtherCards.map((card) => ({
+    ...card,
+    service: services.find((item) => item.slug === card.slug),
+  }))
+  const speechPathologyFaqs = [...faqs]
+  if (!speechPathologyFaqs.length) {
+    speechPathologyFaqs.push({
+      question: 'How soon can my child start speaking in sentences?',
+      answer: 'Every child is different and has different needs. We assess and tailor our plans to suit your child’s pace, and set realistic goals to work towards together.',
+    })
+  }
+  for (const faq of [
+    { question: 'Do I need a referral?', answer: 'No referral is required to contact us. We can help you understand your options and next steps.' },
+    { question: 'Can support be adapted for my child?', answer: 'Yes. Sessions are shaped around your child’s needs, strengths, comfort and goals.' },
+  ]) {
+    if (!speechPathologyFaqs.some((item) => item.question.trim().toLowerCase() === faq.question.toLowerCase())) {
+      speechPathologyFaqs.push(faq)
+    }
+  }
+  const speechPathologyOtherServices = speechPathologyOtherCards.map((card) => ({
+    ...card,
+    service: services.find((item) => item.slug === card.slug),
+  }))
+  const pageOtherServices = isSpeechPathology ? speechPathologyOtherServices : sensoryGymOtherServices
 
   const sections: Record<string, JSX.Element | null> = {
-    points: (
-      <div className={isOccupationalTherapy ? 'space-y-[52px]' : 'space-y-10'}>
+    points: isSensoryGym ? (
+      <div key="points" className="space-y-[52px]">
+        <section>
+          <div className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="font-display font-bold leading-tight">Six ways to play and move</h2>
+              <p className="mt-3 !text-base !leading-[1.6]">Every child enjoys movement differently. We match the activities to what yours likes.</p>
+            </div>
+            <Link to="/intake-form" className="inline-flex min-h-12 flex-none items-center justify-center rounded-full bg-green px-6 font-semibold text-cream">
+              Tell us about your child
+            </Link>
+          </div>
+          <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
+            {sensoryGymActivities.map((activity) => (
+              <li key={activity.label} className="text-center">
+                <img src={activity.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
+                  {activity.label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+          <img
+            src="/images/our-centre.svg"
+            alt="Our centre"
+            className="aspect-[4/3] w-full rounded-[20px] bg-[#E1ECDC] object-cover"
+          />
+          <div>
+            <h2 className="font-display font-bold leading-tight">Every visit includes</h2>
+            <ul className="mt-5 grid gap-4">
+              {sensoryGymVisitItems.map((point) => (
+                <li key={point} className="flex items-center gap-4">
+                  <span className="flex h-12 w-12 flex-none items-center justify-center rounded-[14px] bg-[#F49401]">
+                    <Check className="text-[#006553]" size={24} strokeWidth={3} aria-hidden="true" />
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <section className="rounded-[20px] bg-[#E1ECDC] p-6 md:p-8">
+            <h2 className="font-display font-bold leading-tight">Questions parents ask</h2>
+            <div className="mt-4 divide-y divide-[#7BBC86] border-y border-[#7BBC86]">
+              {sensoryGymFaqs.map((faq, index) => (
+                <details key={faq.question} className="py-4" open={index === 0}>
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+          <img
+            src="/images/parents-questions.svg"
+            alt="Illustration of parents asking questions"
+            className="min-h-[220px] w-full rounded-[20px] object-contain"
+          />
+        </div>
+      </div>
+    ) : isSpeechPathology ? (
+      <div key="points" className="space-y-[52px]">
+        <section>
+          <div className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="font-display font-bold leading-tight">{service.helpTitle || 'A speech pathologist can help with'}</h2>
+              <p className="mt-3 !text-base !leading-[1.6]">{service.helpIntro || 'You don’t need the right words for it. Tell us what you’ve noticed and we take it from there.'}</p>
+            </div>
+            <Link to="/callback" className="inline-flex min-h-12 flex-none items-center justify-center rounded-full bg-green px-6 font-semibold text-cream">
+              Tell us what you’ve noticed
+            </Link>
+          </div>
+          <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
+            {speechPathologyConcerns.map((concern) => (
+              <li key={concern.label} className="text-center">
+                <img src={concern.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
+                  {concern.label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="font-display font-bold leading-tight">Where those skills are used</h2>
+          <ul className="mt-5 grid gap-4 md:grid-cols-3">
+            {speechPathologyPlaces.map((place) => (
+              <li key={place.title} className="overflow-hidden rounded-[20px] bg-[#E1ECDC]">
+                <img src={place.image} alt="" className="aspect-[4/3] w-full object-contain" />
+                <div className="p-5">
+                  <h3 className="font-display font-semibold">{place.title}</h3>
+                  <p className="mt-2">{place.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <section className="rounded-[20px] bg-[#E1ECDC] p-6 md:p-8">
+            <h2 className="font-display font-bold leading-tight">Questions parents ask</h2>
+            <div className="mt-4 divide-y divide-[#7BBC86] border-y border-[#7BBC86]">
+              {speechPathologyFaqs.map((faq, index) => (
+                <details key={faq.question} className="py-4" open={index === 0}>
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+          <section className="flex flex-col items-start justify-between rounded-[20px] bg-[#F49401] p-6 md:p-8">
+            <h2 className="font-display font-bold leading-tight text-[#006553]">Ready to talk about your child?</h2>
+            <Link to="/callback" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#006553] px-6 font-semibold text-cream">
+              Book a consultation
+            </Link>
+          </section>
+        </div>
+      </div>
+    ) : (
+      <div key="points" className={isOccupationalTherapy ? 'space-y-[52px]' : 'space-y-10'}>
         {service.trust.length > 0 && (
           <ul className="flex flex-wrap justify-center gap-3 border-y border-sage py-5">
             {service.trust.map((item) => (
@@ -165,7 +360,38 @@ export default function ServicePage() {
         </div>
       </section>
     ),
-    others: noEnquiryOrRelatedServices.includes(service.slug) || !otherServices.length ? null : (
+    others: isSensoryGym || isSpeechPathology ? (pageOtherServices.length > 0 ? (
+      <section>
+        <h2 className="font-display font-bold leading-tight">Our other services</h2>
+        <ul className="mt-5 grid gap-4 md:grid-cols-3">
+          {pageOtherServices.map(({ slug, label, image, service: otherService }) => {
+            const content = (
+              <>
+                <ServiceImage
+                  src={otherService?.image || image}
+                  alt=""
+                  label={label}
+                  className="aspect-square w-1/3 max-w-[112px] shrink-0 bg-[#7BBC86]"
+                  fit="contain"
+                />
+                <span className="flex flex-1 items-center justify-between gap-2 px-3 py-4 font-display font-semibold text-[#006553]">
+                  {label}
+                  {otherService && <ArrowRight className="flex-none text-[#F49401]" size={22} strokeWidth={3} aria-hidden="true" />}
+                </span>
+              </>
+            )
+            const cardClass = 'flex h-full min-h-[112px] items-center overflow-hidden rounded-[20px] bg-[#E1ECDC]'
+            return (
+              <li key={slug}>
+                {otherService
+                  ? <Link to={`/${slug}`} className={`group ${cardClass} transition hover:bg-[#d7e7d2]`}>{content}</Link>
+                  : <div className={cardClass}>{content}</div>}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    ) : null) : noEnquiryOrRelatedServices.includes(service.slug) || !otherServices.length ? null : (
       <section>
         <h2 className="font-display text-xl font-bold leading-tight md:text-2xl">Where to next</h2>
         <ul className="mt-4 flex flex-wrap gap-3">
@@ -182,35 +408,73 @@ export default function ServicePage() {
   }
 
   return (
-    <article className="space-y-10">
+    <article className={hasFullWidthBanner ? 'w-full' : 'space-y-10'}>
       <Seo title={service.title} description={service.description} path={`/${service.slug}`} />
       <section
-        className={`service-hero grid items-center gap-8 rounded-2xl p-6 md:p-8 ${sectionsLayout.banner ? 'md:grid-cols-2' : ''}`}
+        className={hasFullWidthBanner
+          ? 'w-full border-b-[14px] border-[#006553] bg-[#E1ECDC]'
+          : `service-hero grid items-center gap-8 rounded-2xl p-6 md:p-8 ${sectionsLayout.banner ? 'md:grid-cols-2' : ''}`}
         data-service-slug={service.slug}
       >
-        <div>
-          {service.reassurance && <p className="mb-3 inline-flex rounded-full border border-sage px-4 py-1.5 text-sm font-semibold text-[#006553]">{service.reassurance}</p>}
-          <h1 className="font-display text-xl font-bold leading-tight text-[#006553] md:text-2xl">{service.h1}</h1>
-          {service.intro && <p className="mt-4 max-w-md text-lg text-[#006553]">{service.intro}</p>}
-          {heroConsultationServices.includes(service.slug) && (
-            <Link to="/callback" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#006553] px-5 py-2.5 font-semibold text-[#FAF8F2] transition hover:bg-green">
-              Book Consultation
-            </Link>
-          )}
-        </div>
-        {sectionsLayout.banner && (
-          <ServiceImage
-            key={service.slug}
-            src={service.image}
-            alt={service.imageAlt}
-            label={service.nav}
-            eager
-            className="service-hero-image aspect-[4/3] w-[90%] rounded-2xl"
-          />
+        {hasFullWidthBanner ? (
+          <div className={`mx-auto grid max-w-[1140px] items-center gap-8 px-6 pt-8 ${sectionsLayout.banner ? 'md:min-h-[420px] md:grid-cols-2 md:pt-0' : 'md:min-h-[300px]'}`}>
+            <div className="py-4 md:py-10">
+              {service.reassurance && !/\bopening\s+soon\b/i.test(service.reassurance) && (
+                <p className="mb-6 inline-flex rounded-full bg-cream px-5 py-2 text-sm font-semibold text-[#006553]">{service.reassurance}</p>
+              )}
+              <h1 className="font-display text-xl font-bold leading-tight text-[#006553] md:text-2xl">
+                {isSpeechPathology ? 'Every child has something to say' : service.h1}
+              </h1>
+              <p className="mt-4 max-w-md text-lg text-[#006553]">
+                {isSpeechPathology
+                  ? 'Speech pathology for children. Support to understand others, share what they need and connect with the people around them.'
+                  : service.intro}
+              </p>
+              {heroConsultationServices.includes(service.slug) && (
+                <Link to="/callback" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#006553] px-6 py-3 font-semibold text-[#FAF8F2] transition hover:bg-green">
+                  Book a consultation
+                </Link>
+              )}
+            </div>
+            {sectionsLayout.banner && (
+              <div className="flex h-full items-end justify-center">
+                <img
+                  src={isSpeechPathology ? '/images/speech-pathology-banner.svg' : '/images/sensory-gym-banner.svg'}
+                  alt={isSpeechPathology ? 'A speaking mouth above three picture cards' : service.imageAlt || 'Sensory gym equipment'}
+                  className="mx-auto aspect-[4/3] w-full max-w-[560px] object-contain object-bottom md:max-h-[400px]"
+                />
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <div>
+              {service.reassurance && <p className="mb-3 inline-flex rounded-full border border-sage px-4 py-1.5 text-sm font-semibold text-[#006553]">{service.reassurance}</p>}
+              <h1 className="font-display text-xl font-bold leading-tight text-[#006553] md:text-2xl">{service.h1}</h1>
+              {service.intro && <p className="mt-4 max-w-md text-lg text-[#006553]">{service.intro}</p>}
+              {heroConsultationServices.includes(service.slug) && (
+                <Link to="/callback" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#006553] px-5 py-2.5 font-semibold text-[#FAF8F2] transition hover:bg-green">
+                  Book Consultation
+                </Link>
+              )}
+            </div>
+            {sectionsLayout.banner && (
+              <ServiceImage
+                key={service.slug}
+                src={service.image}
+                alt={service.imageAlt}
+                label={service.nav}
+                eager
+                className="service-hero-image aspect-[4/3] w-[90%] rounded-2xl"
+              />
+            )}
+          </>
         )}
       </section>
-      <div className="space-y-10">
-        {sectionsLayout.order.filter((id) => !sectionsLayout.hidden.includes(id)).map((id) => sections[id])}
+      <div className={hasFullWidthBanner ? 'mx-auto w-full max-w-[1140px] space-y-[52px] px-6 py-[52px]' : 'space-y-10'}>
+        {sectionsLayout.order.filter((id) => !sectionsLayout.hidden.includes(id)).map((id) => (
+          <Fragment key={id}>{sections[id]}</Fragment>
+        ))}
       </div>
     </article>
   )

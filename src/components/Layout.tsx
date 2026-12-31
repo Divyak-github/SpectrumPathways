@@ -13,7 +13,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-mist font-body text-brand">
       <Header />
-      <main id="main" className={`w-full flex-1 ${pathname === '/' ? 'max-w-none px-0 py-0' : 'mx-auto max-w-[1140px] px-4 py-12 md:py-16'}`}><Outlet /></main>
+      <main id="main" className={`w-full flex-1 ${pathname === '/' || pathname === '/sensory-gym' || pathname === '/speech-pathology' ? 'max-w-none px-0 py-0' : 'mx-auto max-w-[1140px] px-4 py-12 md:py-16'}`}><Outlet /></main>
       <Footer />
       <a
         href={wa()}
