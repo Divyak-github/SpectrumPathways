@@ -64,6 +64,8 @@ export default function Home() {
     <img
       src={home.heroImage}
       alt={home.heroAlt}
+      fetchPriority="high"
+      decoding="async"
       className="home-hero-image h-full max-h-[430px] w-full object-contain object-bottom"
       width="840"
       height="762"

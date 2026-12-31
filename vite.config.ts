@@ -12,7 +12,7 @@ export default defineConfig({
           if (id.includes('@supabase')) return 'vendor-supabase'
           if (id.includes('@tanstack')) return 'vendor-query'
           if (id.includes('react-router') || id.includes('@remix-run')) return 'vendor-router'
-          if (id.includes('lucide-react')) return 'vendor-icons'
+          if (id.includes('lucide-react')) return
           if (id.includes('react')) return 'vendor-react'
         },
       },

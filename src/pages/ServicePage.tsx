@@ -149,7 +149,7 @@ export default function ServicePage() {
           <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
             {sensoryGymActivities.map((activity) => (
               <li key={activity.label} className="text-center">
-                <img src={activity.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                <img src={activity.image} alt="" loading="lazy" decoding="async" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
                 <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
                   {activity.label}
                 </span>
@@ -162,6 +162,8 @@ export default function ServicePage() {
           <img
             src="/images/our-centre.svg"
             alt="Our centre"
+            loading="lazy"
+            decoding="async"
             className="aspect-[4/3] w-full rounded-[20px] bg-[#E1ECDC] object-cover"
           />
           <div>
@@ -194,6 +196,8 @@ export default function ServicePage() {
           <img
             src="/images/parents-questions.svg"
             alt="Illustration of parents asking questions"
+            loading="lazy"
+            decoding="async"
             className="min-h-[220px] w-full rounded-[20px] object-contain"
           />
         </div>
@@ -213,7 +217,7 @@ export default function ServicePage() {
           <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
             {speechPathologyConcerns.map((concern) => (
               <li key={concern.label} className="text-center">
-                <img src={concern.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                <img src={concern.image} alt="" loading="lazy" decoding="async" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
                 <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
                   {concern.label}
                 </span>
@@ -227,7 +231,7 @@ export default function ServicePage() {
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {speechPathologyPlaces.map((place) => (
               <li key={place.title} className="overflow-hidden rounded-[20px] bg-[#E1ECDC]">
-                <img src={place.image} alt="" className="aspect-[4/3] w-full object-contain" />
+                <img src={place.image} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-contain" />
                 <div className="p-5">
                   <h3 className="font-display font-semibold">{place.title}</h3>
                   <p className="mt-2">{place.text}</p>
@@ -272,7 +276,7 @@ export default function ServicePage() {
           <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
             {nutritionConcerns.map((concern, index) => (
               <li key={`${index}-${nutritionHelp[index] ?? concern.label}`} className="text-center">
-                <img src={concern.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                <img src={concern.image} alt="" loading="lazy" decoding="async" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
                 <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
                   {nutritionHelp[index] || concern.label}
                 </span>
@@ -288,6 +292,8 @@ export default function ServicePage() {
           <img
             src="/images/consultation-3-steps.svg"
             alt="Consult, review and assess, then create a plan."
+            loading="lazy"
+            decoding="async"
             className="mt-5 w-full rounded-[20px] object-contain"
           />
         </section>
@@ -336,7 +342,7 @@ export default function ServicePage() {
             <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
               {occupationalTherapyConcerns.map((concern) => (
                 <li key={concern.label} className="text-center">
-                  <img src={concern.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                  <img src={concern.image} alt="" loading="lazy" decoding="async" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
                   <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
                     {concern.label}
                   </span>
@@ -528,6 +534,8 @@ export default function ServicePage() {
                     ? '/images/functional-nutrition-banner.svg'
                     : isSpeechPathology ? '/images/speech-pathology-banner.svg' : '/images/sensory-gym-banner.svg'}
                   alt={isSpeechPathology ? 'A speaking mouth above three picture cards' : service.imageAlt || 'Sensory gym equipment'}
+                  fetchPriority="high"
+                  decoding="async"
                   className={`mx-auto aspect-[4/3] w-full max-w-[560px] object-contain object-bottom ${isFunctionalNutrition ? 'max-h-[360px] md:max-h-[420px]' : 'md:max-h-[400px]'}`}
                 />
               </div>

@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SITE } from '../config'
 import base from '../content.json'
-import { supabase } from './supabase'
 import { waLinkFor } from './whatsapp'
 
 export type ServiceTextCard = { title: string; text: string }
@@ -318,8 +317,15 @@ const readCache = (): Overrides | undefined => {
   try { const v = localStorage.getItem(CACHE); return v ? JSON.parse(v) : undefined } catch { return undefined }
 }
 
+async function requireSupabase() {
+  const { supabase } = await import('./supabase')
+  if (!supabase) throw new Error('Supabase is not configured')
+  return supabase
+}
+
 export async function fetchOverrides(): Promise<Overrides> {
-  if (!supabase) return {}
+  if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KEY) return {}
+  const supabase = await requireSupabase()
   const { data, error } = await supabase.from('site_content').select('key,value')
   if (error) throw error
   const o = Object.fromEntries((data ?? []).map((r: any) => [r.key, r.value])) as Overrides
@@ -349,19 +355,19 @@ export function useWaLink() {
 
 // ---- admin helpers ----
 export async function saveSection(key: string, value: unknown, userId?: string) {
-  if (!supabase) throw new Error('Supabase is not configured')
+  const supabase = await requireSupabase()
   const { error } = await supabase.from('site_content').upsert({ key, value, updated_at: new Date().toISOString(), updated_by: userId ?? null })
   if (error) throw error
 }
 
 export async function resetSection(key: string) {
-  if (!supabase) throw new Error('Supabase is not configured')
+  const supabase = await requireSupabase()
   const { error } = await supabase.from('site_content').delete().eq('key', key)
   if (error) throw error
 }
 
 export async function publishSite(): Promise<void> {
-  if (!supabase) throw new Error('Supabase is not configured')
+  const supabase = await requireSupabase()
   const { data, error } = await supabase.functions.invoke('publish-site')
   if (error) {
     let msg = error.message
@@ -373,7 +379,7 @@ export async function publishSite(): Promise<void> {
 
 // Logos keep their transparent background: resized to max 800px wide and saved as PNG (photos use JPEG above)
 export async function uploadLogo(file: File, folder: string): Promise<string> {
-  if (!supabase) throw new Error('Supabase is not configured')
+  const supabase = await requireSupabase()
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
   if (!isSvg && !['image/png', 'image/webp', 'image/jpeg'].includes(file.type)) throw new Error('Please use a PNG, WebP, JPG or SVG logo')
   if (file.size > 15 * 1024 * 1024) throw new Error('That image is too large (15 MB maximum)')
@@ -464,7 +470,7 @@ async function rasterizeSvg(file: File, maxSize = 1600): Promise<Blob> {
 }
 
 export async function uploadImage(file: File, folder: string): Promise<string> {
-  if (!supabase) throw new Error('Supabase is not configured')
+  const supabase = await requireSupabase()
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
   if (!isSvg && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Please use a JPG, PNG, WebP or SVG image')
   if (file.size > 15 * 1024 * 1024) throw new Error('That image is too large (15 MB maximum)')

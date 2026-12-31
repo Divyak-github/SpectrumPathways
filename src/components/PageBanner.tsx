@@ -24,7 +24,7 @@ export default function PageBanner({ eyebrow, title, text, image, imageAlt, acti
           )}
         </div>
         <div className="page-banner-art">
-          <img src={image} alt={imageAlt} />
+          <img src={image} alt={imageAlt} fetchPriority="high" decoding="async" />
         </div>
       </div>
     </section>

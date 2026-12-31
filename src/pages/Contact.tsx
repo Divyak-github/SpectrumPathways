@@ -135,25 +135,25 @@ export default function Contact() {
           <h2>Pick your favourite</h2>
           <div className="contact-method-grid">
             <a href={wa()} className="contact-method">
-              <img src="/images/contact-message.svg" alt="" />
+              <img src="/images/contact-message.svg" alt="" loading="lazy" decoding="async" />
               <h3>WhatsApp</h3>
               <p>Great for a quick question</p>
               <span>Message us</span>
             </a>
             <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`} className="contact-method">
-              <img src="/images/contact-call.svg" alt="" />
+              <img src="/images/contact-call.svg" alt="" loading="lazy" decoding="async" />
               <h3>Call</h3>
               <p>Talk it through with us</p>
               <span>{site.phone}</span>
             </a>
             <Link to="/callback" className="contact-method">
-              <img src="/images/contact-callback.svg" alt="" />
+              <img src="/images/contact-callback.svg" alt="" loading="lazy" decoding="async" />
               <h3>Call back</h3>
               <p>Four taps, then we'll call you</p>
               <span>Request a call back</span>
             </Link>
             <a href={`mailto:${site.email}`} className="contact-method">
-              <img src="/images/contact-email.svg" alt="" />
+              <img src="/images/contact-email.svg" alt="" loading="lazy" decoding="async" />
               <h3>Email</h3>
               <p>Write when it suits you</p>
               <span>Email us</span>
@@ -189,7 +189,7 @@ export default function Contact() {
             </div>
           </section>
           <section className="centre-tile">
-            <img src="/images/our-centre.svg" alt="Our centre" />
+            <img src="/images/our-centre.svg" alt="Our centre" loading="lazy" decoding="async" />
             <div>
               <h2>Our centre is opening soon</h2>
               <p className="mt-2">We're based in Melbourne's south-east. We'll share the address here when our doors open.</p>

@@ -57,7 +57,7 @@ export default function About() {
           <ol className="story-steps">
             {stories.map((story) => (
               <li key={story.title} className="story-step">
-                <img src={story.image} alt="" className="story-step-image" />
+                <img src={story.image} alt="" loading="lazy" decoding="async" className="story-step-image" />
                 <div>
                   <h3>{story.title}</h3>
                   <p>{story.text}</p>
@@ -74,7 +74,7 @@ export default function About() {
           <h2>What we stand for</h2>
           <p className="mt-2">Tap a value to see what it means.</p>
           <div className="values-picker">
-            <img src={selected.image} alt={`Illustration for ${selected.name}`} className="values-feature-image" />
+            <img src={selected.image} alt={`Illustration for ${selected.name}`} loading="lazy" decoding="async" className="values-feature-image" />
             <div className="values-picker-content" aria-live="polite">
               <div>
                 <h3>{selected.name}</h3>
@@ -90,7 +90,7 @@ export default function About() {
                     onClick={() => setActiveValue(index)}
                     className={`value-option${activeValue === index ? ' is-selected' : ''}`}
                   >
-                    <img src={value.image} alt="" />
+                    <img src={value.image} alt="" loading="lazy" decoding="async" />
                   </button>
                 ))}
               </div>

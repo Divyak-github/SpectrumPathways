@@ -75,7 +75,7 @@ export default function FamilyGuidance() {
                 onClick={() => setActiveTopic(index)}
                 className={`guidance-topic${index === 4 ? ' guidance-topic-last' : ''}${activeTopic === index ? ' is-selected' : ''}`}
               >
-                <img src={item.image} alt="" />
+                <img src={item.image} alt="" loading="lazy" decoding="async" />
                 <span>{item.title}</span>
               </button>
             ))}
