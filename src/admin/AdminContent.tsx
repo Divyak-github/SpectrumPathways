@@ -21,6 +21,7 @@ type EditorTab = 'home' | 'services' | 'callback' | 'privacy' | 'layout' | 'logo
 const TAB_IDS: EditorTab[] = ['home', 'services', 'callback', 'contact', 'logo', 'layout', 'privacy']
 const DEFAULT_OPEN_PANELS = [
   'home-top',
+  'home-faqs',
   'service-list', 'service-name',
   'callback-service',
   'contact-details',
@@ -29,7 +30,7 @@ const DEFAULT_OPEN_PANELS = [
   'privacy-details',
 ]
 const CONTENT_TABS: { id: EditorTab; label: string; description: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'Home page', description: 'Homepage banner content', icon: Home },
+  { id: 'home', label: 'Home page', description: 'Homepage banner and common questions', icon: Home },
   { id: 'services', label: 'Services', description: 'Service pages and details', icon: Briefcase },
   { id: 'callback', label: 'Call back form', description: 'Questions and answer choices', icon: Phone },
   { id: 'contact', label: 'Contact and footer', description: 'Business details and footer text', icon: Contact },
@@ -56,6 +57,7 @@ type SvcDraft = {
   stepsTitle: string; steps: ServiceTextCard[]; faqsTitle: string; faqs: ServiceTextCard[]
 }
 type Layout = SiteContent['layout']
+type HomeDraft = Omit<SiteContent['home'], 'faqs'> & { faqs: ServiceTextCard[] }
 type CallbackDraft = Omit<CallbackContent, 'fundingOptions' | 'serviceOptions' | 'ageOptions' | 'callTimeOptions'> & {
   fundingOptions: string
   serviceOptions: string
@@ -64,7 +66,7 @@ type CallbackDraft = Omit<CallbackContent, 'fundingOptions' | 'serviceOptions' |
 }
 type Drafts = {
   site: { phone: string; whatsapp: string; email: string; address: string; hours: string; facebook: string; instagram: string; abn: string; city: string; description: string }
-  home: SiteContent['home']
+  home: HomeDraft
   footer: SiteContent['footer']
   brand: SiteContent['brand']
   privacy: PrivacyContent
@@ -209,7 +211,10 @@ function toDrafts(c: SiteContent): Drafts {
       hours: c.site.hours.join('\n'), facebook: c.site.social.facebook, instagram: c.site.social.instagram,
       abn: c.site.abn, city: c.site.city, description: c.site.description,
     },
-    home: { ...c.home },
+    home: {
+      ...c.home,
+      faqs: c.home.faqs.map((faq) => ({ title: faq.question, text: faq.answer })),
+    },
     footer: { ...c.footer },
     brand: { ...c.brand },
     privacy: { ...c.privacy },
@@ -570,7 +575,15 @@ export default function AdminContent() {
 
   // ----- other tabs -----
   const setLayout = (fn: (l: Layout) => void) => { const l = clone(d.layout); fn(l); setD({ ...d, layout: l }) }
-  const saveHome = () => run(() => saveSection('home', d.home, uid))
+  function saveHome() {
+    const hasIncompleteFaqs = d!.home.faqs.some((faq) => (faq.title.trim() || faq.text.trim()) && (!faq.title.trim() || !faq.text.trim()))
+    if (hasIncompleteFaqs) return fail('Complete or remove each started question and answer before saving.', 'home-faqs')
+    const home = {
+      ...d!.home,
+      faqs: d!.home.faqs.map((faq) => ({ question: faq.title.trim(), answer: faq.text.trim() })),
+    }
+    return run(() => saveSection('home', home, uid))
+  }
   const saveLayout = () => run(() => saveSection('layout', d.layout, uid))
   const saveBrand = () => run(() => saveSection('brand', d.brand, uid))
   const savePrivacy = () => run(() => saveSection('privacy', d.privacy, uid))
@@ -734,6 +747,15 @@ export default function AdminContent() {
                       </div>
                     </section>
                   </>,
+                )}
+                {editorPanel('home-faqs', 'Common questions', 'Questions and answers shown on the homepage',
+                  <CardsEditor
+                    label="Question"
+                    titleLabel="Question"
+                    textLabel="Answer"
+                    cards={d.home.faqs}
+                    onChange={(faqs) => setD({ ...d, home: { ...d.home, faqs } })}
+                  />,
                 )}
               </>
             )}

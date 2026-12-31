@@ -45,11 +45,7 @@ export default function Home() {
     { title: 'Build progress together', text: 'Practise skills, review progress and adjust support as your child grows.' },
   ]
 
-  const commonQuestions = [
-    { question: 'Do I need a referral?', answer: 'No referral is required to contact us. We can help you understand your options and next steps.' },
-    { question: 'Can support be adapted for my child?', answer: 'Yes. Sessions are shaped around your child’s needs, strengths, comfort and goals.' },
-    { question: 'Do you support NDIS families?', answer: 'Yes. We can discuss your plan and help you understand how the available support may fit.' },
-  ]
+  const commonQuestions = home.faqs.filter((faq) => faq.question && faq.answer)
 
   const childNeeds = [
     { label: 'Talking and being understood', href: '/speech-pathology' },
@@ -162,7 +158,7 @@ export default function Home() {
         <h2 className="font-display font-bold">Common questions</h2>
         <div className="mt-4 divide-y divide-[#7BBC86] border-y border-[#7BBC86]">
           {commonQuestions.map((faq, index) => (
-            <details key={faq.question} className="py-4" open={index === 0}>
+            <details key={`${faq.question}-${index}`} className="py-4" open={index === 0}>
               <summary className="cursor-pointer font-semibold">{faq.question}</summary>
               <p className="mt-3 leading-[1.6]">{faq.answer}</p>
             </details>

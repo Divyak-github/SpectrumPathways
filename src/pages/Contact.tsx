@@ -191,8 +191,8 @@ export default function Contact() {
           <section className="centre-tile">
             <img src="/images/our-centre.svg" alt="Our centre" loading="lazy" decoding="async" />
             <div>
-              <h2>Our centre is opening soon</h2>
-              <p className="mt-2">We're based in Melbourne's south-east. We'll share the address here when our doors open.</p>
+              <h2>Our centre</h2>
+              <p className="mt-2">We're based in Melbourne's south-east. We'll share the address here when it is available.</p>
             </div>
           </section>
         </div>

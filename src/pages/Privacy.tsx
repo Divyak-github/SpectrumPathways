@@ -59,6 +59,18 @@ const buildSections = (details: PrivacyContent): Section[] => [
     ),
   },
   {
+    id: "child-safety",
+    title: "Child safety and Victorian Child Safe Standards",
+    body: (
+      <>
+        <p>A child is anyone under 18. Victorian organisations are generally required to comply with the Child Safe Standards if they provide services specifically for children, provide facilities for children under their supervision, or involve children in work connected with their services. The exact requirements can depend on the organisation’s activities and any legal exemptions.</p>
+        <p>Spectrum Pathways is committed to children’s safety and wellbeing, and to meeting the Victorian Child Safe Standards and other safeguarding obligations that apply to our work. We aim to treat every child with respect, listen to their views, and make our services safe, welcoming and inclusive.</p>
+        <p>If you have a concern about a child’s safety, contact us using the details on our <a href="/contact">Contact page</a>. We will take concerns seriously and act in line with our obligations. If a child is in immediate danger, call 000.</p>
+        <p>Read the Victorian Government’s guidance on <Out href="https://www.vic.gov.au/who-child-safe-standards-apply">who the Child Safe Standards apply to</Out>.</p>
+      </>
+    ),
+  },
+  {
     id: "use",
     title: "How we use information",
     body: (

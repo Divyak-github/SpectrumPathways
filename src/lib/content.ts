@@ -23,9 +23,14 @@ export type Service = {
 
 export const HOME_DEFAULTS = {
   headline: 'Every child’s journey matters',
-  subline: 'Guidance for parents and therapy for children with autism, developmental delay and other disabilities. We are based in Melbourne’s south-east and opening soon.',
+  subline: 'Guidance for parents and therapy for children with autism, developmental delay and other disabilities. We are based in Melbourne’s south-east.',
   heroImage: '/images/spectrum-pathways-hero-rounded-hills.svg',
   heroAlt: 'An adult and child walking together across rolling hills, surrounded by symbols of support.',
+  faqs: [
+    { question: 'Do I need a referral?', answer: 'No referral is required to contact us. We can help you understand your options and next steps.' },
+    { question: 'Can support be adapted for my child?', answer: 'Yes. Sessions are shaped around your child’s needs, strengths, comfort and goals.' },
+    { question: 'Do you support NDIS families?', answer: 'We can discuss your plan and help you understand how the available support may fit.' },
+  ] satisfies ServiceFaq[],
 }
 export const FOOTER_DEFAULTS = {
   ctaHeadline: "Your child's journey starts here",
@@ -258,6 +263,7 @@ export function mergeContent(o: Overrides = {}) {
     subline: str(HOME_DEFAULTS.subline, h.subline),
     heroImage: safeImg(HOME_DEFAULTS.heroImage, h.heroImage),
     heroAlt: str(HOME_DEFAULTS.heroAlt, h.heroAlt),
+    faqs: serviceFaqs(HOME_DEFAULTS.faqs, h.faqs),
   }
   const f = o.footer ?? {}
   const footer = {
