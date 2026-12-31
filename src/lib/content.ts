@@ -107,7 +107,7 @@ const digits = (d: string, v: unknown) => {
 
 // ---- services: an ordered list the admin can add to, reorder, hide and remove ----
 export const RESERVED_SLUGS = ['admin', 'about', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
-export const SERVICE_DEFAULTS_VERSION = 1
+export const SERVICE_DEFAULTS_VERSION = 3
 export const slugOk = (s: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 60 && !RESERVED_SLUGS.includes(s)
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 const hex = (d: string, v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
@@ -119,7 +119,10 @@ const accent = (d: string, v: unknown) => {
 
 function fromBase(map: Record<string, Raw>): Service[] {
   return base.map((b) => {
-    const x = map[b.slug] ?? {}
+    const saved = map[b.slug] ?? {}
+    const x = b.slug === 'functional-nutrition' && saved.serviceDefaultsVersion !== SERVICE_DEFAULTS_VERSION
+      ? {}
+      : saved
     const defaults = b as Raw
     return {
       ...b,
@@ -144,37 +147,32 @@ function fromBase(map: Record<string, Raw>): Service[] {
 function mergeServices(raw: unknown): Service[] {
   if (Array.isArray(raw)) {
     if (!raw.length) return fromBase({})
-    const hasServiceDefaults = raw.some((item) => item?.serviceDefaultsVersion === SERVICE_DEFAULTS_VERSION)
     const hasFunctionalNutrition = raw.some((item) =>
       item?.slug === 'functional-nutrition' || (typeof item?.nav === 'string' && item.nav.trim().toLowerCase() === 'functional nutrition'),
     )
     const savedServices = [...raw]
-    if (!hasServiceDefaults && !hasFunctionalNutrition) {
-      const occupationalTherapy = raw.find((item) => item?.slug === 'occupational-therapy')
-      const template = occupationalTherapy && typeof occupationalTherapy === 'object'
-        ? occupationalTherapy
-        : base.find((service) => service.slug === 'functional-nutrition')
-      if (template) {
-        savedServices.push({
-          ...template,
-          slug: 'functional-nutrition',
-          nav: 'Functional nutrition',
-          title: 'Functional Nutrition for Children | Spectrum Pathways',
-          image: '/images/functional-nutrition.svg',
-          imageAlt: 'A bowl of vegetables, fruit and avocado',
-          visible: true,
-        })
-      }
+    if (!hasFunctionalNutrition) {
+      const nutritionService = base.find((service) => service.slug === 'functional-nutrition')
+      if (nutritionService) savedServices.push(nutritionService)
     }
     const seen = new Set<string>()
     const out: Service[] = []
-    for (const x of savedServices as Raw[]) {
-      const nav = str('', x?.nav)
+    for (const stored of savedServices as Raw[]) {
+      const nav = str('', stored?.nav)
       const speechPathology = nav.toLowerCase() === 'speech pathology'
-      const slug = speechPathology ? 'speech-pathology' : (typeof x?.slug === 'string' ? x.slug : '')
+      const slug = speechPathology ? 'speech-pathology' : (typeof stored?.slug === 'string' ? stored.slug : '')
       if (!slugOk(slug) || seen.has(slug) || !nav) continue
       seen.add(slug)
       const defaults = base.find((service) => service.slug === slug) as Raw | undefined
+      const x = slug === 'functional-nutrition' && stored.serviceDefaultsVersion !== SERVICE_DEFAULTS_VERSION && defaults
+        ? {
+            ...defaults,
+            slug,
+            nav,
+            accent: stored.accent,
+            visible: stored.visible,
+          }
+        : stored
       const incomingImage = typeof x?.image === 'string' ? x.image : ''
       const image = incomingImage.startsWith('/images/') && /\.(jpg|jpeg)$/i.test(incomingImage)
         ? incomingImage.replace(/\.(jpg|jpeg)$/i, '.webp')

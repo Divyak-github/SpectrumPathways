@@ -68,17 +68,67 @@
     "slug": "functional-nutrition",
     "nav": "Functional nutrition",
     "title": "Functional Nutrition for Children | Spectrum Pathways",
-    "description": "Child occupational therapy for everyday skills, play and sensory needs. Book an assessment with Spectrum Pathways.",
-    "h1": "Occupational therapy for children",
-    "intro": "Support with everyday skills such as handwriting, dressing, play and sensory regulation, shaped around your child's goals.",
+    "description": "Functional nutrition for children. Practical ideas for family meals, starting with the foods your child already likes.",
+    "h1": "Mealtimes, one small bite at a time",
+    "intro": "Functional nutrition for children. Practical ideas for family meals, starting with the foods your child already likes.",
     "points": [
-      "Initial assessment and goal setting",
-      "Fine-motor and self-care skill practice",
-      "Strategies for home and school",
-      "Regular progress reviews"
+      "Fussy eating",
+      "Trying new foods",
+      "Textures and smells",
+      "Packing lunchboxes",
+      "Calmer mealtimes",
+      "Cooking together"
     ],
+    "reassurance": "",
     "image": "/images/functional-nutrition.svg",
-    "imageAlt": "A bowl of vegetables, fruit and avocado",
-    "accent": "#00937E"
+    "imageAlt": "A colourful bowl of vegetables and fruit",
+    "accent": "#00937E",
+    "serviceDefaultsVersion": 2,
+    "helpTitle": "What happens at your table?",
+    "helpIntro": "Every family's mealtimes are different. Tell us about yours and we'll start there.",
+    "help": [
+      "Fussy eating",
+      "Trying new foods",
+      "Textures and smells",
+      "Packing lunchboxes",
+      "Calmer mealtimes",
+      "Cooking together"
+    ],
+    "benefitsTitle": "Food fits into the whole day",
+    "benefits": [
+      {
+        "title": "Consult",
+        "text": "We listen to your mealtime concerns and learn what matters to your family."
+      },
+      {
+        "title": "Review",
+        "text": "Together, we explore your child’s food routines, preferences and support needs."
+      },
+      {
+        "title": "Plan Ready",
+        "text": "We make a practical plan that fits your child and family."
+      }
+    ],
+    "stepsTitle": "",
+    "steps": [],
+    "faqsTitle": "Questions parents ask",
+    "faqs": [
+      {
+        "question": "What is functional nutrition?",
+        "answer": "It looks at how food fits your child's whole day: their routines, their senses and what they like. It sits alongside your child's medical care and doesn't replace it."
+      },
+      {
+        "question": "Will my child have to eat new foods?",
+        "answer": "No. Children can look, touch and smell first, and move on when they're ready."
+      },
+      {
+        "question": "What about allergies or a special diet?",
+        "answer": "Tell us when we talk, and keep following your doctor's or dietitian's advice."
+      },
+      {
+        "question": "Can we use our child's NDIS funding?",
+        "answer": "We can work with self-managed and plan-managed NDIS plans. We are not an NDIS registered provider yet, so we can't work with NDIA-managed plans."
+      }
+    ]
   }
 ]

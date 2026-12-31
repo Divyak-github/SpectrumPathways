@@ -2,14 +2,15 @@ import { Fragment } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, Check, MessageCircle } from 'lucide-react'
 import Seo from '../components/Seo'
+import NutritionLunchbox from '../components/NutritionLunchbox'
 import ServiceImage from '../components/ServiceImage'
 import EnquiryForm from '../components/EnquiryForm'
 import NotFound from './NotFound'
 import { SERVICE_PLACES, SERVICE_PLACES_TITLE, useContent, useWaLink } from '../lib/content'
 
-const noEnquiryOrRelatedServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology']
+const noEnquiryOrRelatedServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology', 'functional-nutrition']
 const noEnquiryServices = noEnquiryOrRelatedServices
-const heroConsultationServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology']
+const heroConsultationServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology', 'functional-nutrition']
 const occupationalTherapyConcerns = [
   { image: '/images/busy-mornings.svg', label: 'Busy mornings' },
   { image: '/images/fussy-eating.svg', label: 'Fussy eating' },
@@ -49,6 +50,25 @@ const speechPathologyOtherCards = [
   { slug: 'occupational-therapy', label: 'Occupational therapy', image: '/images/occupational-therapy.svg' },
   { slug: 'functional-nutrition', label: 'Functional nutrition', image: '/images/functional-nutrition.svg' },
 ]
+const nutritionConcerns = [
+  { image: '/images/fussy-eating.svg', label: 'Fussy eating' },
+  { image: '/images/new-foods.svg', label: 'Trying new foods' },
+  { image: '/images/textures-and-smells.svg', label: 'Textures and smells' },
+  { image: '/images/lunchboxes.svg', label: 'Packing lunchboxes' },
+  { image: '/images/calmer-mealtimes.svg', label: 'Calmer mealtimes' },
+  { image: '/images/cooking-together.svg', label: 'Cooking together' },
+]
+const nutritionFaqs = [
+  { question: 'What is functional nutrition?', answer: "It looks at how food fits your child's whole day: their routines, their senses and what they like. It sits alongside your child's medical care and doesn't replace it." },
+  { question: 'Will my child have to eat new foods?', answer: "No. Children can look, touch and smell first, and move on when they're ready." },
+  { question: 'What about allergies or a special diet?', answer: "Tell us when we talk, and keep following your doctor's or dietitian's advice." },
+  { question: "Can we use our child's NDIS funding?", answer: "We can work with self-managed and plan-managed NDIS plans. We are not an NDIS registered provider yet, so we can't work with NDIA-managed plans." },
+]
+const nutritionOtherCards = [
+  { slug: 'sensory-gym', label: 'Sensory gym', image: '/images/sensory-gym-hammock.svg' },
+  { slug: 'occupational-therapy', label: 'Occupational therapy', image: '/images/occupational-therapy.svg' },
+  { slug: 'speech-pathology', label: 'Speech pathology', image: '/images/speech-pathology.svg' },
+]
 
 export default function ServicePage() {
   const { slug } = useParams()
@@ -66,7 +86,8 @@ export default function ServicePage() {
   const isOccupationalTherapy = service.slug === 'occupational-therapy'
   const isSensoryGym = service.slug === 'sensory-gym'
   const isSpeechPathology = service.slug === 'speech-pathology'
-  const hasFullWidthBanner = isSensoryGym || isSpeechPathology
+  const isFunctionalNutrition = service.slug === 'functional-nutrition'
+  const hasFullWidthBanner = isSensoryGym || isSpeechPathology || isFunctionalNutrition
   const sensoryGymFaqs = [...faqs]
   const addSensoryFaq = (question: string, answer: string) => {
     if (!sensoryGymFaqs.some((faq) => faq.question.trim().toLowerCase() === question.toLowerCase())) {
@@ -103,7 +124,14 @@ export default function ServicePage() {
     ...card,
     service: services.find((item) => item.slug === card.slug),
   }))
-  const pageOtherServices = isSpeechPathology ? speechPathologyOtherServices : sensoryGymOtherServices
+  const functionalNutritionOtherServices = nutritionOtherCards
+    .map((card) => ({ ...card, service: services.find((item) => item.slug === card.slug) }))
+    .filter((card) => card.service)
+  const pageOtherServices = isSpeechPathology
+    ? speechPathologyOtherServices
+    : isFunctionalNutrition ? functionalNutritionOtherServices : sensoryGymOtherServices
+  const nutritionHelp = service.help.length ? service.help : nutritionConcerns.map((concern) => concern.label)
+  const nutritionFaqItems = faqs.length ? faqs : nutritionFaqs
 
   const sections: Record<string, JSX.Element | null> = {
     points: isSensoryGym ? (
@@ -224,6 +252,61 @@ export default function ServicePage() {
           <section className="flex flex-col items-start justify-between rounded-[20px] bg-[#F49401] p-6 md:p-8">
             <h2 className="font-display font-bold leading-tight text-[#006553]">Ready to talk about your child?</h2>
             <Link to="/callback" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#006553] px-6 font-semibold text-cream">
+              Book a consultation
+            </Link>
+          </section>
+        </div>
+      </div>
+    ) : isFunctionalNutrition ? (
+      <div key="points" className="space-y-10">
+        <section>
+          <div className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="font-display font-bold leading-tight">{service.helpTitle || 'What happens at your table?'}</h2>
+              <p className="mt-3 !text-base !leading-[1.6]">{service.helpIntro || "Every family's mealtimes are different. Tell us about yours and we'll start there."}</p>
+            </div>
+            <Link to="/callback" className="inline-flex min-h-12 flex-none items-center justify-center rounded-full bg-[#006553] px-6 font-semibold text-[#FAF8F2]">
+              Tell us about mealtimes
+            </Link>
+          </div>
+          <ul className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-4">
+            {nutritionConcerns.map((concern, index) => (
+              <li key={`${index}-${nutritionHelp[index] ?? concern.label}`} className="text-center">
+                <img src={concern.image} alt="" className="mx-auto aspect-square w-full max-w-[136px] object-contain" />
+                <span className="mt-2 block font-display text-[15px] font-semibold leading-snug text-[#006553] md:text-[17px]">
+                  {nutritionHelp[index] || concern.label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <NutritionLunchbox />
+
+        <section>
+          <h2 className="font-display font-bold leading-tight">{service.benefitsTitle || 'Food fits into the whole day'}</h2>
+          <img
+            src="/images/consultation-3-steps.svg"
+            alt="Consult, review and assess, then create a plan."
+            className="mt-5 w-full rounded-[20px] object-contain"
+          />
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <section className="home-faq rounded-[20px] bg-[#E1ECDC] p-6 md:p-8">
+            <h2 className="font-display font-bold leading-tight">{service.faqsTitle || 'Questions parents ask'}</h2>
+            <div className="mt-4 divide-y divide-[#7BBC86] border-y border-[#7BBC86]">
+              {nutritionFaqItems.map((faq, index) => (
+                <details key={faq.question} className="py-4" open={index === 0}>
+                  <summary className="cursor-pointer font-semibold">{faq.question}</summary>
+                  <p className="mt-3">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+          <section className="flex flex-col items-start justify-between rounded-[20px] bg-[#F49401] p-6 md:p-8">
+            <h2 className="font-display font-bold leading-tight text-[#006553]">Let’s talk about your child’s mealtimes</h2>
+            <Link to="/callback" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#006553] px-6 font-semibold text-[#FAF8F2]">
               Book a consultation
             </Link>
           </section>
@@ -360,7 +443,7 @@ export default function ServicePage() {
         </div>
       </section>
     ),
-    others: isSensoryGym || isSpeechPathology ? (pageOtherServices.length > 0 ? (
+    others: isSensoryGym || isSpeechPathology || isFunctionalNutrition ? (pageOtherServices.length > 0 ? (
       <section>
         <h2 className="font-display font-bold leading-tight">Our other services</h2>
         <ul className="mt-5 grid gap-4 md:grid-cols-3">
@@ -368,7 +451,7 @@ export default function ServicePage() {
             const content = (
               <>
                 <ServiceImage
-                  src={otherService?.image || image}
+                  src={isFunctionalNutrition ? image : otherService?.image || image}
                   alt=""
                   label={label}
                   className="aspect-square w-1/3 max-w-[112px] shrink-0 bg-[#7BBC86]"
@@ -408,7 +491,7 @@ export default function ServicePage() {
   }
 
   return (
-    <article className={hasFullWidthBanner ? 'w-full' : 'space-y-10'}>
+    <article className={isFunctionalNutrition ? 'functional-nutrition-page w-full' : hasFullWidthBanner ? 'w-full' : 'space-y-10'}>
       <Seo title={service.title} description={service.description} path={`/${service.slug}`} />
       <section
         className={hasFullWidthBanner
@@ -420,9 +503,11 @@ export default function ServicePage() {
           <div className={`mx-auto grid max-w-[1140px] items-center gap-8 px-6 pt-8 ${sectionsLayout.banner ? 'md:min-h-[420px] md:grid-cols-2 md:pt-0' : 'md:min-h-[300px]'}`}>
             <div className="py-4 md:py-10">
               {service.reassurance && !/\bopening\s+soon\b/i.test(service.reassurance) && (
-                <p className="mb-6 inline-flex rounded-full bg-cream px-5 py-2 text-sm font-semibold text-[#006553]">{service.reassurance}</p>
+                <p className="mb-6 inline-flex rounded-full bg-cream px-5 py-2 text-sm font-semibold text-[#006553]">
+                  {service.reassurance}
+                </p>
               )}
-              <h1 className="font-display text-xl font-bold leading-tight text-[#006553] md:text-2xl">
+              <h1 className={`font-display font-bold leading-tight text-[#006553] ${isFunctionalNutrition ? '' : 'text-xl md:text-2xl'}`}>
                 {isSpeechPathology ? 'Every child has something to say' : service.h1}
               </h1>
               <p className="mt-4 max-w-md text-lg text-[#006553]">
@@ -439,9 +524,11 @@ export default function ServicePage() {
             {sectionsLayout.banner && (
               <div className="flex h-full items-end justify-center">
                 <img
-                  src={isSpeechPathology ? '/images/speech-pathology-banner.svg' : '/images/sensory-gym-banner.svg'}
+                  src={isFunctionalNutrition
+                    ? '/images/functional-nutrition-banner.svg'
+                    : isSpeechPathology ? '/images/speech-pathology-banner.svg' : '/images/sensory-gym-banner.svg'}
                   alt={isSpeechPathology ? 'A speaking mouth above three picture cards' : service.imageAlt || 'Sensory gym equipment'}
-                  className="mx-auto aspect-[4/3] w-full max-w-[560px] object-contain object-bottom md:max-h-[400px]"
+                  className={`mx-auto aspect-[4/3] w-full max-w-[560px] object-contain object-bottom ${isFunctionalNutrition ? 'max-h-[360px] md:max-h-[420px]' : 'md:max-h-[400px]'}`}
                 />
               </div>
             )}
