@@ -106,7 +106,8 @@ const digits = (d: string, v: unknown) => {
 }
 
 // ---- services: an ordered list the admin can add to, reorder, hide and remove ----
-export const RESERVED_SLUGS = ['admin', 'about', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+export const RESERVED_SLUGS = ['admin', 'about', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'face-massage', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+const REMOVED_SERVICE_SLUGS = new Set(['face-massage'])
 export const SERVICE_DEFAULTS_VERSION = 3
 export const slugOk = (s: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 60 && !RESERVED_SLUGS.includes(s)
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
@@ -118,7 +119,7 @@ const accent = (d: string, v: unknown) => {
 }
 
 function fromBase(map: Record<string, Raw>): Service[] {
-  return base.map((b) => {
+  return base.filter((b) => !REMOVED_SERVICE_SLUGS.has(b.slug)).map((b) => {
     const saved = map[b.slug] ?? {}
     const x = b.slug === 'functional-nutrition' && saved.serviceDefaultsVersion !== SERVICE_DEFAULTS_VERSION
       ? {}
@@ -150,10 +151,22 @@ function mergeServices(raw: unknown): Service[] {
     const hasFunctionalNutrition = raw.some((item) =>
       item?.slug === 'functional-nutrition' || (typeof item?.nav === 'string' && item.nav.trim().toLowerCase() === 'functional nutrition'),
     )
+    const hasSpeechPathology = raw.some((item) =>
+      item?.slug === 'speech-pathology' || (typeof item?.nav === 'string' && item.nav.trim().toLowerCase() === 'speech pathology'),
+    )
     const savedServices = [...raw]
     if (!hasFunctionalNutrition) {
       const nutritionService = base.find((service) => service.slug === 'functional-nutrition')
       if (nutritionService) savedServices.push(nutritionService)
+    }
+    if (!hasSpeechPathology) {
+      savedServices.push({
+        slug: 'speech-pathology',
+        nav: 'Speech pathology',
+        image: '/images/speech-pathology.svg',
+        imageAlt: 'A speaking mouth above three picture cards',
+        visible: true,
+      })
     }
     const seen = new Set<string>()
     const out: Service[] = []
@@ -161,7 +174,7 @@ function mergeServices(raw: unknown): Service[] {
       const nav = str('', stored?.nav)
       const speechPathology = nav.toLowerCase() === 'speech pathology'
       const slug = speechPathology ? 'speech-pathology' : (typeof stored?.slug === 'string' ? stored.slug : '')
-      if (!slugOk(slug) || seen.has(slug) || !nav) continue
+      if (!slugOk(slug) || REMOVED_SERVICE_SLUGS.has(slug) || seen.has(slug) || !nav) continue
       seen.add(slug)
       const defaults = base.find((service) => service.slug === slug) as Raw | undefined
       const x = slug === 'functional-nutrition' && stored.serviceDefaultsVersion !== SERVICE_DEFAULTS_VERSION && defaults

@@ -8,9 +8,9 @@ import EnquiryForm from '../components/EnquiryForm'
 import NotFound from './NotFound'
 import { SERVICE_PLACES, SERVICE_PLACES_TITLE, useContent, useWaLink } from '../lib/content'
 
-const noEnquiryOrRelatedServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology', 'functional-nutrition']
+const noEnquiryOrRelatedServices = ['occupational-therapy', 'sensory-gym', 'speech-pathology', 'functional-nutrition']
 const noEnquiryServices = noEnquiryOrRelatedServices
-const heroConsultationServices = ['occupational-therapy', 'sensory-gym', 'face-massage', 'speech-pathology', 'functional-nutrition']
+const heroConsultationServices = ['occupational-therapy', 'sensory-gym', 'speech-pathology', 'functional-nutrition']
 const occupationalTherapyConcerns = [
   { image: '/images/busy-mornings.svg', label: 'Busy mornings' },
   { image: '/images/fussy-eating.svg', label: 'Fussy eating' },
