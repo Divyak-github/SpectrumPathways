@@ -53,7 +53,7 @@ export default function Footer() {
 
         {layout.footer.bottomBar && <div className="compact-footer__bottom">
           <Link to="/" aria-label={`${SITE.name} home`} className="compact-footer__brand"><Logo light size="medium" /></Link>
-          <p>© {SITE.name} {new Date().getFullYear()} · ABN {abn}</p>
+          <p>© {SITE.name} {new Date().getFullYear()} · ABN {abn}. All Rights Reserved.</p>
         </div>}
       </div>
     </footer>

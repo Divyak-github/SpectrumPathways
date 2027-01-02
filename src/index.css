@@ -125,10 +125,6 @@
   padding: 8px 0;
 }
 
-.compact-footer__bottom p {
-  white-space: nowrap;
-}
-
 .compact-footer :focus-visible {
   outline: 3px solid #FAF8F2;
   outline-offset: 2px;
@@ -154,7 +150,7 @@
   }
 
   .compact-footer--whatsapp .compact-footer__inner {
-    padding-bottom: 80px;
+    padding-bottom: 72px;
   }
 }
 
