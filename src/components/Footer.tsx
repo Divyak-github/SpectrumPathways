@@ -2,13 +2,12 @@ import { Link } from 'react-router-dom'
 import { Clock, Mail, Phone } from 'lucide-react'
 import { SITE } from '../config'
 import { useContent } from '../lib/content'
-import Logo from './Logo'
 
 const withoutPlaceholder = (value: string) => /\[[^\]]*\]/.test(value) ? '' : value
 const footerServiceSlugs = ['occupational-therapy', 'sensory-gym', 'speech-pathology', 'functional-nutrition']
 
 export default function Footer() {
-  const { site, services, layout } = useContent()
+  const { site, services, footer, layout } = useContent()
   const phone = withoutPlaceholder(site.phone)
   const email = withoutPlaceholder(site.email)
   const hours = site.hours.map(withoutPlaceholder).filter(Boolean)
@@ -22,6 +21,11 @@ export default function Footer() {
     <footer className={`compact-footer${site.whatsapp ? ' compact-footer--whatsapp' : ''}`}>
       <div className="compact-footer__inner">
         <div className="compact-footer__groups">
+          <section className="compact-footer__first-nations">
+            <h3>First Nations</h3>
+            <p>{footer.firstNationsAcknowledgement}</p>
+          </section>
+
           {layout.footer.services && <nav className="compact-footer__services" aria-label="Services">
             <h3>Services</h3>
             <ul className="compact-footer__links">
@@ -52,7 +56,6 @@ export default function Footer() {
         </div>
 
         {layout.footer.bottomBar && <div className="compact-footer__bottom">
-          <Link to="/" aria-label={`${SITE.name} home`} className="compact-footer__brand"><Logo light size="medium" /></Link>
           <p>© {SITE.name} {new Date().getFullYear()} · ABN {abn}. All Rights Reserved.</p>
         </div>}
       </div>

@@ -35,6 +35,7 @@ export const HOME_DEFAULTS = {
 export const FOOTER_DEFAULTS = {
   ctaHeadline: "Your child's journey starts here",
   ctaText: 'Message us, or complete the intake form and we will be in touch.',
+  firstNationsAcknowledgement: "We acknowledge the Bunurong People, the Traditional Owners of the land where we're based. We pay our respects to their Elders, past and present, and to all Aboriginal and Torres Strait Islander peoples.",
 }
 
 export type PrivacyContent = {
@@ -288,6 +289,7 @@ export function mergeContent(o: Overrides = {}) {
   const footer = {
     ctaHeadline: str(FOOTER_DEFAULTS.ctaHeadline, f.ctaHeadline),
     ctaText: str(FOOTER_DEFAULTS.ctaText, f.ctaText),
+    firstNationsAcknowledgement: str(FOOTER_DEFAULTS.firstNationsAcknowledgement, f.firstNationsAcknowledgement),
   }
   const cb = o.callback ?? {}
   const hasLegacyCallbackQuestions = 'ndisQuestion' in cb || 'ndisOptions' in cb

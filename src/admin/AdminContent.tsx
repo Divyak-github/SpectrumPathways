@@ -628,6 +628,7 @@ export default function AdminContent() {
     const wa = s.whatsapp.replace(/\D/g, '')
     if (s.whatsapp.trim() && wa.length < 8) return fail('WhatsApp number must be digits only, with country code, e.g. 61412345678', 'contact-details')
     if (!s.whatsappMessage.trim()) return fail('Enter a WhatsApp message.', 'contact-details')
+    if (!d!.footer.firstNationsAcknowledgement.trim()) return fail('Enter the First Nations acknowledgement.', 'contact-footer')
     return run(async () => {
       await saveSection('site', {
         phone: s.phone, whatsapp: wa, whatsappMessage: s.whatsappMessage.trim(), email: s.email, address: s.address, abn: s.abn, city: s.city, description: s.description,
@@ -931,7 +932,7 @@ export default function AdminContent() {
                   <Toggle label="Services links" checked={d.layout.footer.services} onChange={(v) => setLayout((layout) => { layout.footer.services = v })} />
                   <Toggle label="About links" checked={d.layout.footer.about} onChange={(v) => setLayout((layout) => { layout.footer.about = v })} />
                   <Toggle label="Contact details" checked={d.layout.footer.contact} onChange={(v) => setLayout((layout) => { layout.footer.contact = v })} />
-                  <Toggle label="Bottom logo, copyright and ABN" checked={d.layout.footer.bottomBar} onChange={(v) => setLayout((layout) => { layout.footer.bottomBar = v })} />
+                  <Toggle label="Copyright and ABN" checked={d.layout.footer.bottomBar} onChange={(v) => setLayout((layout) => { layout.footer.bottomBar = v })} />
                 </>,
               )}
             </>
@@ -939,7 +940,7 @@ export default function AdminContent() {
 
           {tab === 'logo' && (
             <>
-              {editorPanel('logo-picture', 'Logo', 'Picture, size and light version for dark backgrounds',
+              {editorPanel('logo-picture', 'Logo', 'Picture and size',
                 <>
                   <ImageField label="Logo" folder="logo" fallback="" fallbackLabel="Remove logo" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg"
                     previewClass="admin-logo-preview"
@@ -947,15 +948,11 @@ export default function AdminContent() {
                     value={d.brand.logo} onChange={(v) => setD({ ...d, brand: { ...d.brand, logo: v } })} />
                   <Select label="Size" value={d.brand.logoSize} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoSize: v as SiteContent['brand']['logoSize'] } })}
                     options={[['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]} />
-                  <ImageField label="Light logo for dark backgrounds (optional)" folder="logo-light" fallback="" fallbackLabel="Remove light logo" uploader={uploadLogo} accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg"
-                    previewClass="admin-logo-preview is-dark"
-                    note="PNG, WebP, JPG or SVG. If you skip this, the main logo appears on a light badge in the footer."
-                    value={d.brand.logoLight} onChange={(v) => setD({ ...d, brand: { ...d.brand, logoLight: v } })} />
                 </>,
               )}
               {editorPanel('logo-name', 'Name and tagline', 'Tagline and business name visibility',
                 <>
-                  <Field label="Tagline" max={80} hint="Shown under the business name in the header and footer. Leave blank to hide it."
+                  <Field label="Tagline" max={80} hint="Shown under the business name in the header. Leave blank to hide it."
                     value={d.brand.tagline} onChange={(v) => setD({ ...d, brand: { ...d.brand, tagline: v } })} />
                   <Toggle label="Show the business name next to the logo" checked={d.brand.showName} onChange={(v) => setD({ ...d, brand: { ...d.brand, showName: v } })} />
                 </>,
@@ -989,6 +986,12 @@ export default function AdminContent() {
                 <>
                   <Field label="Facebook link" hint="Starts with https://. Leave blank to hide." max={200} value={d.site.facebook} onChange={(v) => setD({ ...d, site: { ...d.site, facebook: v } })} />
                   <Field label="Instagram link" hint="Starts with https://. Leave blank to hide." max={200} value={d.site.instagram} onChange={(v) => setD({ ...d, site: { ...d.site, instagram: v } })} />
+                </>,
+              )}
+              {editorPanel('contact-footer', 'Footer', 'First Nations acknowledgement',
+                <>
+                  <Field label="First Nations acknowledgement" textarea rows={5} max={1000}
+                    value={d.footer.firstNationsAcknowledgement} onChange={(v) => setD({ ...d, footer: { ...d.footer, firstNationsAcknowledgement: v } })} />
                 </>,
               )}
             </>

@@ -26,31 +26,16 @@
 
 .compact-footer__groups {
   display: grid;
-  grid-template-areas: "services about contact";
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "first-nations services about contact";
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) minmax(270px, 1fr);
   gap: 16px;
   padding-bottom: 16px;
 }
 
-.compact-footer__brand { min-width: 0; max-width: 100%; }
+.compact-footer__first-nations { grid-area: first-nations; min-width: 0; overflow-wrap: anywhere; }
 .compact-footer__services { grid-area: services; min-width: 0; }
 .compact-footer__about { grid-area: about; min-width: 0; }
 .compact-footer__contact { grid-area: contact; min-width: 0; }
-
-.compact-footer__brand img {
-  height: 36px;
-  max-width: 160px;
-}
-
-.compact-footer__brand .font-display {
-  font-size: 16px;
-  white-space: nowrap;
-}
-
-.compact-footer__brand .rounded-lg {
-  padding-top: 0;
-  padding-bottom: 0;
-}
 
 .compact-footer h3 {
   margin: 0 0 6px;
@@ -117,12 +102,9 @@
 }
 
 .compact-footer__bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   border-top: 1px solid #7BBC86;
   padding: 8px 0;
+  text-align: center;
 }
 
 .compact-footer :focus-visible {
@@ -132,21 +114,15 @@
 
 @media (max-width: 1023px) {
   .compact-footer__groups {
-    grid-template-areas: "services about" "contact contact";
+    grid-template-areas: "first-nations services" "first-nations about" "contact contact";
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 16px;
+    gap: 4px 16px;
   }
 
   .compact-footer__links a,
   .compact-footer__contact a {
     height: 32px;
     line-height: 32px;
-  }
-
-  .compact-footer__bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
   }
 
   .compact-footer--whatsapp .compact-footer__inner {
