@@ -368,9 +368,9 @@ export default function Callback() {
                   Back
                 </button>
               )}
-              <p className="callback-talk">
-                Rather talk now? <a href={phoneLink(site.phone)}>Call {site.phone}</a> or <a href={whatsapp()}>WhatsApp us</a>
-              </p>
+              {(site.phone || site.whatsapp) && <p className="callback-talk">
+                Rather talk now? {site.phone && <a href={phoneLink(site.phone)}>Call {site.phone}</a>}{site.phone && site.whatsapp && ' or '}{site.whatsapp && <a href={whatsapp()}>WhatsApp us</a>}
+              </p>}
               <div className="callback-process">
                 <article>
                   <span className="callback-process-number">1</span>

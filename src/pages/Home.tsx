@@ -78,7 +78,7 @@ export default function Home() {
             <p className="mt-4 max-w-lg leading-[1.6] text-[#006553]">{home.subline}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/callback" className="inline-flex min-h-12 items-center rounded-full bg-[#006553] px-6 font-semibold text-[#FAF8F2] transition hover:bg-[#005447]">
-                Book a consultation
+                Book Free Consultation
               </Link>
               <a href="#services" className="inline-flex min-h-12 items-center rounded-full border-2 border-[#006553] px-6 font-semibold text-[#006553] transition hover:bg-[#006553] hover:text-[#FAF8F2]">
                 See our services
@@ -170,7 +170,7 @@ export default function Home() {
       <section key="closingCta" className="rounded-[20px] bg-[#F49401] p-6 md:flex md:flex-col md:justify-between md:p-8">
         <h2 className="font-display text-[#006553]">Ready to take the next step?</h2>
         <Link to="/callback" className="mt-6 inline-flex min-h-12 items-center justify-center self-start rounded-full bg-[#006553] px-6 font-semibold text-[#FAF8F2] transition hover:bg-[#005447]">
-          Book a consultation
+          Book Free Consultation
         </Link>
       </section>
     ),
@@ -204,7 +204,7 @@ export default function Home() {
 
   return (
     <>
-      <Seo title={`${SITE.name} | Child therapy in ${site.city}`} description={site.description} path="/" />
+      <Seo title={`${SITE.name} | Child therapy${site.city ? ` in ${site.city}` : ''}`} description={site.description} path="/" />
       <div className="home-page space-y-10 overflow-x-clip pb-12 md:space-y-12">
         {renderedSections}
       </div>

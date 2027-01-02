@@ -60,7 +60,7 @@ export default function FamilyGuidance() {
         text="After a diagnosis, parents are often handed reports, referrals and forms all at once. We sit down with you, go through what you have, and help you choose the next step."
         image="/images/guidance-banner.svg"
         imageAlt="A signpost showing different paths forward"
-        action={{ label: 'Book a consultation', to: '/callback' }}
+        action={{ label: 'Book Free Consultation', to: '/callback' }}
       />
       <div className="page-content space-y-12">
         <section>

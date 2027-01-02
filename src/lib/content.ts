@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SITE } from '../config'
 import base from '../content.json'
-import { waLinkFor } from './whatsapp'
+import { DEFAULT_WHATSAPP_MESSAGE, waLinkFor } from './whatsapp'
 
 export type ServiceTextCard = { title: string; text: string }
 export type ServicePictureCard = ServiceTextCard & { image: string }
@@ -261,6 +261,7 @@ export function mergeContent(o: Overrides = {}) {
   const site = {
     ...SITE,
     whatsapp: digits(SITE.whatsapp, s.whatsapp),
+    whatsappMessage: str(DEFAULT_WHATSAPP_MESSAGE, s.whatsappMessage),
     phone: str(SITE.phone, s.phone),
     email: str(SITE.email, s.email),
     address: str(SITE.address, s.address),
@@ -374,7 +375,7 @@ export const useContent = () => useContentQuery().content
 
 export function useWaLink() {
   const { site } = useContent()
-  return (msg?: string) => waLinkFor(site.whatsapp, msg)
+  return (msg?: string) => waLinkFor(site.whatsapp, msg ?? site.whatsappMessage)
 }
 
 // ---- admin helpers ----

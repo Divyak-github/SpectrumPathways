@@ -47,5 +47,6 @@ secrets `RESEND_API_KEY`, `NOTIFY_TO`, `NOTIFY_FROM`, `WEBHOOK_SECRET`, `SITE_UR
 
 ## Editable site content
 Admins edit text and images at `/admin/content`. The Page layout tab can reorder menu options, show or hide the Intake form link, and control visibility of individual footer sections. Run `supabase/content.sql` once (paste the contents).
+In the Contact tab, edit the WhatsApp message and footer contact details under Contact details. Surround text with underscores to italicise it in WhatsApp, and avoid asking for health information.
 Edits are stored in `site_content` and the `site-images` storage bucket. Defaults live in `src/content.json`, `src/config.ts` and `src/lib/content.ts`.
 Use the Update Google button on that page to rebuild the site so search engines see the new wording. It calls the `publish-site` edge function, which triggers a Vercel deploy hook (secret `VERCEL_DEPLOY_HOOK_URL`). Set the Edge Function secret `SITE_URL` to `https://www.spectrumpathways.com.au` so its CORS origin matches the public site, then deploy it with `npx supabase functions deploy publish-site`.

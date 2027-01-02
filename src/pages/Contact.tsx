@@ -124,7 +124,7 @@ export default function Contact() {
     <article className="public-page">
       <Seo title={`Contact | ${SITE.name}`} description={`Contact ${SITE.name} by phone, email or WhatsApp.`} path="/contact" />
       <PageBanner
-        eyebrow={isOpenNow ? "We're usually here at this time" : "We're away right now. Leave us a message"}
+        eyebrow={displayedHours.length ? (isOpenNow ? "We're usually here at this time" : "We're away right now. Leave us a message") : undefined}
         title="Say hello, your way"
         text="We would love to hear from you. Choose whichever way suits you best."
         image="/images/contact-banner.svg"
@@ -134,30 +134,30 @@ export default function Contact() {
         <section>
           <h2>Pick your favourite</h2>
           <div className="contact-method-grid">
-            <a href={wa()} className="contact-method">
+            {site.whatsapp && <a href={wa()} className="contact-method">
               <img src="/images/contact-message.svg" alt="" loading="lazy" decoding="async" />
               <h3>WhatsApp</h3>
               <p>Great for a quick question</p>
               <span>Message us</span>
-            </a>
-            <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`} className="contact-method">
+            </a>}
+            {site.phone && <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`} className="contact-method">
               <img src="/images/contact-call.svg" alt="" loading="lazy" decoding="async" />
               <h3>Call</h3>
               <p>Talk it through with us</p>
               <span>{site.phone}</span>
-            </a>
+            </a>}
             <Link to="/callback" className="contact-method">
               <img src="/images/contact-callback.svg" alt="" loading="lazy" decoding="async" />
               <h3>Call back</h3>
               <p>Four taps, then we'll call you</p>
               <span>Request a call back</span>
             </Link>
-            <a href={`mailto:${site.email}`} className="contact-method">
+            {site.email && <a href={`mailto:${site.email}`} className="contact-method">
               <img src="/images/contact-email.svg" alt="" loading="lazy" decoding="async" />
               <h3>Email</h3>
               <p>Write when it suits you</p>
               <span>Email us</span>
-            </a>
+            </a>}
           </div>
           <p className="mt-5">Please don't send reports or medical details by message or email. We'll arrange a safer way if we need them.</p>
         </section>
@@ -166,10 +166,9 @@ export default function Contact() {
           <section className="contact-hours-tile">
             <h2>When we're here</h2>
             <p className="mt-3">
-              {displayedHours.join(' · ')}{displayedHours.length ? '. ' : ''}
-              Message any time and we'll reply when we're back.
+              {displayedHours.length ? `${displayedHours.join(' · ')}. Message any time and we'll reply when we're back.` : 'Opening hours are not available yet.'}
             </p>
-            <div className="opening-days" aria-label="Opening hours by day">
+            {displayedHours.length > 0 && <div className="opening-days" aria-label="Opening hours by day">
               {DAYS.map((day, index) => {
                 const hours = schedule[index]
                 const hoursLabel = hours.open
@@ -186,7 +185,7 @@ export default function Contact() {
                   </div>
                 )
               })}
-            </div>
+            </div>}
           </section>
           <section className="centre-tile">
             <img src="/images/our-centre.svg" alt="Two staff members welcoming a child at the centre" loading="lazy" decoding="async" />

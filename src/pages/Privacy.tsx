@@ -224,15 +224,10 @@ const buildSections = (details: PrivacyContent): Section[] => [
     body: (
       <>
         <p><strong>Privacy Officer, Spectrum Pathways</strong></p>
-        <p>
-          Email:{" "}
-          {details.email ? <a href={`mailto:${details.email}`}>{details.email}</a> : <Detail value="" label="business email" />}
-          <br />
-          Phone:{" "}
-          {details.phone ? <a href={`tel:${details.phone.replace(/[^\d+]/g, "")}`}>{details.phone}</a> : <Detail value="" label="business phone" />}
-          <br />
-          Post: <Detail value={details.postalAddress} label="business postal address or PO box" />
-        </p>
+        {details.email && <p>Email: <a href={`mailto:${details.email}`}>{details.email}</a></p>}
+        {details.phone && <p>Phone: <a href={`tel:${details.phone.replace(/[^\d+]/g, "")}`}>{details.phone}</a></p>}
+        {details.postalAddress && <p>Post: {details.postalAddress}</p>}
+        {!details.email && !details.phone && !details.postalAddress && <p>Contact details are not available yet.</p>}
         <p>Please ask if you would like this policy in another format, or if you need an interpreter.</p>
       </>
     ),

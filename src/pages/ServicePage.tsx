@@ -72,7 +72,7 @@ const nutritionOtherCards = [
 
 export default function ServicePage() {
   const { slug } = useParams()
-  const { services, layout } = useContent()
+  const { site, services, layout } = useContent()
   const wa = useWaLink()
   const service = services.find((item) => item.slug === slug)
   if (!service) return <NotFound />
@@ -256,7 +256,7 @@ export default function ServicePage() {
           <section className="flex flex-col items-start justify-between rounded-[20px] bg-[#F49401] p-6 md:p-8">
             <h2 className="font-display font-bold leading-tight text-[#006553]">Ready to talk about your child?</h2>
             <Link to="/callback" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#006553] px-6 font-semibold text-cream">
-              Book a consultation
+              Book Free Consultation
             </Link>
           </section>
         </div>
@@ -313,7 +313,7 @@ export default function ServicePage() {
           <section className="flex flex-col items-start justify-between rounded-[20px] bg-[#F49401] p-6 md:p-8">
             <h2 className="font-display font-bold leading-tight text-[#006553]">Let’s talk about your child’s mealtimes</h2>
             <Link to="/callback" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#006553] px-6 font-semibold text-[#FAF8F2]">
-              Book a consultation
+              Book Free Consultation
             </Link>
           </section>
         </div>
@@ -440,12 +440,12 @@ export default function ServicePage() {
         <h2 className="font-display text-xl font-bold leading-tight md:text-2xl">Book an enquiry</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <EnquiryForm source={service.slug} />
-          <div>
+          {site.whatsapp && <div>
             <p>Prefer to chat? Message us and we will reply as soon as we can.</p>
             <a href={wa()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-cream px-5 py-2.5 font-semibold text-green">
               <MessageCircle size={18} /> WhatsApp us
             </a>
-          </div>
+          </div>}
         </div>
       </section>
     ),
@@ -523,7 +523,7 @@ export default function ServicePage() {
               </p>
               {heroConsultationServices.includes(service.slug) && (
                 <Link to="/callback" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#006553] px-6 py-3 font-semibold text-[#FAF8F2] transition hover:bg-green">
-                  Book a consultation
+                  Book Free Consultation
                 </Link>
               )}
             </div>
@@ -549,7 +549,7 @@ export default function ServicePage() {
               {service.intro && <p className="mt-4 max-w-md text-lg text-[#006553]">{service.intro}</p>}
               {heroConsultationServices.includes(service.slug) && (
                 <Link to="/callback" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#006553] px-5 py-2.5 font-semibold text-[#FAF8F2] transition hover:bg-green">
-                  Book Consultation
+                  Book Free Consultation
                 </Link>
               )}
             </div>

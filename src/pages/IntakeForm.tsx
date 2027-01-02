@@ -550,9 +550,9 @@ export default function IntakeForm() {
               </div>
             </section>
           </form>
-          <p className="intake-support">
-            Need a hand? <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>Call {site.phone}</a> or <a href={wa()}>WhatsApp us</a>
-          </p>
+          {(site.phone || site.whatsapp) && <p className="intake-support">
+            Need a hand? {site.phone && <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>Call {site.phone}</a>}{site.phone && site.whatsapp && ' or '}{site.whatsapp && <a href={wa()}>WhatsApp us</a>}
+          </p>}
         </div>
       ) : (
         <section className="intake-success">

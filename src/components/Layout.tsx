@@ -3,10 +3,11 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { MessageCircle } from 'lucide-react'
 import Header from './Header'
 import Footer from './Footer'
-import { useWaLink } from '../lib/content'
+import { useContent, useWaLink } from '../lib/content'
 
 export default function Layout() {
   const { pathname } = useLocation()
+  const { site } = useContent()
   const wa = useWaLink()
   const fullWidthPage = ['/', '/sensory-gym', '/speech-pathology', '/callback', '/about', '/family-guidance', '/contact', '/intake-form'].includes(pathname)
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
@@ -16,13 +17,14 @@ export default function Layout() {
       <Header />
       <main id="main" className={`w-full flex-1 ${fullWidthPage ? 'max-w-none px-0 py-0' : 'mx-auto max-w-[1140px] px-4 py-12 md:py-16'}`}><Outlet /></main>
       <Footer />
-      {pathname !== '/callback' && (
+      {site.whatsapp && (
         <a
           href={wa()}
           aria-label="Message us on WhatsApp"
-          className="fixed bottom-4 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-green text-cream shadow-lg lg:hidden"
+          className="fixed bottom-4 right-4 z-30 flex min-h-14 items-center justify-center gap-2 rounded-full bg-green px-5 font-semibold text-cream shadow-lg"
         >
           <MessageCircle className="text-orange" />
+          WhatsApp
         </a>
       )}
     </div>

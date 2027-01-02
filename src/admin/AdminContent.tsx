@@ -65,7 +65,7 @@ type CallbackDraft = Omit<CallbackContent, 'fundingOptions' | 'serviceOptions' |
   callTimeOptions: string
 }
 type Drafts = {
-  site: { phone: string; whatsapp: string; email: string; address: string; hours: string; facebook: string; instagram: string; abn: string; city: string; description: string }
+  site: { phone: string; whatsapp: string; whatsappMessage: string; email: string; address: string; hours: string; facebook: string; instagram: string; abn: string; city: string; description: string }
   home: HomeDraft
   footer: SiteContent['footer']
   brand: SiteContent['brand']
@@ -207,7 +207,7 @@ function OptionEditor({ group, value, maxLength, onChange }: {
 function toDrafts(c: SiteContent): Drafts {
   return {
     site: {
-      phone: c.site.phone, whatsapp: c.site.whatsapp, email: c.site.email, address: c.site.address,
+      phone: c.site.phone, whatsapp: c.site.whatsapp, whatsappMessage: c.site.whatsappMessage, email: c.site.email, address: c.site.address,
       hours: c.site.hours.join('\n'), facebook: c.site.social.facebook, instagram: c.site.social.instagram,
       abn: c.site.abn, city: c.site.city, description: c.site.description,
     },
@@ -626,10 +626,11 @@ export default function AdminContent() {
     const ok = (v: string) => !v || v.startsWith('https://')
     if (!ok(s.facebook) || !ok(s.instagram)) return fail('Social links must start with https://', 'contact-social')
     const wa = s.whatsapp.replace(/\D/g, '')
-    if (wa.length < 8) return fail('WhatsApp number must be digits only, with country code, e.g. 61412345678', 'contact-details')
+    if (s.whatsapp.trim() && wa.length < 8) return fail('WhatsApp number must be digits only, with country code, e.g. 61412345678', 'contact-details')
+    if (!s.whatsappMessage.trim()) return fail('Enter a WhatsApp message.', 'contact-details')
     return run(async () => {
       await saveSection('site', {
-        phone: s.phone, whatsapp: wa, email: s.email, address: s.address, abn: s.abn, city: s.city, description: s.description,
+        phone: s.phone, whatsapp: wa, whatsappMessage: s.whatsappMessage.trim(), email: s.email, address: s.address, abn: s.abn, city: s.city, description: s.description,
         hours: s.hours.split('\n').map((x) => x.trim()).filter(Boolean),
         social: { facebook: s.facebook, instagram: s.instagram },
       }, uid)
@@ -927,13 +928,10 @@ export default function AdminContent() {
               )}
               {editorPanel('layout-footer', 'Footer', 'Choose which footer sections are shown',
                 <>
-                  <Toggle label="Colour strip" checked={d.layout.footer.spectrumBar} onChange={(v) => setLayout((layout) => { layout.footer.spectrumBar = v })} />
-                  <Toggle label="Call-to-action band" checked={d.layout.footer.ctaBand} onChange={(v) => setLayout((layout) => { layout.footer.ctaBand = v })} />
                   <Toggle label="Services links" checked={d.layout.footer.services} onChange={(v) => setLayout((layout) => { layout.footer.services = v })} />
                   <Toggle label="About links" checked={d.layout.footer.about} onChange={(v) => setLayout((layout) => { layout.footer.about = v })} />
                   <Toggle label="Contact details" checked={d.layout.footer.contact} onChange={(v) => setLayout((layout) => { layout.footer.contact = v })} />
-                  <Toggle label="Social links" checked={d.layout.footer.social} onChange={(v) => setLayout((layout) => { layout.footer.social = v })} />
-                  <Toggle label="Bottom logo, business details and privacy link" checked={d.layout.footer.bottomBar} onChange={(v) => setLayout((layout) => { layout.footer.bottomBar = v })} />
+                  <Toggle label="Bottom logo, copyright and ABN" checked={d.layout.footer.bottomBar} onChange={(v) => setLayout((layout) => { layout.footer.bottomBar = v })} />
                 </>,
               )}
             </>
@@ -975,6 +973,8 @@ export default function AdminContent() {
                     <Field label="Email" max={120} value={d.site.email} onChange={(v) => setD({ ...d, site: { ...d.site, email: v } })} />
                     <Field label="City or suburb" max={60} value={d.site.city} onChange={(v) => setD({ ...d, site: { ...d.site, city: v } })} />
                   </div>
+                  <Field label="WhatsApp message" textarea rows={7} max={2000} hint="This message opens in WhatsApp. Surround text with underscores for italics, and avoid asking for health information."
+                    value={d.site.whatsappMessage} onChange={(v) => setD({ ...d, site: { ...d.site, whatsappMessage: v } })} />
                   <Field label="Opening hours" textarea rows={4} max={300} hint="One line per row. The first line also appears in the top bar." value={d.site.hours} onChange={(v) => setD({ ...d, site: { ...d.site, hours: v } })} />
                 </>,
               )}
@@ -989,12 +989,6 @@ export default function AdminContent() {
                 <>
                   <Field label="Facebook link" hint="Starts with https://. Leave blank to hide." max={200} value={d.site.facebook} onChange={(v) => setD({ ...d, site: { ...d.site, facebook: v } })} />
                   <Field label="Instagram link" hint="Starts with https://. Leave blank to hide." max={200} value={d.site.instagram} onChange={(v) => setD({ ...d, site: { ...d.site, instagram: v } })} />
-                </>,
-              )}
-              {editorPanel('contact-footer', 'Footer message', 'Call-to-action headline and text',
-                <>
-                  <Field label="Headline" max={100} value={d.footer.ctaHeadline} onChange={(v) => setD({ ...d, footer: { ...d.footer, ctaHeadline: v } })} />
-                  <Field label="Text" textarea rows={2} max={200} value={d.footer.ctaText} onChange={(v) => setD({ ...d, footer: { ...d.footer, ctaText: v } })} />
                 </>,
               )}
             </>

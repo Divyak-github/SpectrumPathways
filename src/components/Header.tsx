@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, Clock, Mail, Menu, MessageCircle, Phone, X } from 'lucide-react'
+import { ChevronDown, Clock, Mail, Menu, Phone, X } from 'lucide-react'
 import { SITE } from '../config'
-import { useContent, useWaLink } from '../lib/content'
+import { useContent } from '../lib/content'
 import Logo from './Logo'
 
 const link = ({ isActive }: { isActive: boolean }) => (isActive ? 'border-b-[3px] border-orange text-brand' : 'border-b-[3px] border-transparent hover:text-brand')
 
 export default function Header() {
   const { site, services, layout } = useContent()
-  const wa = useWaLink()
   const tel = `tel:${site.phone.replace(/[^\d+]/g, '')}`
   const [mobile, setMobile] = useState(false)
   const [open, setOpen] = useState(false)
@@ -86,10 +85,10 @@ export default function Header() {
       {/* Top contact bar */}
       <div className={`bg-ink text-xs text-cream ${layout.header.topBar && pathname !== '/' ? '' : 'hidden'}`}>
         <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 px-4 py-1.5">
-          <span className="hidden items-center gap-1 sm:inline-flex"><Clock size={13} /> {site.hours[0]}</span>
+          {site.hours[0] && <span className="hidden items-center gap-1 sm:inline-flex"><Clock size={13} /> {site.hours[0]}</span>}
           <div className="ml-auto flex items-center gap-4">
-            <a href={tel} className="inline-flex items-center gap-1 hover:underline"><Phone size={13} /> {site.phone}</a>
-            <a href={`mailto:${site.email}`} className="hidden items-center gap-1 hover:underline md:inline-flex"><Mail size={13} /> {site.email}</a>
+            {site.phone && <a href={tel} className="inline-flex items-center gap-1 hover:underline"><Phone size={13} /> {site.phone}</a>}
+            {site.email && <a href={`mailto:${site.email}`} className="hidden items-center gap-1 hover:underline md:inline-flex"><Mail size={13} /> {site.email}</a>}
           </div>
         </div>
       </div>
@@ -102,11 +101,6 @@ export default function Header() {
           <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-semibold lg:flex">
             {layout.header.navOrder.map(desktopMenuItem)}
           </nav>
-
-          <div className="hidden items-center gap-3 text-sm lg:flex">
-            <a href={wa()} className="inline-flex items-center gap-1 rounded-full bg-green px-4 py-2 font-semibold text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp</a>
-            <Link to="/admin/login" className="inline-flex items-center justify-center rounded-full border-2 border-green px-4 py-2 font-semibold text-green hover:bg-green hover:text-cream">Admin Login</Link>
-          </div>
 
           <button
             className="rounded-lg p-2 hover:bg-cream lg:hidden"
@@ -122,10 +116,6 @@ export default function Header() {
           <nav aria-label="Mobile" className="border-t border-sage lg:hidden">
             <div className="mx-auto max-w-[1140px] space-y-1 px-4 py-4 font-semibold">
               {layout.header.navOrder.map(mobileMenuItem)}
-              <div className="flex flex-col gap-2 pt-3">
-                <a href={wa()} className="inline-flex items-center justify-center gap-1 rounded-full bg-green px-4 py-2.5 text-cream"><MessageCircle size={16} className="text-orange" /> WhatsApp us</a>
-                <Link to="/admin/login" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-green px-4 py-2.5 text-green">Admin Login</Link>
-              </div>
             </div>
           </nav>
         )}
