@@ -12,6 +12,76 @@
   }
 }
 
+.blog-page :focus-visible, .guide-page :focus-visible {
+  outline: 3px solid #006553;
+  outline-offset: 3px;
+}
+
+.guide-feature, .guide-card, .guide-support a { background: #e0ecdd; color: #006553; border-radius: 20px; overflow: hidden; }
+.guide-feature { display: grid; grid-template-columns: 1fr 1fr; }
+.guide-feature img { width: 100%; height: 100%; object-fit: cover; }
+.guide-feature > div { align-self: center; padding: 2rem; }
+.guide-feature h2 { margin: 1rem 0; }
+.guide-feature-label { display: inline-block; border-radius: 2rem; padding: .5rem 1rem; background: #006553; color: #faf8f2; font-weight: 700; }
+.guide-card-link { display: inline-block; margin-top: 1rem; font-weight: 700; text-decoration: underline; }
+.guide-filters { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+.guide-filters button { background: #e0ecdd; color: #006553; border-radius: 2rem; padding: .7rem 1.25rem; font-weight: 700; }
+.guide-filters button.is-selected { background: #006553; color: #faf8f2; }
+.guides-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.guide-card { display: flex; flex-direction: column; min-width: 0; }
+.guide-card img { width: 100%; aspect-ratio: 1.6; object-fit: cover; }
+.guide-card-copy { padding: 1.3rem; }
+.guide-card h3 { margin: .5rem 0; }
+.guide-question { grid-column: span 3; background: #f49401; color: #003d32; border-radius: 20px; padding: 2rem; }
+.guide-question h2, .guide-question p { color: #003d32; }
+.guide-question p { margin: .6rem 0 1rem; }
+.guide-question .page-action-button { background: #faf8f2; color: #003d32; }
+.guide-support { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.guide-support a { display: flex; align-items: center; gap: 1rem; padding-right: 1rem; }
+.guide-support img { width: 25%; aspect-ratio: 1; object-fit: cover; }
+.guide-support strong { flex: 1; }
+.guide-support a > span { color: #f49401; font-size: 1.5rem; }
+.guide-hero { background: #e0ecdd; border-bottom: 12px solid #006553; }
+.guide-hero-inner { max-width: 1140px; margin: auto; padding: 3rem 1rem; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; }
+.guide-hero h1 { margin: 1.5rem 0; }
+.guide-hero a { text-decoration: underline; font-weight: 700; }
+.guide-hero img { width: 100%; border-radius: 20px; }
+.guide-body { display: grid; grid-template-columns: 1.7fr 1fr; gap: 3rem; align-items: start; }
+.guide-introduction { font-size: 1.15rem; }
+.guide-tips { display: grid; gap: 2rem; margin: 2rem 0; }
+.guide-tips li { display: flex; gap: 1rem; align-items: start; }
+.guide-tips li > span { flex: 0 0 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: #f49401; color: #003d32; font-weight: 700; font-size: 1.3rem; }
+.guide-tips h2 { font-size: 1.3rem; margin-bottom: .4rem; }
+.guide-note { padding: 1.2rem; border-radius: 1rem; background: #e0ecdd; }
+.guide-disclaimer { margin-top: 2rem; font-size: .9rem; }
+.guide-checklist { background: #f49401; color: #003d32; border-radius: 20px; padding: 1.5rem; }
+.guide-checklist h2, .guide-checklist p { color: #003d32; }
+.guide-checklist label { display: flex; gap: .75rem; align-items: center; padding: .8rem; margin-top: .6rem; border-radius: .7rem; background: #faf8f2; }
+.guide-checklist input { flex: 0 0 auto; width: 1.3rem; height: 1.3rem; accent-color: #006553; }
+.guide-read-next { margin-top: 3rem; }
+.guide-read-next .guides-grid { margin-top: 1.5rem; }
+@media (min-width: 641px) {
+  .guide-question:nth-child(3n + 1) { grid-column: span 3; }
+  .guide-question:nth-child(3n + 2) { grid-column: span 2; }
+  .guide-question:nth-child(3n) { grid-column: span 1; }
+}
+@media (max-width: 640px) {
+  .guide-feature, .guide-hero-inner, .guide-body { grid-template-columns: 1fr; }
+  .guide-feature img { aspect-ratio: 1.6; }
+  .guide-feature > div { padding: 1.4rem; }
+  .guides-grid { grid-template-columns: minmax(0, 1fr); }
+  .guide-card { display: grid; grid-template-columns: 35% minmax(0, 1fr); }
+  .guide-card img { height: 100%; aspect-ratio: auto; }
+  .guide-card-copy { padding: 1rem; }
+  .guide-card-summary { display: none; }
+  .guide-question { grid-column: auto; }
+  .guide-support { gap: .6rem; }
+  .guide-support a { gap: .4rem; padding-right: .4rem; font-size: .8rem; }
+  .guide-support img { width: 30%; }
+  .guide-hero-inner { padding: 2rem 1rem; }
+  .guide-body { gap: 2rem; }
+}
+
 .compact-footer {
   background: #006553;
   color: #FAF8F2;

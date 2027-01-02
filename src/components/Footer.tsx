@@ -38,6 +38,7 @@ export default function Footer() {
             <ul className="compact-footer__links">
               <li><Link to="/about">About</Link></li>
               <li><Link to="/careers">Careers</Link></li>
+              <li><Link to="/blog">Parent guides</Link></li>
               <li><Link to="/family-guidance">Family guidance</Link></li>
               <li><Link to="/callback">Request a call back</Link></li>
               <li><Link to="/contact">Contact</Link></li>

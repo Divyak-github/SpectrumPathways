@@ -108,7 +108,7 @@ const digits = (d: string, v: unknown) => {
 }
 
 // ---- services: an ordered list the admin can add to, reorder, hide and remove ----
-export const RESERVED_SLUGS = ['admin', 'about', 'careers', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'face-massage', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+export const RESERVED_SLUGS = ['admin', 'about', 'blog', 'careers', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'face-massage', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
 const REMOVED_SERVICE_SLUGS = new Set(['face-massage'])
 export const SERVICE_DEFAULTS_VERSION = 3
 export const slugOk = (s: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 60 && !RESERVED_SLUGS.includes(s)
@@ -448,7 +448,7 @@ async function shrink(file: File, maxW = 1600): Promise<Blob> {
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not process the image'))), 'image/jpeg', 0.82))
 }
 
-async function rasterizeSvg(file: File, maxSize = 1600): Promise<Blob> {
+export async function rasterizeSvg(file: File, maxSize = 1600): Promise<Blob> {
   const source = await file.text()
   const parsed = new DOMParser().parseFromString(source, 'image/svg+xml')
   const root = parsed.documentElement

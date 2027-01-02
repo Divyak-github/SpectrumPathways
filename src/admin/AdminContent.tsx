@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Navigate } from 'react-router-dom'
 import {
-  ArrowDown, ArrowUp, Briefcase, ChevronDown, Contact, Eye, EyeOff, Home, Image, ImageUp, Layout, Loader2, Phone, Plus, Rocket, RotateCcw, Shield, Trash2,
+  ArrowDown, ArrowUp, BookOpen, Briefcase, ChevronDown, Contact, Eye, EyeOff, Home, Image, ImageUp, Layout, Loader2, Phone, Plus, Rocket, RotateCcw, Shield, Trash2,
   type LucideIcon,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -15,10 +15,11 @@ import { useIdleSignOut } from './useIdleSignOut'
 import AdminShell from './AdminShell'
 import Seo from '../components/Seo'
 import careers from '../careers.json'
+import GuideEditor from './GuideEditor'
 
 const input = 'admin-field-control'
 const PALETTE = ['#006553', '#00937E', '#7BBC86', '#F49401']
-type EditorTab = 'home' | 'services' | 'callback' | 'privacy' | 'layout' | 'logo' | 'contact'
+type EditorTab = 'home' | 'services' | 'callback' | 'privacy' | 'layout' | 'logo' | 'contact' | 'guides'
 const TAB_IDS: EditorTab[] = ['home', 'services', 'callback', 'contact', 'logo', 'layout', 'privacy']
 const DEFAULT_OPEN_PANELS = [
   'home-top',
@@ -33,6 +34,7 @@ const DEFAULT_OPEN_PANELS = [
 const CONTENT_TABS: { id: EditorTab; label: string; description: string; icon: LucideIcon }[] = [
   { id: 'home', label: 'Home page', description: 'Homepage banner and common questions', icon: Home },
   { id: 'services', label: 'Services', description: 'Service pages and details', icon: Briefcase },
+  { id: 'guides', label: 'Parent guides', description: 'Guides, pictures and visibility', icon: BookOpen },
   { id: 'callback', label: 'Call back form', description: 'Questions and answer choices', icon: Phone },
   { id: 'contact', label: 'Contact and footer', description: 'Business details and footer text', icon: Contact },
   { id: 'logo', label: 'Logo and tagline', description: 'Brand images and name', icon: Image },
@@ -87,6 +89,7 @@ function draftSnapshot(draft: Drafts, tab: EditorTab) {
     case 'layout': return JSON.stringify(draft.layout)
     case 'logo': return JSON.stringify(draft.brand)
     case 'contact': return JSON.stringify({ site: draft.site, footer: draft.footer })
+    case 'guides': return ''
   }
 }
 
@@ -374,6 +377,7 @@ export default function AdminContent() {
   const [d, setD] = useState<Drafts | null>(null)
   const [baseline, setBaseline] = useState<Record<EditorTab, string> | null>(null)
   const [tab, setTab] = useState<EditorTab>('home')
+  const [guidesDirty, setGuidesDirty] = useState(false)
   const [sel, setSel] = useState('')
   const [openPanels, setOpenPanels] = useState<string[]>(DEFAULT_OPEN_PANELS)
   const [panelErrors, setPanelErrors] = useState<Record<string, string>>({})
@@ -397,7 +401,7 @@ export default function AdminContent() {
   const unsavedTabs = d && baseline
     ? TAB_IDS.filter((id) => baseline[id] !== draftSnapshot(d, id))
     : []
-  const hasUnsavedChanges = unsavedTabs.length > 0
+  const hasUnsavedChanges = unsavedTabs.length > 0 || guidesDirty
   const activeTabHasChanges = unsavedTabs.includes(tab)
 
   useEffect(() => {
@@ -480,7 +484,9 @@ export default function AdminContent() {
 
   function switchTab(nextTab: EditorTab) {
     if (nextTab === tab) return
-    if (hasUnsavedChanges && !window.confirm('You have unsaved changes. Switch sections and keep those changes unsaved?')) return
+    if (tab === 'guides' && guidesDirty && !window.confirm('You have unsaved guide changes. Leave without saving them?')) return
+    if (unsavedTabs.length > 0 && !window.confirm('You have unsaved changes. Switch sections and keep those changes unsaved?')) return
+    if (tab === 'guides') setGuidesDirty(false)
     setTab(nextTab)
     setStatus(null)
     setPanelErrors({})
@@ -645,6 +651,7 @@ export default function AdminContent() {
   }
 
   const saveActions: Record<EditorTab, () => void> = {
+    guides: () => {},
     home: saveHome,
     services: saveServices,
     callback: saveCallback,
@@ -654,6 +661,7 @@ export default function AdminContent() {
     contact: saveContact,
   }
   const resetActions: Record<EditorTab, () => void> = {
+    guides: () => {},
     home: () => {
       const next = { ...d, home: defaults.home }
       return reset(['home'], () => setD(next), 'the home page text and images', next)
@@ -734,6 +742,7 @@ export default function AdminContent() {
               <h2>{activeTab.label}</h2>
               <p>{activeTab.description}</p>
             </header>
+            {tab === 'guides' && <GuideEditor userId={uid} onDirtyChange={setGuidesDirty} />}
             {tab === 'home' && (
               <>
                 {editorPanel('home-top', 'Top banner', 'Headline, supporting line and main picture',
@@ -1013,7 +1022,7 @@ export default function AdminContent() {
           </section>
         </div>
 
-        <footer className="admin-content-savebar" aria-live="polite">
+        {tab !== 'guides' && <footer className="admin-content-savebar" aria-live="polite">
           <div>
             {status && <p className={status.ok ? 'is-success' : 'is-error'} role={status.ok ? 'status' : 'alert'}>{status.msg}</p>}
             {!status && activeTabHasChanges && <p>You have changes to save</p>}
@@ -1023,7 +1032,7 @@ export default function AdminContent() {
             {busy ? 'Saving…' : 'Save changes'}
           </button>
           <button type="button" className="admin-reset-link" disabled={busy} onClick={() => resetActions[tab]()}><RotateCcw size={14} aria-hidden="true" /> Reset to original</button>
-        </footer>
+        </footer>}
       </main>
     </AdminShell>
   )

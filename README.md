@@ -22,6 +22,13 @@ Public page at `/family-guidance`, linked in the main menu and configurable in t
 ## Careers page
 Public page at `/careers`, linked under About. Admins can show or hide each role in Site content > Page layout > Careers; if all roles are hidden, the role section disappears. Enquiries use the email address in Contact and footer settings. Use Update Google after changing role visibility to refresh the prerendered search content.
 
+## Parent guides
+The public page at `/blog` is linked under About in the menu and footer.
+
+Run `supabase/parent-guides.sql` after `schema.sql`, then run `supabase/parent-guides-seed.sql` once in the Supabase SQL Editor. The supplied guides were confirmed reviewed and are initially visible; the seed does not overwrite existing guides. New guides start hidden. Admins manage guides in Site content > Parent guides. Guide text and uploaded pictures are stored in the separately protected `parent_guides` table, not in the publicly readable `site_content` table.
+
+Deploy this feature on Vercel with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` available to the serverless functions as well as the build. Guide HTML and the sitemap are rendered from visible guides at request time, without caching, so changes do not require Update Google. If the guide database is unavailable, these responses return an error rather than showing potentially stale content. Third-party search engines may retain their own cached copies of previously published material.
+
 ## Deploy
 `npm run build` outputs `dist/`. Host on Vercel, Netlify or Cloudflare Pages with an SPA fallback to `/index.html`.
 

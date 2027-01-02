@@ -1,5 +1,11 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "functions": { "api/*.mjs": { "includeFiles": "dist/**" } },
+  "rewrites": [
+    { "source": "/blog", "destination": "/api/guide" },
+    { "source": "/blog/:slug", "destination": "/api/guide?slug=:slug" },
+    { "source": "/sitemap.xml", "destination": "/api/guide-sitemap" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

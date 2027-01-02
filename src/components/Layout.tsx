@@ -9,7 +9,7 @@ export default function Layout() {
   const { pathname } = useLocation()
   const { site } = useContent()
   const wa = useWaLink()
-  const fullWidthPage = ['/', '/sensory-gym', '/speech-pathology', '/callback', '/about', '/careers', '/family-guidance', '/contact', '/intake-form'].includes(pathname)
+  const fullWidthPage = pathname === '/blog' || pathname.startsWith('/blog/') || ['/', '/sensory-gym', '/speech-pathology', '/callback', '/about', '/careers', '/family-guidance', '/contact', '/intake-form'].includes(pathname)
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 
   return (

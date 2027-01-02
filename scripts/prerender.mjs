@@ -56,7 +56,7 @@ const CITY = str(pick('city'), ov.site?.city), DESC = str(pick('description'), o
 const HOME_HEADLINE = str('Support that helps your child grow at their own pace.', ov.home?.headline)
 const HOME_IMAGE = img('/images/hero.jpg', ov.home?.heroImage)
 
-const RESERVED = ['admin', 'about', 'careers', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+const RESERVED = ['admin', 'about', 'blog', 'careers', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
 const slugOk = (v) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 60 && !RESERVED.includes(v)
 const hex = (d, v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
 const SERVICE_ACCENTS = ['#006553', '#00937E', '#7BBC86', '#F49401']
@@ -88,6 +88,7 @@ function buildServices(raw) {
 }
 const services = buildServices(ov.services).filter((x) => x.visible)
 const template = readFileSync('dist/index.html', 'utf8')
+writeFileSync('dist/blog-shell.html', template)
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
 const imageFor = (rel) => (rel && rel.startsWith('https://') ? rel : rel && existsSync(`public${rel}`) ? `${SITE_URL}${rel}` : null)
@@ -237,6 +238,6 @@ writeFileSync('dist/index.html', render({
 }))
 
 const urls = ['', '/about', '/careers', '/family-guidance', '/intake-form', '/privacy', '/contact', '/callback', ...services.map((s) => `/${s.slug}`)]
-writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
+writeFileSync('dist/sitemap-base.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 console.log(`Prerendered ${urls.length} routes`)

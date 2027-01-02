@@ -40,6 +40,7 @@ export default function Header() {
         </button>
         {aboutOpen && <ul id="about-submenu" className="absolute left-0 top-full w-48 rounded-xl border border-sage bg-cream p-2 shadow-lg">
           <li><Link to="/careers" className="block rounded-lg px-3 py-2 hover:bg-mist">Careers</Link></li>
+          <li><Link to="/blog" className="block rounded-lg px-3 py-2 hover:bg-mist">Parent guides</Link></li>
         </ul>}
       </div>
     )
@@ -77,6 +78,7 @@ export default function Header() {
       <div key={item}>
         <NavLink to="/about" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>About</NavLink>
         <NavLink to="/careers" className={({ isActive }) => `block py-2 pl-4 ${isActive ? 'text-brand' : ''}`}>Careers</NavLink>
+        <NavLink to="/blog" className={({ isActive }) => `block py-2 pl-4 ${isActive ? 'text-brand' : ''}`}>Parent guides</NavLink>
       </div>
     )
     if (item === 'family-guidance') return <NavLink key={item} to="/family-guidance" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Family guidance</NavLink>
