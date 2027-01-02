@@ -19,6 +19,9 @@ Public page at `/about`, linked in the main menu and footer.
 ## Family guidance page
 Public page at `/family-guidance`, linked in the main menu and configurable in the Site content page layout settings.
 
+## Careers page
+Public page at `/careers`, linked under About. Admins can show or hide each role in Site content > Page layout > Careers; if all roles are hidden, the role section disappears. Enquiries use the email address in Contact and footer settings. Use Update Google after changing role visibility to refresh the prerendered search content.
+
 ## Deploy
 `npm run build` outputs `dist/`. Host on Vercel, Netlify or Cloudflare Pages with an SPA fallback to `/index.html`.
 

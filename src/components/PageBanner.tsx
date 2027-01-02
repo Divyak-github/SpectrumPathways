@@ -6,7 +6,7 @@ type PageBannerProps = {
   text: string
   image: string
   imageAlt: string
-  action?: { label: string; to: string }
+  action?: { label: string; to: string; title?: string }
 }
 
 export default function PageBanner({ eyebrow, title, text, image, imageAlt, action }: PageBannerProps) {
@@ -18,9 +18,9 @@ export default function PageBanner({ eyebrow, title, text, image, imageAlt, acti
           <h1>{title}</h1>
           <p className="page-banner-text">{text}</p>
           {action && (
-            <Link to={action.to} className="page-action-button">
-              {action.label}
-            </Link>
+            action.to.startsWith('mailto:')
+              ? <a href={action.to} title={action.title} className="page-action-button">{action.label}</a>
+              : <Link to={action.to} className="page-action-button">{action.label}</Link>
           )}
         </div>
         <div className="page-banner-art">

@@ -1,0 +1,54 @@
+{
+  "roles": [
+    {
+      "id": "occupational-therapist",
+      "name": "Occupational therapist",
+      "image": "/images/occupational-therapy-icon.svg",
+      "description": "Help children with everyday skills, from getting dressed to joining in at school.",
+      "requirement": "Current AHPRA registration"
+    },
+    {
+      "id": "speech-pathologist",
+      "name": "Speech pathologist",
+      "image": "/images/speech-pathology-icon.svg",
+      "description": "Help children understand others and share what they need, in the way that suits them.",
+      "requirement": "Eligible for Speech Pathology Australia membership"
+    },
+    {
+      "id": "dietitian",
+      "name": "Dietitian",
+      "image": "/images/functional-nutrition-icon.svg",
+      "description": "Help families make mealtimes calmer, starting with the foods a child already likes.",
+      "requirement": "Accredited Practising Dietitian"
+    },
+    {
+      "id": "allied-health-assistant",
+      "name": "Allied health assistant",
+      "image": "/images/sensory-gym-icon.svg",
+      "description": "Help our therapists make every session playful, safe and ready to go.",
+      "requirement": "Experience with children, or studying allied health"
+    }
+  ],
+  "benefits": [
+    {
+      "image": "/images/join-our-team-pictures/join-build.svg",
+      "title": "You'll help build it",
+      "text": "We're just getting started, so your ideas can shape how we work."
+    },
+    {
+      "image": "/images/join-our-team-pictures/join-family.svg",
+      "title": "Families come first",
+      "text": "We were started by a parent. Listening to families is the whole point."
+    },
+    {
+      "image": "/images/join-our-team-pictures/join-team.svg",
+      "title": "We work together",
+      "text": "Therapists, families and schools, all on the same side."
+    }
+  ],
+  "steps": [
+    { "title": "Send a short hello", "text": "Email us your CV and a few lines about you." },
+    { "title": "Have a chat", "text": "We'll talk about what you love doing and what we're planning." },
+    { "title": "Meet in person", "text": "See if we feel right for each other." }
+  ]
+}

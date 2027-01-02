@@ -18,6 +18,7 @@ const Contact = lazy(() => import('./pages/Contact'))
 const Callback = lazy(() => import('./pages/Callback'))
 const About = lazy(() => import('./pages/About'))
 const FamilyGuidance = lazy(() => import('./pages/FamilyGuidance'))
+const Careers = lazy(() => import('./pages/Careers'))
 
 const queryClient = new QueryClient()
 
@@ -37,6 +38,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="about" element={<About />} />
+              <Route path="careers" element={<Careers />} />
               <Route path="family-guidance" element={<FamilyGuidance />} />
               <Route path="intake-form" element={<IntakeForm />} />
               <Route path="privacy" element={<Privacy />} />

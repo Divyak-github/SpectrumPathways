@@ -14,6 +14,7 @@ import {
 import { useIdleSignOut } from './useIdleSignOut'
 import AdminShell from './AdminShell'
 import Seo from '../components/Seo'
+import careers from '../careers.json'
 
 const input = 'admin-field-control'
 const PALETTE = ['#006553', '#00937E', '#7BBC86', '#F49401']
@@ -916,6 +917,19 @@ export default function AdminContent() {
                   <Toggle label="Show the top picture" checked={d.layout.servicePage.banner} onChange={(v) => setLayout((layout) => { layout.servicePage.banner = v })} />
                   <SectionList order={d.layout.servicePage.order} hidden={d.layout.servicePage.hidden} labels={SERVICE_LABELS}
                     onChange={(order, hidden) => setLayout((layout) => { layout.servicePage.order = order; layout.servicePage.hidden = hidden })} />
+                </>,
+              )}
+              {editorPanel('layout-careers', 'Careers', 'Show or hide each role',
+                <>
+                  {careers.roles.map((role) => (
+                    <Toggle key={role.id} label={role.name} checked={!d.layout.careers.hiddenRoles.includes(role.id)}
+                      onChange={(visible) => setLayout((layout) => {
+                        layout.careers.hiddenRoles = visible
+                          ? layout.careers.hiddenRoles.filter((id) => id !== role.id)
+                          : [...layout.careers.hiddenRoles, role.id]
+                      })} />
+                  ))}
+                  <p className="admin-panel-hint">If every role is hidden, the roles section is hidden too.</p>
                 </>,
               )}
               {editorPanel('layout-menu', 'Menu', 'Link order and contact or intake visibility',

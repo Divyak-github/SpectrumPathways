@@ -1,20 +1,22 @@
 // After `vite build`: write static HTML for every route (title, meta, canonical,
 // og:image and readable content inside #root) so crawlers and link previews work.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { loadEnv } from 'vite'
 
 const config = readFileSync('src/config.ts', 'utf8')
 const pick = (k) => config.match(new RegExp(`${k}:\\s*'([^']*)'`))[1]
 
 // Saved admin edits are read at build time so titles, descriptions and headings in the static HTML match the site.
 // Falls back to the built-in defaults if Supabase is unreachable.
-async function loadOverrides() {
-  const url = process.env.VITE_SUPABASE_URL, key = process.env.VITE_SUPABASE_ANON_KEY
+async function loadOverrides(env = process.env, required = false) {
+  const url = env.VITE_SUPABASE_URL, key = env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) return {}
   try {
     const res = await fetch(`${url}/rest/v1/site_content?select=key,value`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return Object.fromEntries((await res.json()).map((r) => [r.key, r.value]))
   } catch (e) {
+    if (required) throw new Error(`Could not load careers visibility: ${e.message}`)
     console.warn('Could not load saved site content, using defaults:', e.message)
     return {}
   }
@@ -54,7 +56,7 @@ const CITY = str(pick('city'), ov.site?.city), DESC = str(pick('description'), o
 const HOME_HEADLINE = str('Support that helps your child grow at their own pace.', ov.home?.headline)
 const HOME_IMAGE = img('/images/hero.jpg', ov.home?.heroImage)
 
-const RESERVED = ['admin', 'about', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+const RESERVED = ['admin', 'about', 'careers', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
 const slugOk = (v) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 60 && !RESERVED.includes(v)
 const hex = (d, v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d)
 const SERVICE_ACCENTS = ['#006553', '#00937E', '#7BBC86', '#F49401']
@@ -159,6 +161,22 @@ for (const s of services) {
   writeFileSync('dist/family-guidance/index.html', render({ path: '/family-guidance', title, description, image: imageFor('/images/og-default.jpg'), body }))
 }
 
+// Careers page
+{
+  const careers = JSON.parse(readFileSync('src/careers.json', 'utf8'))
+  const careerOverrides = await loadOverrides(loadEnv(process.env.NODE_ENV || 'production', process.cwd(), 'VITE_'), true)
+  const hidden = Array.isArray(careerOverrides.layout?.careers?.hiddenRoles) ? careerOverrides.layout.careers.hiddenRoles : []
+  const roles = careers.roles.filter((role) => !hidden.includes(role.id))
+  const email = str(pick('email'), careerOverrides.site?.email)
+  const emailLink = (subject) => email && !/\[[^\]]*\]/.test(email) ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : ''
+  const emailAction = (label, subject) => emailLink(subject) ? `<a href="${esc(emailLink(subject))}" title="${esc(email)}">${label}</a>` : ''
+  const title = `Join our team | ${NAME}`
+  const description = "Meet a new children's therapy team opening soon in Melbourne's south-east."
+  const body = `<article><h1>There's a place here with your name on it</h1><p>We're opening soon in Melbourne's south-east, and we'd love to meet people who listen first.</p>${emailAction('Email us', 'Joining your team')}${roles.length ? `<section><h2>Which one sounds like you?</h2><p>Tap a role to see more.</p>${roles.map((role) => `<section><h3>${esc(role.name)}</h3><p>${esc(role.description)}</p><h4>What you'll need</h4><ul><li>${esc(role.requirement)}</li><li>Working with Children Check</li><li>NDIS Worker Screening Check, if the role needs it</li></ul>${emailAction('Email us about this role', role.name)}</section>`).join('')}</section>` : ''}<section><h2>Why join us now?</h2>${careers.benefits.map((benefit) => `<h3>${esc(benefit.title)}</h3><p>${esc(benefit.text)}</p>`).join('')}</section><section><h2>How to join</h2><ol>${careers.steps.map((step) => `<li><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></li>`).join('')}</ol><p>We welcome people of all backgrounds, including people with disability and Aboriginal and Torres Strait Islander peoples. If anything would make applying easier for you, just ask.</p></section><section><h2>Don't see your role?</h2><p>Say hello anyway. We'd still love to hear from you.</p>${emailAction('Email us', 'Joining your team')}</section></article>`
+  mkdirSync('dist/careers', { recursive: true })
+  writeFileSync('dist/careers/index.html', render({ path: '/careers', title, description, image: imageFor('/images/join-our-team-pictures/join-banner.svg'), body }))
+}
+
 // Privacy page
 {
   const title = `Privacy Policy | ${NAME}`
@@ -218,7 +236,7 @@ writeFileSync('dist/index.html', render({
   image: imageFor(HOME_IMAGE) ?? imageFor('/images/og-default.jpg'), body: homeBody,
 }))
 
-const urls = ['', '/about', '/family-guidance', '/intake-form', '/privacy', '/contact', '/callback', ...services.map((s) => `/${s.slug}`)]
+const urls = ['', '/about', '/careers', '/family-guidance', '/intake-form', '/privacy', '/contact', '/callback', ...services.map((s) => `/${s.slug}`)]
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${SITE_URL}/sitemap.xml\n`)
-console.log(`Prerendered ${services.length + 6} routes`)
+console.log(`Prerendered ${urls.length} routes`)

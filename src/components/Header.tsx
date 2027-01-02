@@ -12,13 +12,18 @@ export default function Header() {
   const tel = `tel:${site.phone.replace(/[^\d+]/g, '')}`
   const [mobile, setMobile] = useState(false)
   const [open, setOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const { pathname } = useLocation()
   const box = useRef<HTMLDivElement>(null)
+  const aboutBox = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { setMobile(false); setOpen(false) }, [pathname])
+  useEffect(() => { setMobile(false); setOpen(false); setAboutOpen(false) }, [pathname])
   useEffect(() => {
-    const onDown = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); setMobile(false) } }
+    const onDown = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false)
+      if (aboutBox.current && !aboutBox.current.contains(e.target as Node)) setAboutOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); setAboutOpen(false); setMobile(false) } }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
@@ -26,7 +31,18 @@ export default function Header() {
 
   function desktopMenuItem(item: string) {
     if (item === 'home') return <NavLink key={item} to="/" end className={link}>Home</NavLink>
-    if (item === 'about') return <NavLink key={item} to="/about" className={link}>About</NavLink>
+    if (item === 'about') return (
+      <div key={item} ref={aboutBox} className="relative flex items-center" onMouseEnter={() => setAboutOpen(true)} onMouseLeave={() => setAboutOpen(false)}>
+        <NavLink to="/about" className={link}>About</NavLink>
+        <button type="button" aria-label="About submenu" aria-expanded={aboutOpen} aria-controls="about-submenu"
+          onClick={() => setAboutOpen(!aboutOpen)} className="p-1">
+          <ChevronDown size={16} className={`transition motion-reduce:transition-none ${aboutOpen ? 'rotate-180' : ''}`} />
+        </button>
+        {aboutOpen && <ul id="about-submenu" className="absolute left-0 top-full w-48 rounded-xl border border-sage bg-cream p-2 shadow-lg">
+          <li><Link to="/careers" className="block rounded-lg px-3 py-2 hover:bg-mist">Careers</Link></li>
+        </ul>}
+      </div>
+    )
     if (item === 'family-guidance') return <NavLink key={item} to="/family-guidance" className={link}>Family guidance</NavLink>
     if (item === 'contact') return <NavLink key={item} to="/contact" className={link}>Contact</NavLink>
     if (item === 'intake') {
@@ -57,7 +73,12 @@ export default function Header() {
 
   function mobileMenuItem(item: string) {
     if (item === 'home') return <NavLink key={item} to="/" end className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Home</NavLink>
-    if (item === 'about') return <NavLink key={item} to="/about" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>About</NavLink>
+    if (item === 'about') return (
+      <div key={item}>
+        <NavLink to="/about" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>About</NavLink>
+        <NavLink to="/careers" className={({ isActive }) => `block py-2 pl-4 ${isActive ? 'text-brand' : ''}`}>Careers</NavLink>
+      </div>
+    )
     if (item === 'family-guidance') return <NavLink key={item} to="/family-guidance" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Family guidance</NavLink>
     if (item === 'contact') return <NavLink key={item} to="/contact" className={({ isActive }) => `block py-2 ${isActive ? 'text-brand' : ''}`}>Contact</NavLink>
     if (item === 'intake') {

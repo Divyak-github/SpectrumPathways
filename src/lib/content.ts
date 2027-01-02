@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SITE } from '../config'
 import base from '../content.json'
+import careers from '../careers.json'
 import { DEFAULT_WHATSAPP_MESSAGE, waLinkFor } from './whatsapp'
 
 export type ServiceTextCard = { title: string; text: string }
@@ -107,7 +108,7 @@ const digits = (d: string, v: unknown) => {
 }
 
 // ---- services: an ordered list the admin can add to, reorder, hide and remove ----
-export const RESERVED_SLUGS = ['admin', 'about', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'face-massage', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
+export const RESERVED_SLUGS = ['admin', 'about', 'careers', 'family-guidance', 'intake-form', 'privacy', 'contact', 'callback', 'face-massage', 'assets', 'images', 'api', 'login', 'sitemap', 'robots']
 const REMOVED_SERVICE_SLUGS = new Set(['face-massage'])
 export const SERVICE_DEFAULTS_VERSION = 3
 export const slugOk = (s: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length <= 60 && !RESERVED_SLUGS.includes(s)
@@ -237,6 +238,9 @@ function mergeLayout(l: Raw = {}) {
       order: mergeOrder(SERVICE_SECTIONS, l.servicePage?.order),
       hidden: mergeHidden([], SERVICE_SECTIONS, l.servicePage?.hidden),
       banner: bool(true, l.servicePage?.banner),
+    },
+    careers: {
+      hiddenRoles: mergeHidden([], careers.roles.map((role) => role.id), l.careers?.hiddenRoles),
     },
     header: {
       topBar: bool(true, l.header?.topBar),
